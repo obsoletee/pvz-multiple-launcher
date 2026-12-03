@@ -14,7 +14,7 @@ public partial class MainWindow : Window
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _saveTimer;
     private LauncherConfig _config = new();
-    private bool _isLoadingSettings;
+    private bool _isLoadingSettings = true;
 
     public MainWindow()
     {
