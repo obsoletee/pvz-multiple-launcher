@@ -57,6 +57,20 @@ function createSandboxManager(config) {
     console.log(`Песочница ${name} успешно создана.`);
   }
 
+  function getSandboxedPath(name, hostPath) {
+    const normalizedPath = path.win32.normalize(hostPath);
+    const match = normalizedPath.match(/^([a-z]):\\(.*)$/i);
+    if (!match) return null;
+    return path.join(
+      sandboxRoot,
+      windowsUsername,
+      name,
+      "drive",
+      match[1].toUpperCase(),
+      match[2],
+    );
+  }
+
   function getRecordingDirectory(name) {
     return path.resolve(
       process.cwd(),
@@ -262,6 +276,7 @@ function createSandboxManager(config) {
 
   return {
     sandboxNames,
+    getSandboxedPath,
     queryBoxes,
     createSandbox,
     createAllSandboxes,
