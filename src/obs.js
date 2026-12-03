@@ -107,17 +107,24 @@ function createObsManager(config, sandbox) {
     const inputName = `PvZ_Window_${name}`;
 
     // Создаём сцену, если её ещё нет.
+    console.log(`[OBS DEBUG ${name}] Запрашиваем список сцен...`);
     const sceneList = await obs.call("GetSceneList");
+    console.log(`[OBS DEBUG ${name}] Список сцен получен: ${sceneList.scenes.length} шт.`);
 
     if (!sceneList.scenes.some((scene) => scene.sceneName === sceneName)) {
+      console.log(`[OBS DEBUG ${name}] Создаём сцену ${sceneName}...`);
       await obs.call("CreateScene", { sceneName });
+      console.log(`[OBS DEBUG ${name}] Сцена создана.`);
       console.log(`Создана сцена: ${sceneName}`);
     }
 
     // Создаём источник захвата окна.
+    console.log(`[OBS DEBUG ${name}] Запрашиваем список источников...`);
     const inputList = await obs.call("GetInputList");
+    console.log(`[OBS DEBUG ${name}] Список источников получен: ${inputList.inputs.length} шт.`);
 
     if (!inputList.inputs.some((input) => input.inputName === inputName)) {
+      console.log(`[OBS DEBUG ${name}] Создаём источник ${inputName}...`);
       await obs.call("CreateInput", {
         sceneName,
         inputName,
@@ -129,10 +136,12 @@ function createObsManager(config, sandbox) {
         sceneItemEnabled: true,
       });
 
+      console.log(`[OBS DEBUG ${name}] Источник создан.`);
       console.log(`Создан источник: ${inputName}`);
     }
 
     // Настраиваем захват окна PvZ.
+    console.log(`[OBS DEBUG ${name}] Настраиваем параметры захвата окна...`);
     await obs.call("SetInputSettings", {
       inputName,
       inputSettings: {
@@ -142,12 +151,15 @@ function createObsManager(config, sandbox) {
       },
       overlay: true,
     });
+    console.log(`[OBS DEBUG ${name}] Параметры захвата окна применены.`);
 
+    console.log(`[OBS DEBUG ${name}] Получаем ID элемента сцены...`);
     const sceneItem = await obs.call("GetSceneItemId", {
       sceneName,
       sourceName: inputName,
     });
 
+    console.log(`[OBS DEBUG ${name}] Настраиваем трансформацию источника...`);
     await obs.call("SetSceneItemTransform", {
       sceneName,
       sceneItemId: sceneItem.sceneItemId,
@@ -162,12 +174,16 @@ function createObsManager(config, sandbox) {
       },
     });
 
+    console.log(`[OBS DEBUG ${name}] Трансформация источника применена.`);
+
     // Выбираем созданную сцену для записи.
+    console.log(`[OBS DEBUG ${name}] Выбираем сцену для записи...`);
     await obs.call("SetCurrentProgramScene", {
       sceneName,
     });
+    console.log(`[OBS DEBUG ${name}] Сцена выбрана.`);
 
-    console.log(`Сцена ${sceneName} выбрана для записи.`);
+    console.log(`Сцена ${sceneName} выбрана для записи.`)
     console.log("Захват игры настроен.");
 
     // Настраиваем Hybrid MP4, если запись сейчас не идёт.
