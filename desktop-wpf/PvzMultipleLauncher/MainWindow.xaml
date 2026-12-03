@@ -431,7 +431,14 @@
                                          HorizontalAlignment="Left"
                                          Margin="0,7,0,18"/>
 
-                                <TextBlock Text="Задержка запуска OBS (мс)"/>\n                                <TextBox x:Name="ObsDelayTextBox"\n                                         Text="3000"\n                                         Width="120"\n                                         HorizontalAlignment="Left"\n                                         Margin="0,7,0,18"/>\n\n                                <TextBlock Text="Размер пакета запуска"/>
+                                <TextBlock Text="Задержка запуска OBS (мс)"/>
+                                <TextBox x:Name="ObsDelayTextBox"
+                                         Text="3000"
+                                         Width="120"
+                                         HorizontalAlignment="Left"
+                                         Margin="0,7,0,18"/>
+
+                                <TextBlock Text="Размер пакета запуска"/>
                                 <TextBox x:Name="ObsBatchSizeTextBox"
                                          Text="3"
                                          Width="120"
