@@ -1,0 +1,44 @@
+namespace PvzMultipleLauncher.Models;
+
+public class LauncherConfig
+{
+    public SandboxieSettings Sandboxie { get; set; } = new();
+    public GameSettings Game { get; set; } = new();
+    public CheatsSettings Cheats { get; set; } = new();
+    public ObsSettings Obs { get; set; } = new();
+}
+
+public class SandboxieSettings
+{
+    public string Path { get; set; } = @"C:\Program Files\Sandboxie-Plus";
+    public string Root { get; set; } = @"C:\Sandbox";
+}
+
+public class GameSettings
+{
+    public string Executable { get; set; } = "";
+    public int Instances { get; set; } = 10;
+    public int LaunchDelay { get; set; } = 1000;
+}
+
+public class CheatsSettings
+{
+    public bool Enabled { get; set; } = true;
+    public string Executable { get; set; } = "";
+    public int LaunchDelay { get; set; } = 3000;
+}
+
+public class ObsSettings
+{
+    public bool Enabled { get; set; } = true;
+    public string Executable { get; set; } = "";
+    public int LaunchDelay { get; set; } = 3000;
+    public int BatchSize { get; set; } = 3;
+    public int BasePort { get; set; } = 4455;
+    public string Password { get; set; } = "";
+    public string RecordingPath { get; set; } = "./rec";
+    public string Format { get; set; } = "hybrid_mp4";
+    public int Width { get; set; } = 1440;
+    public int Height { get; set; } = 1080;
+    public int Fps { get; set; } = 60;
+}
