@@ -276,6 +276,7 @@ function createSandboxManager(config) {
 
   return {
     sandboxNames,
+    getSandboxedPath,
     queryBoxes,
     createSandbox,
     createAllSandboxes,
