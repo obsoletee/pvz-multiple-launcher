@@ -10,6 +10,32 @@ function createObsManager(config, sandbox) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  // Диагностика долгих запросов: не прерывает запрос, только сообщает,
+  // если OBS не отвечает на конкретную команду дольше 10 секунд.
+  async function obsCallWithWatchdog(obs, name, requestType, requestData) {
+    const startedAt = Date.now();
+    const warningTimer = setTimeout(() => {
+      console.warn(
+        `[OBS DEBUG ${name}] Запрос ${requestType} выполняется больше 10 секунд; OBS пока не ответил.`,
+      );
+    }, 10000);
+
+    try {
+      const result = await obs.call(requestType, requestData);
+      console.log(
+        `[OBS DEBUG ${name}] Запрос ${requestType} выполнен за ${Date.now() - startedAt} мс.`,
+      );
+      return result;
+    } catch (error) {
+      console.error(
+        `[OBS DEBUG ${name}] Ошибка запроса ${requestType} через ${Date.now() - startedAt} мс: ${error.message || error}`,
+      );
+      throw error;
+    } finally {
+      clearTimeout(warningTimer);
+    }
+  }
+
   function getInstanceCredentials(index) {
     return {
       port: obsConfig.basePort + index,
@@ -62,8 +88,8 @@ function createObsManager(config, sandbox) {
   async function inspectObsCapabilities(obs, name) {
     console.log(`\n=== НАСТРОЙКА OBS ${name} ===`);
 
-    const recordStatus = await obs.call("GetRecordStatus");
-    const streamStatus = await obs.call("GetStreamStatus");
+    const recordStatus = await obsCallWithWatchdog(obs, name, "GetRecordStatus");
+    const streamStatus = await obsCallWithWatchdog(obs, name, "GetStreamStatus");
 
     console.log("\nТекущий статус записи:");
     console.log(JSON.stringify(recordStatus, null, 2));
@@ -71,7 +97,7 @@ function createObsManager(config, sandbox) {
     console.log("\nТекущий статус трансляции:");
     console.log(JSON.stringify(streamStatus, null, 2));
 
-    const videoSettings = await obs.call("GetVideoSettings");
+    const videoSettings = await obsCallWithWatchdog(obs, name, "GetVideoSettings");
 
     const correctSettings =
       videoSettings.baseWidth === 1440 &&
@@ -91,7 +117,7 @@ function createObsManager(config, sandbox) {
         );
       }
 
-      await obs.call("SetVideoSettings", {
+      await obsCallWithWatchdog(obs, name, "SetVideoSettings", {
         baseWidth: 1440,
         baseHeight: 1080,
         outputWidth: 1440,
@@ -108,24 +134,24 @@ function createObsManager(config, sandbox) {
 
     // Создаём сцену, если её ещё нет.
     console.log(`[OBS DEBUG ${name}] Запрашиваем список сцен...`);
-    const sceneList = await obs.call("GetSceneList");
+    const sceneList = await obsCallWithWatchdog(obs, name, "GetSceneList");
     console.log(`[OBS DEBUG ${name}] Список сцен получен: ${sceneList.scenes.length} шт.`);
 
     if (!sceneList.scenes.some((scene) => scene.sceneName === sceneName)) {
       console.log(`[OBS DEBUG ${name}] Создаём сцену ${sceneName}...`);
-      await obs.call("CreateScene", { sceneName });
+      await obsCallWithWatchdog(obs, name, "CreateScene", { sceneName });
       console.log(`[OBS DEBUG ${name}] Сцена создана.`);
       console.log(`Создана сцена: ${sceneName}`);
     }
 
     // Создаём источник захвата окна.
     console.log(`[OBS DEBUG ${name}] Запрашиваем список источников...`);
-    const inputList = await obs.call("GetInputList");
+    const inputList = await obsCallWithWatchdog(obs, name, "GetInputList");
     console.log(`[OBS DEBUG ${name}] Список источников получен: ${inputList.inputs.length} шт.`);
 
     if (!inputList.inputs.some((input) => input.inputName === inputName)) {
       console.log(`[OBS DEBUG ${name}] Создаём источник ${inputName}...`);
-      await obs.call("CreateInput", {
+      await obsCallWithWatchdog(obs, name, "CreateInput", {
         sceneName,
         inputName,
         inputKind: "window_capture",
@@ -142,7 +168,7 @@ function createObsManager(config, sandbox) {
 
     // Настраиваем захват окна PvZ.
     console.log(`[OBS DEBUG ${name}] Настраиваем параметры захвата окна...`);
-    await obs.call("SetInputSettings", {
+    await obsCallWithWatchdog(obs, name, "SetInputSettings", {
       inputName,
       inputSettings: {
         window: "Plants vs. Zombies:MainWindow:PlantsVsZombies.exe",
@@ -154,13 +180,13 @@ function createObsManager(config, sandbox) {
     console.log(`[OBS DEBUG ${name}] Параметры захвата окна применены.`);
 
     console.log(`[OBS DEBUG ${name}] Получаем ID элемента сцены...`);
-    const sceneItem = await obs.call("GetSceneItemId", {
+    const sceneItem = await obsCallWithWatchdog(obs, name, "GetSceneItemId", {
       sceneName,
       sourceName: inputName,
     });
 
     console.log(`[OBS DEBUG ${name}] Настраиваем трансформацию источника...`);
-    await obs.call("SetSceneItemTransform", {
+    await obsCallWithWatchdog(obs, name, "SetSceneItemTransform", {
       sceneName,
       sceneItemId: sceneItem.sceneItemId,
       sceneItemTransform: {
@@ -178,7 +204,7 @@ function createObsManager(config, sandbox) {
 
     // Выбираем созданную сцену для записи.
     console.log(`[OBS DEBUG ${name}] Выбираем сцену для записи...`);
-    await obs.call("SetCurrentProgramScene", {
+    await obsCallWithWatchdog(obs, name, "SetCurrentProgramScene", {
       sceneName,
     });
     console.log(`[OBS DEBUG ${name}] Сцена выбрана.`);
@@ -187,17 +213,17 @@ function createObsManager(config, sandbox) {
     console.log("Захват игры настроен.");
 
     // Настраиваем Hybrid MP4, если запись сейчас не идёт.
-    const currentRecordStatus = await obs.call("GetRecordStatus");
+    const currentRecordStatus = await obsCallWithWatchdog(obs, name, "GetRecordStatus");
 
     if (!currentRecordStatus.outputActive) {
-      await obs.call("SetProfileParameter", {
+      await obsCallWithWatchdog(obs, name, "SetProfileParameter", {
         parameterCategory: "SimpleOutput",
         parameterName: "RecFormat2",
         parameterValue: "hybrid_mp4",
       });
     }
 
-    const format = await obs.call("GetProfileParameter", {
+    const format = await obsCallWithWatchdog(obs, name, "GetProfileParameter", {
       parameterCategory: "SimpleOutput",
       parameterName: "RecFormat2",
     });
@@ -215,14 +241,14 @@ function createObsManager(config, sandbox) {
 
     // Меняем папку только если OBS не записывает.
     if (!currentRecordStatus.outputActive) {
-      await obs.call("SetRecordDirectory", {
+      await obsCallWithWatchdog(obs, name, "SetRecordDirectory", {
         recordDirectory: recordingDirectory,
       });
     } else {
       console.log("Запись уже активна: текущую папку записи не изменяем.");
     }
 
-    const directory = await obs.call("GetRecordDirectory");
+    const directory = await obsCallWithWatchdog(obs, name, "GetRecordDirectory");
 
     console.log("Папка записи:");
     console.log(directory.recordDirectory);
