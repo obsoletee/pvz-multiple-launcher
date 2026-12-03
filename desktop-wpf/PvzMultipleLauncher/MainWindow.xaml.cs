@@ -1,16 +1,147 @@
-﻿
 using Microsoft.Win32;
+using PvzMultipleLauncher.Models;
+using PvzMultipleLauncher.Services;
 using System;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PvzMultipleLauncher;
 
 public partial class MainWindow : Window
 {
+    private readonly ConfigService _configService = new();
+    private LauncherConfig _config = new();
+
     public MainWindow()
     {
         InitializeComponent();
+        LoadSettings();
         AddLog("Приложение запущено.");
+    }
+
+    private void LoadSettings()
+    {
+        try
+        {
+            _config = _configService.LoadOrCreate();
+
+            GamePathTextBox.Text = _config.Game.Executable;
+            GameInstancesTextBox.Text = _config.Game.Instances.ToString(CultureInfo.InvariantCulture);
+            GameDelayTextBox.Text = _config.Game.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+
+            CheatsEnabledCheckBox.IsChecked = _config.Cheats.Enabled;
+            CheatsPathTextBox.Text = _config.Cheats.Executable;
+            CheatsDelayTextBox.Text = _config.Cheats.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+
+            ObsEnabledCheckBox.IsChecked = _config.Obs.Enabled;
+            ObsPathTextBox.Text = _config.Obs.Executable;
+            ObsPortTextBox.Text = _config.Obs.BasePort.ToString(CultureInfo.InvariantCulture);
+            ObsPasswordTextBox.Text = _config.Obs.Password;
+            ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
+            RecordingPathTextBox.Text = _config.Obs.RecordingPath;
+
+            AddLog($"Настройки загружены: {_configService.ConfigPath}");
+            SetStatus("Готово", "Настройки загружены");
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка загрузки настроек: {exception.Message}");
+            SetStatus("Ошибка настроек", "Проверьте config.json");
+            MessageBox.Show(
+                $"Не удалось загрузить настройки. Проверьте файл config.json.\n\n{exception.Message}",
+                "Ошибка конфигурации",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+        }
+    }
+
+    private void SaveSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (!TryReadInteger(GameInstancesTextBox, "Количество экземпляров", out int gameInstances) ||
+            !TryReadInteger(GameDelayTextBox, "Задержка запуска игры", out int gameDelay) ||
+            !TryReadInteger(CheatsDelayTextBox, "Задержка запуска читов", out int cheatsDelay) ||
+            !TryReadInteger(ObsPortTextBox, "Базовый порт OBS", out int obsPort) ||
+            !TryReadInteger(ObsBatchSizeTextBox, "Размер пакета OBS", out int obsBatchSize))
+        {
+            return;
+        }
+
+        var updatedConfig = new LauncherConfig
+        {
+            Sandboxie = _config.Sandboxie,
+            Game = new GameSettings
+            {
+                Executable = GamePathTextBox.Text.Trim(),
+                Instances = gameInstances,
+                LaunchDelay = gameDelay
+            },
+            Cheats = new CheatsSettings
+            {
+                Enabled = CheatsEnabledCheckBox.IsChecked == true,
+                Executable = CheatsPathTextBox.Text.Trim(),
+                LaunchDelay = cheatsDelay
+            },
+            Obs = new ObsSettings
+            {
+                Enabled = ObsEnabledCheckBox.IsChecked == true,
+                Executable = ObsPathTextBox.Text.Trim(),
+                LaunchDelay = _config.Obs.LaunchDelay,
+                BatchSize = obsBatchSize,
+                BasePort = obsPort,
+                Password = ObsPasswordTextBox.Text,
+                RecordingPath = RecordingPathTextBox.Text.Trim(),
+                Format = _config.Obs.Format,
+                Width = _config.Obs.Width,
+                Height = _config.Obs.Height,
+                Fps = _config.Obs.Fps
+            }
+        };
+
+        try
+        {
+            ConfigService.Validate(updatedConfig);
+            _configService.Save(updatedConfig);
+            _config = updatedConfig;
+
+            AddLog("Настройки успешно сохранены.");
+            SetStatus("Готово", "Настройки сохранены");
+            MessageBox.Show(
+                "Настройки успешно сохранены.",
+                "Сохранение настроек",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information
+            );
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка сохранения настроек: {exception.Message}");
+            SetStatus("Ошибка", "Не удалось сохранить настройки");
+            MessageBox.Show(
+                exception.Message,
+                "Ошибка сохранения",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+        }
+    }
+
+    private bool TryReadInteger(TextBox textBox, string fieldName, out int value)
+    {
+        if (int.TryParse(textBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
+            return true;
+
+        MessageBox.Show(
+            $"Поле «{fieldName}» должно содержать целое число.",
+            "Проверьте настройки",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning
+        );
+
+        textBox.Focus();
+        textBox.SelectAll();
+        return false;
     }
 
     private void AddLog(string message)
@@ -18,7 +149,6 @@ public partial class MainWindow : Window
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         LogTextBox.AppendText(line + Environment.NewLine);
         LogTextBox.ScrollToEnd();
-
         LastEventText.Text = message;
     }
 
@@ -78,9 +208,7 @@ public partial class MainWindow : Window
         BrowseExecutable(ObsPathTextBox, "obs64.exe");
     }
 
-    private void BrowseExecutable(
-        System.Windows.Controls.TextBox target,
-        string defaultFileName = "")
+    private void BrowseExecutable(TextBox target, string defaultFileName = "")
     {
         var dialog = new OpenFileDialog
         {
