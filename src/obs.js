@@ -214,69 +214,59 @@ function createObsManager(config, sandbox) {
     console.log(`\n=== НАСТРОЙКА OBS ${name} ЗАВЕРШЕНА ===\n`);
   }
 
-  // Фаза 1: запускаем и полностью настраиваем все OBS.
+  // Фаза 1: запускаем и полностью настраиваем OBS пакетами.
+  // Следующий пакет начинается только после полной подготовки предыдущего.
   async function prepareAllInstances() {
-    console.log("\n=== ФАЗА 1: ПОДГОТОВКА ВСЕХ OBS ===\n");
+    console.log("\n=== ФАЗА 1: ПАКЕТНАЯ ПОДГОТОВКА OBS ===\n");
 
-    const preparationTasks = sandbox.sandboxNames.map(async (name, index) => {
-      const { port, password } = getInstanceCredentials(index);
+    const batchSize = obsConfig.batchSize ?? 3;
+    if (!Number.isInteger(batchSize) || batchSize < 1) {
+      throw new Error("Размер пакета OBS (batchSize) должен быть целым числом больше нуля.");
+    }
 
-      console.log(`\nПодготавливаем OBS для ${name}...`);
-
-      await sandbox.launchObsInSandbox(
-        name,
-        obsConfig.executable,
-        port,
-        password,
-      );
-
-      await delay(obsConfig.launchDelay ?? 3000);
-
-      const obs = await connectToObs(name, port, password);
-
-      // Сохраняем соединение сразу после подключения.
-      // Оно останется открытым до завершения общей фазы запуска записи.
-      const instance = { name, obs, port };
-
-      instances.push(instance);
-
-      await inspectObsCapabilities(obs, name);
-
-      console.log(`OBS ${name}: подготовка завершена.`);
-
-      return instance;
-    });
-
-    const results = await Promise.allSettled(preparationTasks);
-
+    const names = sandbox.sandboxNames;
     const failures = [];
 
-    results.forEach((result, index) => {
-      if (result.status === "rejected") {
-        const name = sandbox.sandboxNames[index];
+    for (let offset = 0; offset < names.length; offset += batchSize) {
+      const batch = names.slice(offset, offset + batchSize);
+      const batchNumber = Math.floor(offset / batchSize) + 1;
+      const totalBatches = Math.ceil(names.length / batchSize);
+      console.log(`\n--- Пакет ${batchNumber}/${totalBatches}: ${batch.join(", ")} ---\n`);
 
-        failures.push({
-          name,
-          error: result.reason?.message || String(result.reason),
+      const results = await Promise.allSettled(batch.map(async (name) => {
+        const index = names.indexOf(name);
+        const { port, password } = getInstanceCredentials(index);
+        console.log(`Подготавливаем OBS для ${name}...`);
+
+        await sandbox.launchObsInSandbox(name, obsConfig.executable, port, password);
+        await delay(obsConfig.launchDelay ?? 3000);
+
+        const obs = await connectToObs(name, port, password);
+        const instance = { name, obs, port };
+        instances.push(instance);
+
+        await inspectObsCapabilities(obs, name);
+        console.log(`OBS ${name}: подготовка завершена.`);
+        return instance;
+      }));
+
+      results.forEach((result,index) => {
+        if(result.status==="rejected") failures.push({
+          name:batch[index], error:result.reason?.message||String(result.reason)
         });
+      });
+
+      if(failures.length) {
+        console.error("\nПодготовка пакета завершилась с ошибками:");
+        for(const failure of failures) console.error(`- ${failure.name}: ${failure.error}`);
+        await disconnectAll();
+        throw new Error(`Подготовка OBS остановлена на пакете ${batchNumber}/${totalBatches}. Запись не запускалась.`);
       }
-    });
 
-    if (failures.length > 0) {
-      console.error("\nНе удалось подготовить все экземпляры OBS:");
-
-      for (const failure of failures) {
-        console.error(`- ${failure.name}: ${failure.error}`);
-      }
-
-      throw new Error(
-        `Подготовка OBS завершилась с ошибками: ${failures.length} из ${sandbox.sandboxNames.length}. ` +
-          "Запись не запускалась.",
-      );
+      console.log(`Пакет ${batchNumber}/${totalBatches} полностью подготовлен.`);
     }
 
     console.log("\nВсе экземпляры OBS успешно подготовлены.");
-
     return instances;
   }
 
