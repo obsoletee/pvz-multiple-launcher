@@ -25,13 +25,24 @@ public class ConfigService
 
     public string ConfigPath => _configPath;
 
+    public LauncherConfig LoadOrCreate()
+    {
+        if (!File.Exists(_configPath))
+        {
+            var defaultConfig = new LauncherConfig();
+            Save(defaultConfig);
+            return defaultConfig;
+        }
+
+        return Load();
+    }
+
     public LauncherConfig Load()
     {
         if (!File.Exists(_configPath))
         {
             throw new FileNotFoundException(
-                $"Файл config.json не найден: {_configPath}. " +
-                "Создайте его на основе config.example.json."
+                $"Файл config.json не найден: {_configPath}."
             );
         }
 
@@ -92,12 +103,16 @@ public class ConfigService
 
     public static void Validate(LauncherConfig config)
     {
-        if (string.IsNullOrWhiteSpace(config.Sandboxie?.Path))
-            throw new InvalidDataException("Не указан путь к Sandboxie Plus.");
+        ArgumentNullException.ThrowIfNull(config);
 
-        if (config.Game is null ||
-            string.IsNullOrWhiteSpace(config.Game.Executable))
-            throw new InvalidDataException("Не указан путь к EXE-файлу игры.");
+        if (config.Sandboxie is null ||
+            string.IsNullOrWhiteSpace(config.Sandboxie.Path))
+        {
+            throw new InvalidDataException("Не указан путь к Sandboxie Plus.");
+        }
+
+        if (config.Game is null)
+            throw new InvalidDataException("Отсутствует секция game в конфигурации.");
 
         if (config.Game.Instances < 1)
             throw new InvalidDataException(
@@ -123,13 +138,13 @@ public class ConfigService
         if (!config.Obs.Enabled)
             return;
 
+        if (string.IsNullOrWhiteSpace(config.Obs.Executable))
+            throw new InvalidDataException("Не указан путь к OBS Studio.");
+
         if (config.Obs.BatchSize < 1)
             throw new InvalidDataException(
                 "Размер пакета OBS должен быть целым числом больше нуля."
             );
-
-        if (string.IsNullOrWhiteSpace(config.Obs.Executable))
-            throw new InvalidDataException("Не указан путь к OBS Studio.");
 
         if (config.Obs.BasePort < 1 ||
             config.Obs.BasePort + config.Game.Instances - 1 > 65535)
