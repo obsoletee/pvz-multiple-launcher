@@ -439,73 +439,126 @@ function createObsManager(config, sandbox) {
     }
   }
 
+  async function waitForFileReady(filePath, name, maxAttempts = 90) {
+    let previousSize = -1;
+    let stableChecks = 0;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const stats = await fs.promises.stat(filePath);
+        if (stats.isFile() && stats.size > 0 && stats.size === previousSize) {
+          stableChecks += 1;
+        } else {
+          stableChecks = 0;
+        }
+        previousSize = stats.size;
+        if (stats.isFile() && stats.size > 0 && stableChecks >= 3) {
+          console.log(name + ": файл готов (" + (stats.size / 1024 / 1024).toFixed(2) + " MB).");
+          return stats;
+        }
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+      await delay(1000);
+    }
+    throw new Error(name + ": файл не появился или его размер не стабилизировался за " + maxAttempts + " секунд: " + filePath);
+  }
+
   async function stopAllRecordings() {
     if (!obsConfig?.enabled) {
       console.log("OBS отключён в конфигурации.");
       return;
     }
 
-    console.log("\n=== ОСТАНОВКА ЗАПИСИ OBS ===\n");
+    console.log("\n=== ОСТАНОВКА ЗАПИСИ И ПРОВЕРКА СОХРАНЕНИЯ ===\n");
 
-    const stopTasks = sandbox.sandboxNames.map(async (name, index) => {
-      const { port, password } = getInstanceCredentials(index);
+    const results = await Promise.all(
+      sandbox.sandboxNames.map(async (name, index) => {
+        const credentials = getInstanceCredentials(index);
+        let obs;
 
-      let obs;
-
-      try {
-        console.log(`\nПодключаемся к OBS ${name}...`);
-
-        obs = await connectToObs(name, port, password);
-
-        let status = await obs.call("GetRecordStatus");
-
-        if (!status.outputActive) {
-          console.log(`OBS ${name}: запись уже остановлена.`);
-          return;
-        }
-
-        console.log(`Останавливаем запись OBS ${name}...`);
-
-        await obs.call("StopRecord");
-
-        let stopped = false;
-
-        for (let attempt = 1; attempt <= 15; attempt++) {
-          await delay(1000);
-
-          status = await obs.call("GetRecordStatus");
+        try {
+          console.log("\nПодключаемся к OBS " + name + "...");
+          obs = await connectToObs(name, credentials.port, credentials.password);
+          const status = await obs.call("GetRecordStatus");
 
           if (!status.outputActive) {
-            stopped = true;
-            console.log(`Запись OBS ${name} успешно остановлена.`);
-            break;
+            throw new Error("Запись уже не активна. Подтвердить сохранение последнего файла через этот запуск невозможно.");
+          }
+
+          console.log("Останавливаем запись OBS " + name + "...");
+          const stopResult = await obs.call("StopRecord");
+          const outputPath = stopResult.outputPath;
+
+          if (!outputPath) throw new Error("OBS не вернул outputPath после StopRecord.");
+          console.log(name + ": OBS сообщил путь файла: " + outputPath);
+
+          let stopped = false;
+          let finalStatus;
+          for (let attempt = 1; attempt <= 60; attempt++) {
+            await delay(1000);
+            finalStatus = await obs.call("GetRecordStatus");
+            if (!finalStatus.outputActive) {
+              stopped = true;
+              break;
+            }
+          }
+          if (!stopped) {
+            throw new Error("OBS не подтвердил остановку за 60 секунд: " + JSON.stringify(finalStatus));
+          }
+
+          let sourcePath = path.resolve(outputPath);
+          if (!fs.existsSync(sourcePath) && sandbox.getSandboxedPath) {
+            const virtualPath = sandbox.getSandboxedPath(name, outputPath);
+            if (virtualPath && fs.existsSync(virtualPath)) {
+              sourcePath = virtualPath;
+              console.log(name + ": файл найден внутри виртуальной папки Sandboxie.");
+            }
+          }
+
+          await waitForFileReady(sourcePath, name);
+
+          const targetDirectory = path.resolve(process.cwd(), obsConfig.recordingPath || "./rec", name);
+          await fs.promises.mkdir(targetDirectory, { recursive: true });
+          const targetPath = path.join(targetDirectory, path.basename(outputPath));
+
+          if (path.resolve(sourcePath).toLowerCase() !== targetPath.toLowerCase()) {
+            await fs.promises.copyFile(sourcePath, targetPath);
+            await waitForFileReady(targetPath, name + " (копия)");
+          }
+
+          const finalStats = await fs.promises.stat(targetPath);
+          console.log("✓ " + name + ": видео сохранено: " + targetPath);
+          console.log("  Размер: " + (finalStats.size / 1024 / 1024).toFixed(2) + " MB");
+          return { name, success: true, path: targetPath, size: finalStats.size };
+        } catch (error) {
+          const message = error.message || String(error);
+          console.error("✗ " + name + ": " + message);
+          return { name, success: false, error: message };
+        } finally {
+          if (obs) {
+            try { await obs.disconnect(); } catch { /* Соединение могло закрыться ранее. */ }
           }
         }
+      }),
+    );
 
-        if (!stopped) {
-          throw new Error(
-            `Не удалось подтвердить остановку записи. ${JSON.stringify(status)}`,
-          );
-        }
-      } catch (error) {
-        console.error(
-          `Ошибка при остановке OBS ${name}:`,
-          error.message || error,
-        );
-      } finally {
-        if (obs) {
-          try {
-            await obs.disconnect();
-          } catch {
-            // Соединение могло закрыться ранее.
-          }
-        }
-      }
-    });
+    console.log("\n========== ИТОГ СОХРАНЕНИЯ ВИДЕО ==========");
+    for (const result of results) {
+      if (result.success) console.log("✓ " + result.name + ": " + result.path);
+      else console.error("✗ " + result.name + ": " + result.error);
+    }
+    const savedCount = results.filter((result) => result.success).length;
+    const failedCount = results.length - savedCount;
+    console.log("-------------------------------------------");
+    console.log("Сохранено: " + savedCount + " из " + results.length);
+    console.log("Ошибок: " + failedCount);
+    console.log("===========================================\n");
 
-    await Promise.allSettled(stopTasks);
-
-    console.log("\n=== ОСТАНОВКА ЗАПИСИ ЗАВЕРШЕНА ===");
+    if (failedCount > 0) {
+      throw new Error("Не удалось подтвердить сохранение видео для " + failedCount + " экземпляров OBS.");
+    }
+    return results;
   }
 
   async function disconnectAll() {
