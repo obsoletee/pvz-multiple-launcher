@@ -27,6 +27,11 @@ function loadConfig() {
   }
 
   if (config.obs?.enabled) {
+    if (config.obs.batchSize !== undefined &&
+        (!Number.isInteger(config.obs.batchSize) || config.obs.batchSize < 1)) {
+      throw new Error("Размер пакета OBS (batchSize) должен быть целым числом больше нуля.");
+    }
+
     if (!config.obs.executable) {
       throw new Error("Не указан путь к OBS Studio.");
     }
