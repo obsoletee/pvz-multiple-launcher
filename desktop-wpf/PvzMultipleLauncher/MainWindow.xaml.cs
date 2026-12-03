@@ -5,23 +5,35 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace PvzMultipleLauncher;
 
 public partial class MainWindow : Window
 {
     private readonly ConfigService _configService = new();
+    private readonly DispatcherTimer _saveTimer;
     private LauncherConfig _config = new();
+    private bool _isLoadingSettings;
 
     public MainWindow()
     {
         InitializeComponent();
+
+        _saveTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(500)
+        };
+        _saveTimer.Tick += SaveTimer_Tick;
+
         LoadSettings();
         AddLog("Приложение запущено.");
     }
 
     private void LoadSettings()
     {
+        _isLoadingSettings = true;
+
         try
         {
             _config = _configService.LoadOrCreate();
@@ -59,17 +71,47 @@ public partial class MainWindow : Window
                 MessageBoxImage.Error
             );
         }
+        finally
+        {
+            _isLoadingSettings = false;
+        }
     }
 
-    private void SaveSettings_Click(object sender, RoutedEventArgs e)
+    private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (!TryReadInteger(GameInstancesTextBox, "Количество экземпляров", out int gameInstances) ||
-            !TryReadInteger(GameDelayTextBox, "Задержка запуска игры", out int gameDelay) ||
-            !TryReadInteger(CheatsDelayTextBox, "Задержка запуска читов", out int cheatsDelay) ||
-            !TryReadInteger(ObsPortTextBox, "Базовый порт OBS", out int obsPort) ||
-            !TryReadInteger(ObsDelayTextBox, "Задержка запуска OBS", out int obsDelay) ||
-            !TryReadInteger(ObsBatchSizeTextBox, "Размер пакета OBS", out int obsBatchSize))
+        ScheduleSettingsSave();
+    }
+
+    private void SettingsCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        ScheduleSettingsSave();
+    }
+
+    private void ScheduleSettingsSave()
+    {
+        if (_isLoadingSettings)
+            return;
+
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    private void SaveTimer_Tick(object? sender, EventArgs e)
+    {
+        _saveTimer.Stop();
+        SaveSettingsFromUi();
+    }
+
+    private void SaveSettingsFromUi()
+    {
+        if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) ||
+            !int.TryParse(GameDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameDelay) ||
+            !int.TryParse(CheatsDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int cheatsDelay) ||
+            !int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) ||
+            !int.TryParse(ObsDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsDelay) ||
+            !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
         {
+            SetStatus("Ожидание ввода", "Проверьте числовые поля");
             return;
         }
 
@@ -113,44 +155,13 @@ public partial class MainWindow : Window
             ConfigService.Validate(updatedConfig);
             _configService.Save(updatedConfig);
             _config = updatedConfig;
-
-            AddLog("Настройки успешно сохранены.");
-            SetStatus("Готово", "Настройки сохранены");
-            MessageBox.Show(
-                "Настройки успешно сохранены.",
-                "Сохранение настроек",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
-            );
+            SetStatus("Готово", "Настройки автоматически сохранены");
         }
         catch (Exception exception)
         {
-            AddLog($"Ошибка сохранения настроек: {exception.Message}");
-            SetStatus("Ошибка", "Не удалось сохранить настройки");
-            MessageBox.Show(
-                exception.Message,
-                "Ошибка сохранения",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error
-            );
+            AddLog($"Не удалось автоматически сохранить настройки: {exception.Message}");
+            SetStatus("Ошибка сохранения", "Проверьте настройки");
         }
-    }
-
-    private bool TryReadInteger(TextBox textBox, string fieldName, out int value)
-    {
-        if (int.TryParse(textBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
-            return true;
-
-        MessageBox.Show(
-            $"Поле «{fieldName}» должно содержать целое число.",
-            "Проверьте настройки",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning
-        );
-
-        textBox.Focus();
-        textBox.SelectAll();
-        return false;
     }
 
     private void AddLog(string message)
