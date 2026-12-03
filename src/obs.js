@@ -1,0 +1,550 @@
+const { OBSWebSocket } = require("obs-websocket-js");
+const fs = require("fs");
+const path = require("path");
+
+function createObsManager(config, sandbox) {
+  const obsConfig = config.obs;
+  const instances = [];
+
+  function delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function getInstanceCredentials(index) {
+    return {
+      port: obsConfig.basePort + index,
+      password: `${obsConfig.password}_${index + 1}`,
+    };
+  }
+
+  async function connectToObs(name, port, password) {
+    const obs = new OBSWebSocket();
+    const address = `ws://127.0.0.1:${port}`;
+
+    const maxAttempts = 30;
+    const retryDelay = 1000;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        console.log(
+          `Подключаемся к OBS ${name} (${attempt}/${maxAttempts})...`,
+        );
+
+        await obs.connect(address, password);
+
+        const version = await obs.call("GetVersion");
+
+        console.log(`OBS ${name} успешно подключён.`);
+        console.log(`Версия OBS: ${version.obsVersion}`);
+        console.log(`WebSocket: ${version.obsWebSocketVersion}`);
+
+        return obs;
+      } catch (error) {
+        if (attempt === maxAttempts) {
+          try {
+            await obs.disconnect();
+          } catch {
+            // Соединение могло не установиться.
+          }
+
+          throw new Error(
+            `Не удалось подключиться к OBS ${name}: ${error.message || error}`,
+          );
+        }
+
+        await delay(retryDelay);
+      }
+    }
+
+    throw new Error(`Не удалось подключиться к OBS ${name}.`);
+  }
+
+  async function inspectObsCapabilities(obs, name) {
+    console.log(`\n=== НАСТРОЙКА OBS ${name} ===`);
+
+    const recordStatus = await obs.call("GetRecordStatus");
+    const streamStatus = await obs.call("GetStreamStatus");
+
+    console.log("\nТекущий статус записи:");
+    console.log(JSON.stringify(recordStatus, null, 2));
+
+    console.log("\nТекущий статус трансляции:");
+    console.log(JSON.stringify(streamStatus, null, 2));
+
+    const videoSettings = await obs.call("GetVideoSettings");
+
+    const correctSettings =
+      videoSettings.baseWidth === 1440 &&
+      videoSettings.baseHeight === 1080 &&
+      videoSettings.outputWidth === 1440 &&
+      videoSettings.outputHeight === 1080 &&
+      videoSettings.fpsNumerator === 60 &&
+      videoSettings.fpsDenominator === 1;
+
+    if (correctSettings) {
+      console.log("Разрешение OBS уже настроено: 1440x1080, 60 FPS.");
+    } else {
+      if (recordStatus.outputActive || streamStatus.outputActive) {
+        throw new Error(
+          `OBS ${name}: видеовыход активен, а параметры холста отличаются от требуемых. ` +
+            "Остановите запись или трансляцию и повторите запуск.",
+        );
+      }
+
+      await obs.call("SetVideoSettings", {
+        baseWidth: 1440,
+        baseHeight: 1080,
+        outputWidth: 1440,
+        outputHeight: 1080,
+        fpsNumerator: 60,
+        fpsDenominator: 1,
+      });
+
+      console.log("Разрешение OBS установлено: 1440x1080, 60 FPS.");
+    }
+
+    const sceneName = `PvZ_Recording_${name}`;
+    const inputName = `PvZ_Window_${name}`;
+
+    // Создаём сцену, если её ещё нет.
+    const sceneList = await obs.call("GetSceneList");
+
+    if (!sceneList.scenes.some((scene) => scene.sceneName === sceneName)) {
+      await obs.call("CreateScene", { sceneName });
+      console.log(`Создана сцена: ${sceneName}`);
+    }
+
+    // Создаём источник захвата окна.
+    const inputList = await obs.call("GetInputList");
+
+    if (!inputList.inputs.some((input) => input.inputName === inputName)) {
+      await obs.call("CreateInput", {
+        sceneName,
+        inputName,
+        inputKind: "window_capture",
+        inputSettings: {
+          cursor: false,
+          client_area: true,
+        },
+        sceneItemEnabled: true,
+      });
+
+      console.log(`Создан источник: ${inputName}`);
+    }
+
+    // Настраиваем захват окна PvZ.
+    await obs.call("SetInputSettings", {
+      inputName,
+      inputSettings: {
+        window: "Plants vs. Zombies:MainWindow:PlantsVsZombies.exe",
+        cursor: false,
+        client_area: true,
+      },
+      overlay: true,
+    });
+
+    const sceneItem = await obs.call("GetSceneItemId", {
+      sceneName,
+      sourceName: inputName,
+    });
+
+    await obs.call("SetSceneItemTransform", {
+      sceneName,
+      sceneItemId: sceneItem.sceneItemId,
+      sceneItemTransform: {
+        alignment: 5,
+        positionX: 0,
+        positionY: 0,
+        boundsType: "OBS_BOUNDS_STRETCH",
+        boundsWidth: 1440,
+        boundsHeight: 1080,
+        boundsAlignment: 5,
+      },
+    });
+
+    // Выбираем созданную сцену для записи.
+    await obs.call("SetCurrentProgramScene", {
+      sceneName,
+    });
+
+    console.log(`Сцена ${sceneName} выбрана для записи.`);
+    console.log("Захват игры настроен.");
+
+    // Настраиваем Hybrid MP4, если запись сейчас не идёт.
+    const currentRecordStatus = await obs.call("GetRecordStatus");
+
+    if (!currentRecordStatus.outputActive) {
+      await obs.call("SetProfileParameter", {
+        parameterCategory: "SimpleOutput",
+        parameterName: "RecFormat2",
+        parameterValue: "hybrid_mp4",
+      });
+    }
+
+    const format = await obs.call("GetProfileParameter", {
+      parameterCategory: "SimpleOutput",
+      parameterName: "RecFormat2",
+    });
+
+    console.log(`Формат записи: ${format.parameterValue}`);
+
+    // Создаём отдельную папку для каждой песочницы.
+    const recordingDirectory = path.resolve(
+      process.cwd(),
+      obsConfig.recordingPath || "./rec",
+      name,
+    );
+
+    fs.mkdirSync(recordingDirectory, { recursive: true });
+
+    // Меняем папку только если OBS не записывает.
+    if (!currentRecordStatus.outputActive) {
+      await obs.call("SetRecordDirectory", {
+        recordDirectory: recordingDirectory,
+      });
+    } else {
+      console.log("Запись уже активна: текущую папку записи не изменяем.");
+    }
+
+    const directory = await obs.call("GetRecordDirectory");
+
+    console.log("Папка записи:");
+    console.log(directory.recordDirectory);
+
+    console.log(`\n=== НАСТРОЙКА OBS ${name} ЗАВЕРШЕНА ===\n`);
+  }
+
+  // Фаза 1: запускаем и полностью настраиваем все OBS.
+  async function prepareAllInstances() {
+    console.log("\n=== ФАЗА 1: ПОДГОТОВКА ВСЕХ OBS ===\n");
+
+    const preparationTasks = sandbox.sandboxNames.map(async (name, index) => {
+      const { port, password } = getInstanceCredentials(index);
+
+      console.log(`\nПодготавливаем OBS для ${name}...`);
+
+      await sandbox.launchObsInSandbox(
+        name,
+        obsConfig.executable,
+        port,
+        password,
+      );
+
+      await delay(obsConfig.launchDelay ?? 3000);
+
+      const obs = await connectToObs(name, port, password);
+
+      // Сохраняем соединение сразу после подключения.
+      // Оно останется открытым до завершения общей фазы запуска записи.
+      const instance = { name, obs, port };
+
+      instances.push(instance);
+
+      await inspectObsCapabilities(obs, name);
+
+      console.log(`OBS ${name}: подготовка завершена.`);
+
+      return instance;
+    });
+
+    const results = await Promise.allSettled(preparationTasks);
+
+    const failures = [];
+
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        const name = sandbox.sandboxNames[index];
+
+        failures.push({
+          name,
+          error: result.reason?.message || String(result.reason),
+        });
+      }
+    });
+
+    if (failures.length > 0) {
+      console.error("\nНе удалось подготовить все экземпляры OBS:");
+
+      for (const failure of failures) {
+        console.error(`- ${failure.name}: ${failure.error}`);
+      }
+
+      throw new Error(
+        `Подготовка OBS завершилась с ошибками: ${failures.length} из ${sandbox.sandboxNames.length}. ` +
+          "Запись не запускалась.",
+      );
+    }
+
+    console.log("\nВсе экземпляры OBS успешно подготовлены.");
+
+    return instances;
+  }
+
+  // Проверяем запись одного OBS независимо от остальных.
+  async function waitForRecording(instance, maxAttempts = 60) {
+    const { obs, name } = instance;
+    let status;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      await delay(1000);
+
+      status = await obs.call("GetRecordStatus");
+
+      console.log(
+        `OBS ${name}: проверка записи ${attempt}/${maxAttempts}: ` +
+          `${status.outputActive ? "активна" : "не активна"}`,
+      );
+
+      if (status.outputActive) {
+        console.log(`Запись OBS ${name} успешно запущена.`);
+        console.log(`Продолжительность: ${status.outputTimecode}`);
+
+        return {
+          name,
+          success: true,
+          status,
+        };
+      }
+    }
+
+    throw new Error(
+      `OBS ${name}: запись не перешла в активное состояние за ${maxAttempts} секунд. ` +
+        `Последний статус: ${JSON.stringify(status)}`,
+    );
+  }
+
+  // Фаза 2: одновременно отправляем StartRecord всем OBS.
+  async function startAllRecordings() {
+    console.log("\n=== ФАЗА 2: ОДНОВРЕМЕННЫЙ СТАРТ ЗАПИСИ ===\n");
+
+    const readyInstances = [...instances];
+
+    console.log(
+      `Отправляем команды запуска записи ${readyInstances.length} экземплярам OBS...`,
+    );
+
+    // Все команды StartRecord отправляются параллельно.
+    const startResults = await Promise.allSettled(
+      readyInstances.map(async (instance) => {
+        const { obs, name } = instance;
+
+        const status = await obs.call("GetRecordStatus");
+
+        if (status.outputActive) {
+          console.log(`OBS ${name}: запись уже ведётся.`);
+          return { instance, alreadyActive: true };
+        }
+
+        console.log(`Отправляем StartRecord для ${name}...`);
+
+        await obs.call("StartRecord");
+
+        console.log(`OBS ${name}: команда StartRecord отправлена.`);
+
+        return { instance, alreadyActive: false };
+      }),
+    );
+
+    const successfulStarts = [];
+    const startFailures = [];
+
+    startResults.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        successfulStarts.push(result.value);
+      } else {
+        const name = readyInstances[index].name;
+
+        startFailures.push({
+          name,
+          error: result.reason?.message || String(result.reason),
+        });
+      }
+    });
+
+    console.log("\nВсе команды запуска обработаны.");
+    console.log("Проверяем фактическое состояние записей...\n");
+
+    // Ожидание активации также выполняется параллельно.
+    const verificationResults = await Promise.allSettled(
+      successfulStarts.map(({ instance }) => waitForRecording(instance, 60)),
+    );
+
+    const recordingResults = [];
+
+    verificationResults.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        recordingResults.push(result.value);
+      } else {
+        const name = successfulStarts[index].instance.name;
+
+        recordingResults.push({
+          name,
+          success: false,
+          error: result.reason?.message || String(result.reason),
+        });
+      }
+    });
+
+    for (const failure of startFailures) {
+      recordingResults.push({
+        name: failure.name,
+        success: false,
+        error: failure.error,
+      });
+    }
+
+    console.log("\n========== ИТОГ ЗАПУСКА ЗАПИСИ ==========");
+
+    for (const result of recordingResults) {
+      if (result.success) {
+        console.log(`✓ ${result.name}: запись активна.`);
+      } else {
+        console.error(`✗ ${result.name}: ${result.error}`);
+      }
+    }
+
+    const successfulCount = recordingResults.filter(
+      (result) => result.success,
+    ).length;
+
+    const failedCount = recordingResults.length - successfulCount;
+
+    console.log("-----------------------------------------");
+    console.log(`Успешно запущено: ${successfulCount}`);
+    console.log(`Ошибок: ${failedCount}`);
+    console.log("=========================================\n");
+
+    return recordingResults;
+  }
+
+  async function launchAllInstances() {
+    if (!obsConfig?.enabled) {
+      console.log("\nЗапуск OBS отключён в конфигурации.");
+      return [];
+    }
+
+    if (!obsConfig.executable) {
+      throw new Error("Не указан путь к OBS.");
+    }
+
+    if (!Number.isInteger(obsConfig.basePort) || obsConfig.basePort < 1) {
+      throw new Error("Некорректный базовый порт OBS.");
+    }
+
+    if (!obsConfig.password) {
+      throw new Error("Не указан пароль WebSocket OBS.");
+    }
+
+    console.log("\n=== ЗАПУСК OBS STUDIO И ЗАПИСИ ===\n");
+
+    try {
+      await prepareAllInstances();
+
+      const recordingResults = await startAllRecordings();
+
+      return recordingResults;
+    } finally {
+      // Закрываем WebSocket только после проверки всех записей.
+      await disconnectAll();
+    }
+  }
+
+  async function stopAllRecordings() {
+    if (!obsConfig?.enabled) {
+      console.log("OBS отключён в конфигурации.");
+      return;
+    }
+
+    console.log("\n=== ОСТАНОВКА ЗАПИСИ OBS ===\n");
+
+    const stopTasks = sandbox.sandboxNames.map(async (name, index) => {
+      const { port, password } = getInstanceCredentials(index);
+
+      let obs;
+
+      try {
+        console.log(`\nПодключаемся к OBS ${name}...`);
+
+        obs = await connectToObs(name, port, password);
+
+        let status = await obs.call("GetRecordStatus");
+
+        if (!status.outputActive) {
+          console.log(`OBS ${name}: запись уже остановлена.`);
+          return;
+        }
+
+        console.log(`Останавливаем запись OBS ${name}...`);
+
+        await obs.call("StopRecord");
+
+        let stopped = false;
+
+        for (let attempt = 1; attempt <= 15; attempt++) {
+          await delay(1000);
+
+          status = await obs.call("GetRecordStatus");
+
+          if (!status.outputActive) {
+            stopped = true;
+            console.log(`Запись OBS ${name} успешно остановлена.`);
+            break;
+          }
+        }
+
+        if (!stopped) {
+          throw new Error(
+            `Не удалось подтвердить остановку записи. ${JSON.stringify(status)}`,
+          );
+        }
+      } catch (error) {
+        console.error(
+          `Ошибка при остановке OBS ${name}:`,
+          error.message || error,
+        );
+      } finally {
+        if (obs) {
+          try {
+            await obs.disconnect();
+          } catch {
+            // Соединение могло закрыться ранее.
+          }
+        }
+      }
+    });
+
+    await Promise.allSettled(stopTasks);
+
+    console.log("\n=== ОСТАНОВКА ЗАПИСИ ЗАВЕРШЕНА ===");
+  }
+
+  async function disconnectAll() {
+    const connectedInstances = [...instances];
+
+    await Promise.allSettled(
+      connectedInstances.map(async (instance) => {
+        try {
+          await instance.obs.disconnect();
+          console.log(`Соединение с OBS ${instance.name} закрыто.`);
+        } catch (error) {
+          console.error(
+            `Ошибка отключения OBS ${instance.name}: ${error.message}`,
+          );
+        }
+      }),
+    );
+
+    instances.length = 0;
+  }
+
+  return {
+    instances,
+    launchAllInstances,
+    prepareAllInstances,
+    startAllRecordings,
+    stopAllRecordings,
+    disconnectAll,
+  };
+}
+
+module.exports = createObsManager;
