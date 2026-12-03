@@ -271,7 +271,7 @@ function createObsManager(config, sandbox) {
   }
 
   // Проверяем запись одного OBS независимо от остальных.
-  async function waitForRecording(instance, maxAttempts = 15) {
+  async function waitForRecording(instance, maxAttempts = 60) {
     const { obs, name } = instance;
     let status;
 
@@ -349,7 +349,7 @@ function createObsManager(config, sandbox) {
 
     // Ожидание активации также выполняется параллельно.
     const verificationResults = await Promise.allSettled(
-      successfulStarts.map(({ instance }) => waitForRecording(instance, 15)),
+      successfulStarts.map(({ instance }) => waitForRecording(instance)),
     );
 
     const recordingResults = [];
