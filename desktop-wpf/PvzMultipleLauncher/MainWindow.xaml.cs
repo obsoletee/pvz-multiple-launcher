@@ -3,6 +3,7 @@ using PvzMultipleLauncher.Models;
 using PvzMultipleLauncher.Services;
 using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -102,7 +103,7 @@ public partial class MainWindow : Window
         SaveSettingsFromUi();
     }
 
-    private void SaveSettingsFromUi()
+    private bool SaveSettingsFromUi()
     {
         if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) ||
             !int.TryParse(GameDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameDelay) ||
@@ -112,7 +113,7 @@ public partial class MainWindow : Window
             !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
         {
             SetStatus("Ожидание ввода", "Проверьте числовые поля");
-            return;
+            return false;
         }
 
         var updatedConfig = new LauncherConfig
@@ -156,11 +157,13 @@ public partial class MainWindow : Window
             _configService.Save(updatedConfig);
             _config = updatedConfig;
             SetStatus("Готово", "Настройки автоматически сохранены");
+            return true;
         }
         catch (Exception exception)
         {
             AddLog($"Не удалось автоматически сохранить настройки: {exception.Message}");
             SetStatus("Ошибка сохранения", "Проверьте настройки");
+            return false;
         }
     }
 
@@ -179,10 +182,48 @@ public partial class MainWindow : Window
         ProgressStageText.Text = stage;
     }
 
-    private void StartProcess_Click(object sender, RoutedEventArgs e)
+    private async void StartProcess_Click(object sender, RoutedEventArgs e)
     {
-        AddLog("Запрошен запуск основного процесса.");
-        SetStatus("Запуск", "Подготовка к запуску");
+        if (_saveTimer.IsEnabled)
+            _saveTimer.Stop();
+
+        if (!SaveSettingsFromUi())
+        {
+            AddLog("Подготовка песочниц отменена: сначала исправьте настройки.");
+            return;
+        }
+
+        AddLog("Запрошена подготовка песочниц Sandboxie.");
+        SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
+        OperationProgress.Value = 0;
+
+        try
+        {
+            var sandboxieService = new SandboxieService(_config.Sandboxie);
+            AddLog("Проверка установки Sandboxie Plus...");
+            await sandboxieService.CheckInstallationAsync();
+            AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
+            OperationProgress.Value = 25;
+
+            var existingBoxes = await sandboxieService.QueryBoxesAsync();
+            AddLog(existingBoxes.Count == 0
+                ? "Существующие песочницы не обнаружены."
+                : $"Найдено песочниц: {existingBoxes.Count}. " + string.Join(", ", existingBoxes));
+
+            SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
+            var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
+
+            OperationProgress.Value = 100;
+            AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
+            SetStatus("Готово", $"Подготовлено песочниц: {sandboxes.Count}");
+        }
+        catch (Exception exception)
+        {
+            OperationProgress.Value = 0;
+            AddLog($"Ошибка подготовки Sandboxie: {exception.Message}");
+            SetStatus("Ошибка", "Не удалось подготовить песочницы");
+            MessageBox.Show(exception.Message, "Ошибка Sandboxie", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void StopRecording_Click(object sender, RoutedEventArgs e)
