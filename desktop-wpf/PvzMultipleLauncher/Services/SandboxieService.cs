@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using PvzMultipleLauncher.Models;
 
 namespace PvzMultipleLauncher.Services;
@@ -12,7 +13,6 @@ public sealed class SandboxieService
     public SandboxieService(SandboxieSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-
         _settings = settings;
 
         if (string.IsNullOrWhiteSpace(settings.Path))
@@ -25,11 +25,7 @@ public sealed class SandboxieService
     public async Task CheckInstallationAsync(CancellationToken cancellationToken = default)
     {
         if (!Directory.Exists(_settings.Path))
-        {
-            throw new DirectoryNotFoundException(
-                $"Папка Sandboxie Plus не найдена: {_settings.Path}"
-            );
-        }
+            throw new DirectoryNotFoundException($"Папка Sandboxie Plus не найдена: {_settings.Path}");
 
         if (!File.Exists(_sbieIniPath))
             throw new FileNotFoundException("Не найден SbieIni.exe.", _sbieIniPath);
@@ -37,12 +33,7 @@ public sealed class SandboxieService
         if (!File.Exists(_startPath))
             throw new FileNotFoundException("Не найден Start.exe.", _startPath);
 
-        // Проверяем, что SbieIni.exe действительно запускается и отвечает.
-        await RunProcessAsync(
-            _sbieIniPath,
-            ["query", "/boxes", "*"],
-            cancellationToken
-        );
+        await RunProcessAsync(_sbieIniPath, ["query", "/boxes", "*"], cancellationToken);
     }
 
     public async Task<IReadOnlyList<string>> QueryBoxesAsync(
@@ -67,18 +58,14 @@ public sealed class SandboxieService
         CancellationToken cancellationToken = default)
     {
         if (instances < 1)
-            throw new ArgumentOutOfRangeException(
-                nameof(instances),
-                "Количество песочниц должно быть больше нуля."
-            );
+            throw new ArgumentOutOfRangeException(nameof(instances), "Количество песочниц должно быть больше нуля.");
 
         await CheckInstallationAsync(cancellationToken);
 
         var existingBoxes = (await QueryBoxesAsync(cancellationToken))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var expectedNames = Enumerable
-            .Range(1, instances)
+        var expectedNames = Enumerable.Range(1, instances)
             .Select(index => $"PvZ_{index}")
             .ToArray();
 
@@ -89,21 +76,11 @@ public sealed class SandboxieService
             if (existingBoxes.Contains(name))
                 continue;
 
-            await RunProcessAsync(
-                _sbieIniPath,
-                ["set", name, "Enabled", "y"],
-                cancellationToken
-            );
+            await RunProcessAsync(_sbieIniPath, ["set", name, "Enabled", "y"], cancellationToken);
 
-            // Не считаем создание успешным, пока Sandboxie не вернул новую песочницу.
             var updatedBoxes = await QueryBoxesAsync(cancellationToken);
-
             if (!updatedBoxes.Contains(name, StringComparer.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException(
-                    $"Sandboxie не подтвердил создание песочницы {name}."
-                );
-            }
+                throw new InvalidOperationException($"Sandboxie не подтвердил создание песочницы {name}.");
 
             existingBoxes.Add(name);
         }
@@ -133,16 +110,12 @@ public sealed class SandboxieService
         try
         {
             if (!process.Start())
-                throw new InvalidOperationException(
-                    $"Не удалось запустить процесс: {executablePath}"
-                );
+                throw new InvalidOperationException($"Не удалось запустить процесс: {executablePath}");
 
             Task<string> outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
             Task<string> errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
 
-            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(
-                cancellationToken
-            );
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(30));
 
             try
@@ -151,14 +124,8 @@ public sealed class SandboxieService
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                try
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-                catch
-                {
-                    // Процесс мог завершиться между отменой ожидания и вызовом Kill.
-                }
+                try { process.Kill(entireProcessTree: true); }
+                catch { /* Процесс мог завершиться одновременно с отменой. */ }
 
                 throw new TimeoutException(
                     $"Превышено время ожидания ответа от {Path.GetFileName(executablePath)}."
@@ -175,8 +142,7 @@ public sealed class SandboxieService
                     : standardError;
 
                 throw new InvalidOperationException(
-                    $"{Path.GetFileName(executablePath)} завершился с кодом " +
-                    $"{process.ExitCode}. {details.Trim()}"
+                    $"{Path.GetFileName(executablePath)} завершился с кодом {process.ExitCode}. {details.Trim()}"
                 );
             }
 
@@ -197,8 +163,5 @@ public sealed class SandboxieService
         }
     }
 
-    private sealed record ProcessResult(
-        string StandardOutput,
-        string StandardError
-    );
+    private sealed record ProcessResult(string StandardOutput, string StandardError);
 }
