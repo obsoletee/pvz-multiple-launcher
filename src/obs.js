@@ -10,6 +10,27 @@ function createObsManager(config, sandbox) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  async function callObsStep(obs, name, requestType, requestData) {
+    const startedAt = Date.now();
+    console.log(`[OBS ${name}] → ${requestType}: отправка запроса.`);
+
+    try {
+      const response = await obs.call(requestType, requestData);
+      console.log(
+        `[OBS ${name}] ✓ ${requestType}: успешно за ${Date.now() - startedAt} мс.`,
+      );
+      return response;
+    } catch (error) {
+      console.error(
+        `[OBS ${name}] ✗ ${requestType}: ошибка через ${Date.now() - startedAt} мс: ${error.message || error}`,
+      );
+      throw error;
+    } finally {
+      console.log(`[OBS ${name}] Пауза 500 мс перед следующим запросом.`);
+      await delay(500);
+    }
+  }
+
   function getInstanceCredentials(index) {
     return {
       port: obsConfig.basePort + index,
@@ -58,31 +79,25 @@ function createObsManager(config, sandbox) {
     const sceneName = `PvZ_Recording_${name}`;
     const inputName = `PvZ_Window_${name}`;
 
-    // Один пакет для чтения трёх исходных параметров.
-    const initialResults = await obs.callBatch(
-      [
-        { requestType: "GetRecordStatus" },
-        { requestType: "GetVideoSettings" },
-        { requestType: "GetSceneList" },
-      ],
-      { executionType: 0, haltOnFailure: true },
+    console.log(`\n[OBS ${name}] ===== НАЧАЛО ПОШАГОВОЙ ПРОВЕРКИ =====`);
+
+    console.log(`[OBS ${name}] Шаг 1/3: проверка состояния записи.`);
+    const recordStatus = await callObsStep(obs, name, "GetRecordStatus");
+    console.log(`[OBS ${name}] GetRecordStatus response: ${JSON.stringify(recordStatus)}`);
+
+    if (recordStatus.outputActive) {
+      throw new Error(`OBS ${name}: запись уже активна. Нельзя менять настройки.`);
+    }
+
+    console.log(`[OBS ${name}] Шаг 2/3: чтение видеонастроек.`);
+    const videoSettings = await callObsStep(obs, name, "GetVideoSettings");
+    console.log(`[OBS ${name}] GetVideoSettings response: ${JSON.stringify(videoSettings)}`);
+
+    console.log(`[OBS ${name}] Шаг 3/3: получение списка сцен.`);
+    const sceneList = await callObsStep(obs, name, "GetSceneList");
+    console.log(
+      `[OBS ${name}] GetSceneList: получено сцен — ${sceneList.scenes?.length ?? "нет данных"}.`,
     );
-
-    if (initialResults.length !== 3) {
-      throw new Error(`OBS ${name}: пакет начальной проверки выполнен не полностью.`);
-    }
-
-    for (const result of initialResults) {
-      if (!result.requestStatus.result) {
-        throw new Error(
-          `OBS ${name}: ${result.requestType}: ${result.requestStatus.comment || result.requestStatus.code}`,
-        );
-      }
-    }
-
-    const recordStatus = initialResults[0].responseData;
-    const videoSettings = initialResults[1].responseData;
-    const sceneList = initialResults[2].responseData;
 
     if (recordStatus.outputActive) {
       throw new Error(`OBS ${name}: запись уже активна. Нельзя менять настройки.`);
@@ -97,7 +112,7 @@ function createObsManager(config, sandbox) {
       videoSettings.fpsDenominator === 1;
 
     if (!correctSettings) {
-      await obs.call("SetVideoSettings", {
+      await callObsStep(obs, name, "SetVideoSettings", {
         baseWidth: 1440,
         baseHeight: 1080,
         outputWidth: 1440,
@@ -110,17 +125,17 @@ function createObsManager(config, sandbox) {
     // Создание сцены остаётся отдельным запросом: именно он ранее зависал.
     if (!sceneList.scenes.some((scene) => scene.sceneName === sceneName)) {
       console.log(`OBS ${name}: создаём сцену...`);
-      await obs.call("CreateScene", { sceneName });
+      await callObsStep(obs, name, "CreateScene", { sceneName });
     }
 
     // Источник создаём только при его отсутствии.
-    const inputList = await obs.call("GetInputList");
+    const inputList = await callObsStep(obs, name, "GetInputList");
     const inputExists = inputList.inputs.some(
       (input) => input.inputName === inputName,
     );
 
     if (!inputExists) {
-      await obs.call("CreateInput", {
+      await callObsStep(obs, name, "CreateInput", {
         sceneName,
         inputName,
         inputKind: "window_capture",
@@ -133,7 +148,7 @@ function createObsManager(config, sandbox) {
     }
 
     // ID требуется для настройки трансформации.
-    const sceneItem = await obs.call("GetSceneItemId", {
+    const sceneItem = await callObsStep(obs, name, "GetSceneItemId", {
       sceneName,
       sourceName: inputName,
     });
@@ -146,7 +161,7 @@ function createObsManager(config, sandbox) {
 
     fs.mkdirSync(recordingDirectory, { recursive: true });
 
-    // Объединяем независимые настройки в один SerialRealtime-пакет.
+    // Выполняем настройки строго последовательно, с диагностикой и паузой 500 мс.
     const settingsRequests = [
       {
         requestType: "SetInputSettings",
@@ -194,21 +209,12 @@ function createObsManager(config, sandbox) {
       },
     ];
 
-    const settingsResults = await obs.callBatch(settingsRequests, {
-      executionType: 0,
-      haltOnFailure: true,
-    });
-
-    if (settingsResults.length !== settingsRequests.length) {
-      throw new Error(`OBS ${name}: пакет настройки выполнен не полностью.`);
-    }
-
-    for (const result of settingsResults) {
-      if (!result.requestStatus.result) {
-        throw new Error(
-          `OBS ${name}: ${result.requestType}: ${result.requestStatus.comment || result.requestStatus.code}`,
-        );
-      }
+    for (let index = 0; index < settingsRequests.length; index++) {
+      const request = settingsRequests[index];
+      console.log(
+        `[OBS ${name}] Настройка ${index + 1}/${settingsRequests.length}: ${request.requestType}.`,
+      );
+      await callObsStep(obs, name, request.requestType, request.requestData);
     }
 
     console.log(`OBS ${name}: подготовка завершена.`);
@@ -278,7 +284,7 @@ function createObsManager(config, sandbox) {
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       await delay(1000);
 
-      status = await obs.call("GetRecordStatus");
+      status = await callObsStep(obs, name, "GetRecordStatus");
 
       console.log(
         `OBS ${name}: проверка записи ${attempt}/${maxAttempts}: ` +
@@ -320,7 +326,7 @@ function createObsManager(config, sandbox) {
 
         console.log(`Отправляем StartRecord для ${name}...`);
 
-        await obs.call("StartRecord");
+        await callObsStep(obs, name, "StartRecord");
 
         console.log(`OBS ${name}: команда StartRecord отправлена.`);
 
@@ -473,14 +479,14 @@ function createObsManager(config, sandbox) {
         try {
           console.log("\nПодключаемся к OBS " + name + "...");
           obs = await connectToObs(name, credentials.port, credentials.password);
-          const status = await obs.call("GetRecordStatus");
+          const status = await callObsStep(obs, name, "GetRecordStatus");
 
           if (!status.outputActive) {
             throw new Error("Запись уже не активна. Подтвердить сохранение последнего файла через этот запуск невозможно.");
           }
 
           console.log("Останавливаем запись OBS " + name + "...");
-          const stopResult = await obs.call("StopRecord");
+          const stopResult = await callObsStep(obs, name, "StopRecord");
           const outputPath = stopResult.outputPath;
 
           if (!outputPath) throw new Error("OBS не вернул outputPath после StopRecord.");
@@ -490,7 +496,7 @@ function createObsManager(config, sandbox) {
           let finalStatus;
           for (let attempt = 1; attempt <= 60; attempt++) {
             await delay(1000);
-            finalStatus = await obs.call("GetRecordStatus");
+            finalStatus = await callObsStep(obs, name, "GetRecordStatus");
             if (!finalStatus.outputActive) {
               stopped = true;
               break;
