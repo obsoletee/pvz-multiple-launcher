@@ -26,7 +26,10 @@ public partial class MainWindow : Window
         {
             _config = _configService.LoadOrCreate();
 
-            SandboxiePathTextBox.Text = _config.Sandboxie.Path;\n            SandboxRootTextBox.Text = _config.Sandboxie.Root;\n\n            GamePathTextBox.Text = _config.Game.Executable;
+            SandboxiePathTextBox.Text = _config.Sandboxie.Path;
+            SandboxRootTextBox.Text = _config.Sandboxie.Root;
+
+            GamePathTextBox.Text = _config.Game.Executable;
             GameInstancesTextBox.Text = _config.Game.Instances.ToString(CultureInfo.InvariantCulture);
             GameDelayTextBox.Text = _config.Game.LaunchDelay.ToString(CultureInfo.InvariantCulture);
 
@@ -36,7 +39,8 @@ public partial class MainWindow : Window
 
             ObsEnabledCheckBox.IsChecked = _config.Obs.Enabled;
             ObsPathTextBox.Text = _config.Obs.Executable;
-            ObsPortTextBox.Text = _config.Obs.BasePort.ToString(CultureInfo.InvariantCulture);\n            ObsDelayTextBox.Text = _config.Obs.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+            ObsPortTextBox.Text = _config.Obs.BasePort.ToString(CultureInfo.InvariantCulture);
+            ObsDelayTextBox.Text = _config.Obs.LaunchDelay.ToString(CultureInfo.InvariantCulture);
             ObsPasswordTextBox.Text = _config.Obs.Password;
             ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
             RecordingPathTextBox.Text = _config.Obs.RecordingPath;
@@ -62,7 +66,8 @@ public partial class MainWindow : Window
         if (!TryReadInteger(GameInstancesTextBox, "Количество экземпляров", out int gameInstances) ||
             !TryReadInteger(GameDelayTextBox, "Задержка запуска игры", out int gameDelay) ||
             !TryReadInteger(CheatsDelayTextBox, "Задержка запуска читов", out int cheatsDelay) ||
-            !TryReadInteger(ObsPortTextBox, "Базовый порт OBS", out int obsPort) ||\n            !TryReadInteger(ObsDelayTextBox, "Задержка запуска OBS", out int obsDelay) ||
+            !TryReadInteger(ObsPortTextBox, "Базовый порт OBS", out int obsPort) ||
+            !TryReadInteger(ObsDelayTextBox, "Задержка запуска OBS", out int obsDelay) ||
             !TryReadInteger(ObsBatchSizeTextBox, "Размер пакета OBS", out int obsBatchSize))
         {
             return;
@@ -70,7 +75,11 @@ public partial class MainWindow : Window
 
         var updatedConfig = new LauncherConfig
         {
-            Sandboxie = new SandboxieSettings\n            {\n                Path = SandboxiePathTextBox.Text.Trim(),\n                Root = SandboxRootTextBox.Text.Trim()\n            },
+            Sandboxie = new SandboxieSettings
+            {
+                Path = SandboxiePathTextBox.Text.Trim(),
+                Root = SandboxRootTextBox.Text.Trim()
+            },
             Game = new GameSettings
             {
                 Executable = GamePathTextBox.Text.Trim(),
@@ -224,7 +233,28 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BrowseSandboxie_Click(object sender, RoutedEventArgs e)\n    {\n        BrowseFolder(SandboxiePathTextBox, "Выберите папку установки Sandboxie Plus");\n    }\n\n    private void BrowseSandboxRoot_Click(object sender, RoutedEventArgs e)\n    {\n        BrowseFolder(SandboxRootTextBox, "Выберите корневую папку песочниц");\n    }\n\n    private void BrowseFolder(TextBox target, string title)\n    {\n        var dialog = new OpenFolderDialog { Title = title };\n\n        if (dialog.ShowDialog() == true)\n        {\n            target.Text = dialog.FolderName;\n            AddLog($"Выбрана папка: {dialog.FolderName}");\n        }\n    }\n\n    private void BrowseRecording_Click(object sender, RoutedEventArgs e)
+    private void BrowseSandboxie_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseFolder(SandboxiePathTextBox, "Выберите папку установки Sandboxie Plus");
+    }
+
+    private void BrowseSandboxRoot_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseFolder(SandboxRootTextBox, "Выберите корневую папку песочниц");
+    }
+
+    private void BrowseFolder(TextBox target, string title)
+    {
+        var dialog = new OpenFolderDialog { Title = title };
+
+        if (dialog.ShowDialog() == true)
+        {
+            target.Text = dialog.FolderName;
+            AddLog($"Выбрана папка: {dialog.FolderName}");
+        }
+    }
+
+    private void BrowseRecording_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog
         {
