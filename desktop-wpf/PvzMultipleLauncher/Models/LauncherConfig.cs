@@ -23,14 +23,14 @@ public class GameSettings
 
 public class CheatsSettings
 {
-    public bool Enabled { get; set; } = true;
+    public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
     public int LaunchDelay { get; set; } = 3000;
 }
 
 public class ObsSettings
 {
-    public bool Enabled { get; set; } = true;
+    public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
     public int LaunchDelay { get; set; } = 3000;
     public int BatchSize { get; set; } = 3;
