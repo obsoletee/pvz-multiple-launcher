@@ -184,15 +184,23 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0" Margin="4,0,0,18">
-                <TextBlock Text="Панель управления"
-                           FontSize="25"
-                           FontWeight="Bold"/>
-                <TextBlock Text="Управление экземплярами Plants vs. Zombies"
-                           FontSize="12"
-                           Foreground="{StaticResource MutedBrush}"
-                           Margin="0,5,0,0"/>
-            </StackPanel>
+            <DockPanel Grid.Row="0" Margin="4,0,0,18" LastChildFill="True">
+                <Button Content="Сохранить настройки"
+                        DockPanel.Dock="Right"
+                        Click="SaveSettings_Click"
+                        VerticalAlignment="Center"
+                        Margin="16,0,0,0"
+                        Background="#7667E8"/>
+                <StackPanel>
+                    <TextBlock Text="Панель управления"
+                               FontSize="25"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Управление экземплярами Plants vs. Zombies"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedBrush}"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+            </DockPanel>
 
             <Border Grid.Row="1"
                     Background="{StaticResource PanelBrush}"
@@ -328,7 +336,7 @@
 
                                 <CheckBox x:Name="CheatsEnabledCheckBox"
                                           Content="Использовать читы"
-                                          IsChecked="True"
+                                          IsChecked="False"
                                           Foreground="White"
                                           Margin="0,0,0,20"/>
 
