@@ -290,6 +290,41 @@
                         </Grid>
                     </TabItem>
 
+                    <!-- Sandboxie -->
+                    <TabItem Header="Sandboxie">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="16">
+                                <TextBlock Text="Настройки Sandboxie Plus"
+                                           FontSize="21"
+                                           FontWeight="Bold"
+                                           Margin="0,0,0,22"/>
+
+                                <TextBlock Text="Папка установки Sandboxie Plus"/>
+                                <DockPanel Margin="0,7,0,18">
+                                    <Button Content="Обзор"
+                                            DockPanel.Dock="Right"
+                                            Click="BrowseSandboxie_Click"
+                                            Margin="10,0,0,0"/>
+                                    <TextBox x:Name="SandboxiePathTextBox"/>
+                                </DockPanel>
+
+                                <TextBlock Text="Корневая папка песочниц"/>
+                                <DockPanel Margin="0,7,0,18">
+                                    <Button Content="Обзор"
+                                            DockPanel.Dock="Right"
+                                            Click="BrowseSandboxRoot_Click"
+                                            Margin="10,0,0,0"/>
+                                    <TextBox x:Name="SandboxRootTextBox"/>
+                                </DockPanel>
+
+                                <TextBlock Text="В этих папках Sandboxie хранит свои компоненты и данные экземпляров игры."
+                                           Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
                     <!-- Игра -->
                     <TabItem Header="Игра">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -396,7 +431,7 @@
                                          HorizontalAlignment="Left"
                                          Margin="0,7,0,18"/>
 
-                                <TextBlock Text="Размер пакета запуска"/>
+                                <TextBlock Text="Задержка запуска OBS (мс)"/>\n                                <TextBox x:Name="ObsDelayTextBox"\n                                         Text="3000"\n                                         Width="120"\n                                         HorizontalAlignment="Left"\n                                         Margin="0,7,0,18"/>\n\n                                <TextBlock Text="Размер пакета запуска"/>
                                 <TextBox x:Name="ObsBatchSizeTextBox"
                                          Text="3"
                                          Width="120"
