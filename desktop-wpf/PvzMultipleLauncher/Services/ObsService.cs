@@ -182,6 +182,7 @@ public sealed class ObsService
             server_enabled = true, server_password = password, server_port = port
         };
         await File.WriteAllTextAsync(boxPath, JsonSerializer.Serialize(websocketConfig, new JsonSerializerOptions { WriteIndented = true }), token);
+        await ConfigureRecordingAccessAsync(box, token);
 
         var start = new ProcessStartInfo
         {
@@ -203,6 +204,46 @@ public sealed class ObsService
             throw new TimeoutException($"Превышено время ожидания запуска OBS в {box}.");
         }
         if (process.ExitCode != 0) throw new InvalidOperationException($"Start.exe для OBS {box} завершился с кодом {process.ExitCode}.");
+    }
+
+    private async Task ConfigureRecordingAccessAsync(string box, CancellationToken token)
+    {
+        string sbieIni = Path.Combine(_sandboxie.Path, "SbieIni.exe");
+        string recordingDirectory = Path.GetFullPath(Path.Combine(_settings.RecordingPath, box));
+        Directory.CreateDirectory(recordingDirectory);
+        string rule = $"obs64.exe,{recordingDirectory}\\";
+        var query = new ProcessStartInfo
+        {
+            FileName = sbieIni,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        query.ArgumentList.Add("query");
+        query.ArgumentList.Add(box);
+        query.ArgumentList.Add("OpenFilePath");
+        using var process = Process.Start(query) ?? throw new InvalidOperationException("Не удалось проверить OpenFilePath Sandboxie.");
+        string output = await process.StandardOutput.ReadToEndAsync(token);
+        string error = await process.StandardError.ReadToEndAsync(token);
+        await process.WaitForExitAsync(token);
+        string Normalize(string value) => value.Trim().Replace("/", "\\").TrimEnd('\\').ToLowerInvariant();
+        if (output.Split(["\\r\\n", "\\n"], StringSplitOptions.RemoveEmptyEntries)
+            .Any(line => Normalize(line).Contains(Normalize(rule), StringComparison.Ordinal)))
+            return;
+
+        var append = new ProcessStartInfo
+        {
+            FileName = sbieIni,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        foreach (string arg in new[] { "append", box, "OpenFilePath", rule })
+            append.ArgumentList.Add(arg);
+        using var appendProcess = Process.Start(append) ?? throw new InvalidOperationException("Не удалось добавить OpenFilePath Sandboxie.");
+        await appendProcess.WaitForExitAsync(token);
+        if (appendProcess.ExitCode != 0)
+            throw new InvalidOperationException($"Не удалось разрешить OBS доступ к папке записей для {box}. {error}");
     }
 
     private async Task ConfigureInstanceAsync(ObsWebSocketClient client, string box, Action<string>? log, CancellationToken token)
