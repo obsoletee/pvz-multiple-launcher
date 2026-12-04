@@ -42,7 +42,7 @@ public sealed class ObsService
 
             var results = await Task.WhenAll(batch.Select(async name =>
             {
-                int index = sandboxNames.IndexOf(name);
+                int index = Array.IndexOf(sandboxNames.ToArray(), name);
                 int port = _settings.BasePort + index;
                 string password = $"{_settings.Password}_{index + 1}";
                 var client = new ObsWebSocketClient();
