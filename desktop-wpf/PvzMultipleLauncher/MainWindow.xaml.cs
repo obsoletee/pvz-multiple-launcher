@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Win32;
 using PvzMultipleLauncher.Models;
 using PvzMultipleLauncher.Services;
@@ -314,7 +315,7 @@ public partial class MainWindow : Window
             AddLog("Подключаемся к OBS и останавливаем все активные записи...");
             var results = await service.StopAndCollectAsync(names, AddLog);
             int saved = results.Count(x => x.Success);
-            int errors = results.Length - saved;
+            int errors = results.Count - saved;
             AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
             SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
                 $"Видео сохранено: {saved}; ошибок: {errors}");
