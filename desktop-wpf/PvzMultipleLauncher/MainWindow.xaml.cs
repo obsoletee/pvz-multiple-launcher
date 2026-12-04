@@ -241,9 +241,46 @@ public partial class MainWindow : Window
 
             OperationProgress.Value = 100;
             AddLog($"Запуск игры завершён. Успешно: {successful}; с ошибками: {failed}.");
+            AddLog($"Запуск игры завершён. Успешно: {successful}; с ошибками: {failed}.");
+
+            if (_config.Cheats.Enabled)
+            {
+                var cheatService = new CheatService(_config.Cheats, _config.Sandboxie);
+
+                AddLog($"Проверка файла чита: {_config.Cheats.Executable}");
+                await cheatService.ValidateCheatAsync();
+
+                SetStatus("Запуск читов", $"Запуск читов: {sandboxes.Count}");
+                AddLog("Начинаем последовательный запуск читов...");
+
+                var cheatResults = await cheatService.LaunchAllInstancesAsync(
+                    sandboxes,
+                    result =>
+                    {
+                        AddLog(result.Success
+                            ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
+                            : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
+
+                        OperationProgress.Value = 30 + (70.0 * result.Index / sandboxes.Count);
+                    }
+                );
+
+                int cheatsSuccessful = cheatResults.Count(result => result.Success);
+                int cheatsFailed = cheatResults.Count - cheatsSuccessful;
+
+                AddLog($"Запуск читов завершён. Успешно: {cheatsSuccessful}; с ошибками: {cheatsFailed}.");
+                successful += cheatsSuccessful;
+                failed += cheatsFailed;
+            }
+            else
+            {
+                AddLog("Запуск читов отключён в настройках.");
+            }
+
+            OperationProgress.Value = 100;
             SetStatus(
                 failed == 0 ? "Готово" : "Завершено с ошибками",
-                $"Команда запуска отправлена для {successful} из {results.Count} экземпляров"
+                $"Команды запуска успешно отправлены: {successful}; ошибок: {failed}"
             );
         }
         catch (Exception exception)
