@@ -277,6 +277,22 @@ public partial class MainWindow : Window
                 AddLog("Запуск читов отключён в настройках.");
             }
 
+            if (_config.Obs.Enabled)
+            {
+                var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
+                AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
+                var obsResults = await obsService.PrepareAsync(sandboxes, AddLog);
+                int obsReady = obsResults.Count(x => x.Success);
+                AddLog($"Подготовка OBS завершена: готово {obsReady} из {sandboxes.Count}.");
+                if (obsReady != sandboxes.Count)
+                    throw new InvalidOperationException($"Подготовлено OBS: {obsReady} из {sandboxes.Count}.");
+            }
+            else
+            {
+                AddLog("Подготовка OBS пропущена: OBS отключён в настройках.");
+            }
+
             OperationProgress.Value = 100;
             SetStatus(
                 failed == 0 ? "Готово" : "Завершено с ошибками",
@@ -351,9 +367,9 @@ public partial class MainWindow : Window
             var names = Enumerable.Range(1, _config.Game.Instances).Select(i => $"PvZ_{i}").ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
             OperationProgress.Value = 0;
-            SetStatus("Подготовка OBS", $"Запуск и настройка {names.Length} экземпляров");
-            AddLog("Запускаем OBS пакетами, настраиваем сцены и запускаем запись...");
-            var results = await service.PrepareAndStartAsync(names, message =>
+            SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
+            AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
+            var results = await service.StartRecordingAsync(names, message =>
             {
                 Dispatcher.Invoke(() => AddLog(message));
             });
@@ -371,7 +387,7 @@ public partial class MainWindow : Window
         {
             OperationProgress.Value = 0;
             AddLog($"Ошибка запуска OBS: {exception.Message}");
-            SetStatus("Ошибка OBS", "Не удалось подготовить или запустить запись");
+            SetStatus("Ошибка OBS", "Не удалось подключиться или запустить запись");
             MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
