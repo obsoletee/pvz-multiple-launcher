@@ -23,85 +23,134 @@ public sealed class ObsService
         _startExe = Path.Combine(sandboxie.Path, "Start.exe");
     }
 
-    public async Task<IReadOnlyList<ObsInstanceResult>> PrepareAndStartAsync(
+    public async Task<IReadOnlyList<ObsInstanceResult>> PrepareAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
         CancellationToken cancellationToken = default)
     {
         Validate(sandboxNames);
-        var failures = new List<string>();
+        var allResults = new List<ObsInstanceResult>();
         int batchSize = _settings.BatchSize;
+        int totalBatches = (int)Math.Ceiling((double)sandboxNames.Count / batchSize);
 
         for (int offset = 0; offset < sandboxNames.Count; offset += batchSize)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var batch = sandboxNames.Skip(offset).Take(batchSize).ToArray();
             int batchNumber = offset / batchSize + 1;
-            log?.Invoke($"OBS: подготовка пакета {batchNumber}/{(int)Math.Ceiling((double)sandboxNames.Count / batchSize)}: {string.Join(", ", batch)}");
+            log?.Invoke($"OBS: подготовка пакета {batchNumber}/{totalBatches}: {string.Join(", ", batch)}");
 
-            var tasks = batch.Select(async name =>
+            var results = await Task.WhenAll(batch.Select(async name =>
             {
-                int index = Array.IndexOf(sandboxNames.ToArray(), name);
+                int index = sandboxNames.IndexOf(name);
                 int port = _settings.BasePort + index;
                 string password = $"{_settings.Password}_{index + 1}";
-                await LaunchObsAsync(name, port, password, cancellationToken);
-                await Task.Delay(_settings.LaunchDelay, cancellationToken);
-
                 var client = new ObsWebSocketClient();
-                await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken);
-                lock (_instances) _instances.Add(new ObsInstance(name, index, port, password, client));
 
-                await ConfigureInstanceAsync(client, name, log, cancellationToken);
-                return new ObsInstanceResult(name, true, null);
-            }).ToArray();
+                try
+                {
+                    log?.Invoke($"OBS {name}: создаём папку записи и проверяем OpenFilePath.");
+                    await ConfigureRecordingAccessAsync(name, cancellationToken);
 
-            var results = await Task.WhenAll(tasks.Select(async task =>
-            {
-                try { return await task; }
-                catch (Exception ex) { return new ObsInstanceResult(batch.FirstOrDefault() ?? "OBS", false, ex.Message); }
+                    log?.Invoke($"OBS {name}: проверяем, запущен ли WebSocket на порту {port}.");
+                    bool connected = false;
+                    try
+                    {
+                        await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken, 2, 250);
+                        connected = true;
+                        log?.Invoke($"OBS {name}: уже запущен, повторный запуск не требуется.");
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        log?.Invoke($"OBS {name}: действующего подключения нет ({ex.Message}). Запускаем новый экземпляр.");
+                    }
+
+                    if (!connected)
+                    {
+                        await LaunchObsAsync(name, port, password, log, cancellationToken);
+                        if (_settings.LaunchDelay > 0)
+                            await Task.Delay(_settings.LaunchDelay, cancellationToken);
+                        await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken);
+                    }
+
+                    await ConfigureInstanceAsync(client, name, log, cancellationToken);
+                    log?.Invoke($"OBS {name}: полностью подготовлен; запись пока не запускалась.");
+                    return new ObsInstanceResult(name, true, null);
+                }
+                catch (Exception ex)
+                {
+                    log?.Invoke($"OBS {name}: ошибка подготовки — {ex.Message}");
+                    return new ObsInstanceResult(name, false, ex.Message);
+                }
+                finally
+                {
+                    await client.DisposeAsync();
+                }
             }));
 
-            foreach (var result in results.Where(x => !x.Success))
-                failures.Add(result.Error ?? $"Ошибка подготовки {result.Name}");
-
-            if (failures.Count > 0)
+            allResults.AddRange(results);
+            var failed = results.Where(x => !x.Success).ToArray();
+            if (failed.Length > 0)
             {
-                await DisconnectAllAsync();
-                throw new InvalidOperationException($"Подготовка OBS остановлена на пакете {batchNumber}. " + string.Join(" | ", failures));
+                throw new InvalidOperationException(
+                    $"Подготовка OBS остановлена на пакете {batchNumber}/{totalBatches}. " +
+                    string.Join(" | ", failed.Select(x => $"{x.Name}: {x.Error}")));
             }
+
+            log?.Invoke($"OBS: пакет {batchNumber}/{totalBatches} успешно подготовлен.");
         }
 
-        log?.Invoke("Все экземпляры OBS подготовлены. Отправляем команды запуска записи одновременно.");
-        var startResults = await Task.WhenAll(_instances.Select(async instance =>
-        {
-            try
-            {
-                await instance.Client.CallAsync("StartRecord", cancellationToken: cancellationToken);
-                log?.Invoke($"OBS {instance.Name}: команда старта записи отправлена.");
-                return new ObsInstanceResult(instance.Name, true, null);
-            }
-            catch (Exception ex) { return new ObsInstanceResult(instance.Name, false, ex.Message); }
-        }));
+        log?.Invoke("Все экземпляры OBS запущены и настроены. Запись ожидает отдельной команды.");
+        return allResults;
+    }
 
-        var verification = await Task.WhenAll(_instances.Select(async instance =>
+    public async Task<IReadOnlyList<ObsInstanceResult>> StartRecordingAsync(
+        IReadOnlyList<string> sandboxNames,
+        Action<string>? log = null,
+        CancellationToken cancellationToken = default)
+    {
+        Validate(sandboxNames);
+        var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
         {
+            int port = _settings.BasePort + index;
+            string password = $"{_settings.Password}_{index + 1}";
+            await using var client = new ObsWebSocketClient();
+
             try
             {
-                for (int attempt = 1; attempt <= 60; attempt++)
+                log?.Invoke($"OBS {name}: подключаемся к уже запущенному экземпляру на порту {port}.");
+                await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken, 10, 500);
+                var status = await client.CallAsync("GetRecordStatus", cancellationToken: cancellationToken);
+                if (status["outputActive"]?.GetValue<bool>() == true)
+                {
+                    log?.Invoke($"OBS {name}: запись уже активна.");
+                    return new ObsInstanceResult(name, true, null);
+                }
+
+                await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
+                log?.Invoke($"OBS {name}: команда StartRecord отправлена.");
+
+                for (int attempt = 1; attempt <= 30; attempt++)
                 {
                     await Task.Delay(1000, cancellationToken);
-                    var status = await instance.Client.CallAsync("GetRecordStatus", cancellationToken: cancellationToken);
+                    status = await client.CallAsync("GetRecordStatus", cancellationToken: cancellationToken);
                     if (status["outputActive"]?.GetValue<bool>() == true)
-                        return new ObsInstanceResult(instance.Name, true, null);
+                    {
+                        log?.Invoke($"OBS {name}: запись подтверждена.");
+                        return new ObsInstanceResult(name, true, null);
+                    }
                 }
-                return new ObsInstanceResult(instance.Name, false, "Запись не перешла в активное состояние за 60 секунд.");
+
+                throw new TimeoutException("OBS не подтвердил запуск записи за 30 секунд.");
             }
-            catch (Exception ex) { return new ObsInstanceResult(instance.Name, false, ex.Message); }
+            catch (Exception ex)
+            {
+                log?.Invoke($"OBS {name}: не удалось запустить запись — {ex.Message}");
+                return new ObsInstanceResult(name, false, ex.Message);
+            }
         }));
 
-        await DisconnectAllAsync();
-        return startResults.Concat(verification.Select(v => new ObsInstanceResult(
-            v.Name, v.Success && startResults.Any(s => s.Name == v.Name && s.Success), v.Error))).ToArray();
+        return results;
     }
 
     public async Task<IReadOnlyList<ObsInstanceResult>> StopAndCollectAsync(
@@ -171,7 +220,7 @@ public sealed class ObsService
         if (names.Count == 0) throw new InvalidOperationException("Нет песочниц для запуска OBS.");
     }
 
-    private async Task LaunchObsAsync(string box, int port, string password, CancellationToken token)
+    private async Task LaunchObsAsync(string box, int port, string password, Action<string>? log, CancellationToken token)
     {
         string obsPath = Path.GetFullPath(_settings.Executable);
         string boxPath = Path.Combine(_sandboxie.Root, Environment.UserName, box, "user", "current",
@@ -182,7 +231,9 @@ public sealed class ObsService
             alerts_enabled = false, auth_required = true, first_load = false,
             server_enabled = true, server_password = password, server_port = port
         };
+        log?.Invoke($"OBS {box}: записываем WebSocket-конфигурацию (порт {port}) в {boxPath}.");
         await File.WriteAllTextAsync(boxPath, JsonSerializer.Serialize(websocketConfig, new JsonSerializerOptions { WriteIndented = true }), token);
+        log?.Invoke($"OBS {box}: WebSocket-конфигурация сохранена.");
         await ConfigureRecordingAccessAsync(box, token);
 
         var start = new ProcessStartInfo
@@ -195,15 +246,16 @@ public sealed class ObsService
         start.ArgumentList.Add($"/box:{box}");
         start.ArgumentList.Add(obsPath);
         start.ArgumentList.Add("--multi");
+        log?.Invoke($"OBS {box}: запускаем {obsPath} через {_startExe} в песочнице {box}.");
         using var process = Process.Start(start) ?? throw new InvalidOperationException($"Не удалось запустить OBS в {box}.");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
         try { await process.WaitForExitAsync(timeout.Token); }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
-            try { process.Kill(true); } catch { }
-            throw new TimeoutException($"Превышено время ожидания запуска OBS в {box}.");
+            throw new TimeoutException($"Start.exe для OBS {box} не завершился за 30 секунд. Процесс не принудительно завершаем, чтобы не закрыть сам OBS.");
         }
+        log?.Invoke($"OBS {box}: Start.exe завершился с кодом {process.ExitCode}.");
         if (process.ExitCode != 0) throw new InvalidOperationException($"Start.exe для OBS {box} завершился с кодом {process.ExitCode}.");
     }
 
@@ -228,6 +280,7 @@ public sealed class ObsService
         string output = await process.StandardOutput.ReadToEndAsync(token);
         string error = await process.StandardError.ReadToEndAsync(token);
         await process.WaitForExitAsync(token);
+        if (process.ExitCode != 0) throw new InvalidOperationException($"SbieIni query завершился с кодом {process.ExitCode}: {error}");
         string Normalize(string value) => value.Trim().Replace("/", "\\").TrimEnd('\\').ToLowerInvariant();
         if (output.Split(["\\r\\n", "\\n"], StringSplitOptions.RemoveEmptyEntries)
             .Any(line => Normalize(line).Contains(Normalize(rule), StringComparison.Ordinal)))
@@ -365,10 +418,10 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
     private ClientWebSocket _socket = new();
     private int _requestId;
 
-    public async Task ConnectWithRetryAsync(int port, string password, string name, Action<string>? log, CancellationToken token)
+    public async Task ConnectWithRetryAsync(int port, string password, string name, Action<string>? log, CancellationToken token, int maxAttempts = 30, int delayMs = 1000)
     {
         Exception? last = null;
-        for (int attempt = 1; attempt <= 30; attempt++)
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
             token.ThrowIfCancellationRequested();
             try
@@ -382,10 +435,10 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 last = ex;
-                if (attempt < 30) await Task.Delay(1000, token);
+                if (attempt < maxAttempts) await Task.Delay(delayMs, token);
             }
         }
-        throw new InvalidOperationException($"Не удалось подключиться к OBS {name} на порту {port}: {last?.Message}", last);
+        throw new InvalidOperationException($"Не удалось подключиться к OBS {name} на порту {port} за {maxAttempts} попыток: {last?.Message}", last);
     }
 
     private async Task ConnectOnceAsync(int port, string password, CancellationToken token)
