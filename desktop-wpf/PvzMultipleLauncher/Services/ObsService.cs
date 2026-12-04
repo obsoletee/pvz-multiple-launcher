@@ -404,7 +404,7 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
     private async Task SendAsync(JsonObject value, CancellationToken token)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(value.ToJsonString());
-        await _socket.SendAsync(bytes, WebSocketMessageType.Text, true, token);
+        await _socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, token);
     }
 
     private async Task<JsonObject> ReceiveAsync(CancellationToken token)
@@ -414,7 +414,7 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
         WebSocketReceiveResult result;
         do
         {
-            result = await _socket.ReceiveAsync(buffer, token);
+            result = await _socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
             if (result.MessageType == WebSocketMessageType.Close)
                 throw new WebSocketException("OBS закрыл WebSocket-соединение.");
             stream.Write(buffer, 0, result.Count);
