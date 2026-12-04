@@ -40,7 +40,7 @@ public sealed class ObsService
 
             var tasks = batch.Select(async name =>
             {
-                int index = sandboxNames.IndexOf(name);
+                int index = Array.IndexOf(sandboxNames.ToArray(), name);
                 int port = _settings.BasePort + index;
                 string password = $"{_settings.Password}_{index + 1}";
                 await LaunchObsAsync(name, port, password, cancellationToken);
@@ -320,7 +320,7 @@ public sealed class ObsService
 
 internal sealed class ObsWebSocketClient : IAsyncDisposable
 {
-    private readonly ClientWebSocket _socket = new();
+    private ClientWebSocket _socket = new();
     private int _requestId;
 
     public async Task ConnectWithRetryAsync(int port, string password, string name, Action<string>? log, CancellationToken token)
@@ -331,8 +331,8 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
             token.ThrowIfCancellationRequested();
             try
             {
-                if (_socket.State != WebSocketState.None) _socket.Dispose();
-                // Each retry needs a fresh WebSocket instance.
+                _socket.Dispose();
+                _socket = new ClientWebSocket();
                 await ConnectOnceAsync(port, password, token);
                 log?.Invoke($"OBS {name}: WebSocket подключён (порт {port}).");
                 return;
@@ -348,13 +348,7 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
 
     private async Task ConnectOnceAsync(int port, string password, CancellationToken token)
     {
-        // A new socket is required after a failed handshake.
-        var field = typeof(ObsWebSocketClient).GetField("_socket", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-        var socket = (ClientWebSocket?)field?.GetValue(this);
-        if (socket is null || socket.State != WebSocketState.None)
-            throw new InvalidOperationException("WebSocket недоступен для повторного подключения.");
-
-        await socket.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), token);
+        await _socket.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), token);
         JsonObject hello = await ReceiveAsync(token);
         if (hello["op"]?.GetValue<int>() != 0) throw new InvalidOperationException("OBS не прислал Hello.");
 
