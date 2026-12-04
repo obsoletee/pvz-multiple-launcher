@@ -3,6 +3,7 @@ using PvzMultipleLauncher.Models;
 using PvzMultipleLauncher.Services;
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -213,16 +214,44 @@ public partial class MainWindow : Window
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
             var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
 
-            OperationProgress.Value = 100;
+            OperationProgress.Value = 30;
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
-            SetStatus("Готово", $"Подготовлено песочниц: {sandboxes.Count}");
+
+            var gameService = new GameService(_config.Game, _config.Sandboxie);
+            AddLog($"Проверка файла игры: {_config.Game.Executable}");
+            await gameService.ValidateGameAsync();
+
+            SetStatus("Запуск игры", $"Запуск экземпляров: {sandboxes.Count}");
+            AddLog("Начинаем последовательный запуск Plants vs. Zombies...");
+
+            var results = await gameService.LaunchAllInstancesAsync(
+                sandboxes,
+                result =>
+                {
+                    AddLog(result.Success
+                        ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
+                        : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
+
+                    OperationProgress.Value = 30 + (70.0 * result.Index / sandboxes.Count);
+                }
+            );
+
+            int successful = results.Count(result => result.Success);
+            int failed = results.Count - successful;
+
+            OperationProgress.Value = 100;
+            AddLog($"Запуск игры завершён. Успешно: {successful}; с ошибками: {failed}.");
+            SetStatus(
+                failed == 0 ? "Готово" : "Завершено с ошибками",
+                $"Команда запуска отправлена для {successful} из {results.Count} экземпляров"
+            );
         }
         catch (Exception exception)
         {
             OperationProgress.Value = 0;
-            AddLog($"Ошибка подготовки Sandboxie: {exception.Message}");
-            SetStatus("Ошибка", "Не удалось подготовить песочницы");
-            MessageBox.Show(exception.Message, "Ошибка Sandboxie", MessageBoxButton.OK, MessageBoxImage.Error);
+            AddLog($"Ошибка запуска процесса: {exception.Message}");
+            SetStatus("Ошибка", "Не удалось подготовить или запустить игру");
+            MessageBox.Show(exception.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
