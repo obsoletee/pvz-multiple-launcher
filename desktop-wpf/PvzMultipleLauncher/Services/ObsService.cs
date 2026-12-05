@@ -153,26 +153,47 @@ public sealed class ObsService
         return results;
     }
 
-    public async Task<IReadOnlyList<ObsInstanceResult>> StopAndCollectAsync(
+    public Task<IReadOnlyList<ObsInstanceResult>> StopAndCollectAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
         CancellationToken cancellationToken = default)
+        => StopAndCollectCoreAsync(sandboxNames, false, log, cancellationToken);
+
+    public Task<IReadOnlyList<ObsInstanceResult>> StopActiveAndCollectAsync(
+        IReadOnlyList<string> sandboxNames,
+        Action<string>? log = null,
+        CancellationToken cancellationToken = default)
+        => StopAndCollectCoreAsync(sandboxNames, true, log, cancellationToken);
+
+    private async Task<IReadOnlyList<ObsInstanceResult>> StopAndCollectCoreAsync(
+        IReadOnlyList<string> sandboxNames,
+        bool allowInactive,
+        Action<string>? log,
+        CancellationToken cancellationToken)
     {
         Validate(sandboxNames);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
         {
             int port = _settings.BasePort + index;
             string password = $"{_settings.Password}_{index + 1}";
-            var client = new ObsWebSocketClient();
+            await using var client = new ObsWebSocketClient();
             try
             {
-                await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken);
+                await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken, 3, 300);
                 var status = await client.CallAsync("GetRecordStatus", cancellationToken: cancellationToken);
                 if (status["outputActive"]?.GetValue<bool>() != true)
+                {
+                    if (allowInactive)
+                    {
+                        log?.Invoke($"OBS {name}: запись уже остановлена вручную; повторная остановка не требуется.");
+                        return new ObsInstanceResult(name, true, null);
+                    }
                     throw new InvalidOperationException("Запись не активна; OBS не подтвердил файл для сохранения.");
+                }
 
                 var stopped = await client.CallAsync("StopRecord", cancellationToken: cancellationToken);
-                string outputPath = stopped["outputPath"]?.GetValue<string>() ?? throw new InvalidOperationException("OBS не вернул путь outputPath.");
+                string outputPath = stopped["outputPath"]?.GetValue<string>()
+                    ?? throw new InvalidOperationException("OBS не вернул путь outputPath.");
 
                 bool isStopped = false;
                 for (int attempt = 1; attempt <= 60; attempt++)
@@ -197,12 +218,10 @@ public sealed class ObsService
             }
             catch (Exception ex)
             {
-                log?.Invoke($"{name}: ошибка остановки/сохранения — {ex.Message}");
+                log?.Invoke($"OBS {name}: ошибка остановки/сохранения — {ex.Message}");
                 return new ObsInstanceResult(name, false, ex.Message);
             }
-            finally { await client.DisposeAsync(); }
         }));
-
         return results;
     }
 
