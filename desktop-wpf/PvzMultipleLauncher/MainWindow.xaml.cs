@@ -392,11 +392,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Shutdown_Click(object sender, RoutedEventArgs e)
+    private async void Shutdown_Click(object sender, RoutedEventArgs e)
     {
         var result = MessageBox.Show(
-            "Вы действительно хотите завершить работу и очистить содержимое песочниц?",
-            "Подтверждение завершения",
+            "Будут остановлены записи OBS, сохранены видео, завершены все процессы и удалены песочницы PvZ_1, PvZ_2 и т. д. Продолжить?",
+            "Полное завершение работы",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning
         );
@@ -404,8 +404,73 @@ public partial class MainWindow : Window
         if (result != MessageBoxResult.Yes)
             return;
 
-        AddLog("Запрошено завершение работы.");
-        SetStatus("Завершение", "Ожидание выполнения");
+        if (_saveTimer.IsEnabled)
+            _saveTimer.Stop();
+
+        if (!SaveSettingsFromUi())
+        {
+            AddLog("Завершение отменено: сначала исправьте настройки.");
+            return;
+        }
+
+        try
+        {
+            var names = Enumerable.Range(1, _config.Game.Instances)
+                .Select(i => $"PvZ_{i}")
+                .ToArray();
+
+            OperationProgress.Value = 0;
+            AddLog("Запрошено полное завершение работы.");
+            SetStatus("Завершение", "Остановка записей OBS");
+
+            if (_config.Obs.Enabled)
+            {
+                var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                AddLog("Проверяем записи OBS: активные записи будут остановлены, видео сохранены.");
+                var recordingResults = await obsService.StopActiveAndCollectAsync(names, AddLog);
+                var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
+
+                if (recordingErrors.Length > 0)
+                {
+                    string details = string.Join(Environment.NewLine,
+                        recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
+                    throw new InvalidOperationException(
+                        "Не удалось гарантированно сохранить все записи. Песочницы оставлены без изменений, чтобы не потерять видео." +
+                        Environment.NewLine + details);
+                }
+
+                AddLog("Все записи OBS остановлены или уже были остановлены ранее.");
+            }
+            else
+            {
+                AddLog("OBS отключён в настройках: этап остановки записи пропущен.");
+            }
+
+            SetStatus("Завершение", "Остановка игры, читов и OBS");
+            var sandboxieService = new SandboxieService(_config.Sandboxie);
+            await sandboxieService.CheckInstallationAsync();
+            await sandboxieService.RemoveSandboxesAsync(names, AddLog);
+
+            OperationProgress.Value = 100;
+            SetStatus("Завершено", "Все PvZ-песочницы удалены");
+            AddLog("Полное завершение работы выполнено. DefaultBox и остальные посторонние песочницы не затронуты.");
+
+            MessageBox.Show(
+                "Все записи обработаны, процессы завершены, песочницы PvZ удалены.",
+                "Завершение работы",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка завершения работы: {exception.Message}");
+            SetStatus("Завершено с ошибкой", "Проверьте журнал событий");
+            MessageBox.Show(
+                exception.Message,
+                "Ошибка завершения работы",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
     }
 
     private void BrowseGame_Click(object sender, RoutedEventArgs e)
