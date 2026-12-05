@@ -369,10 +369,11 @@ public partial class MainWindow : Window
             OperationProgress.Value = 0;
             SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
             AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
-            var results = await service.StartRecordingAsync(names, message =>
-            {
-                Dispatcher.Invoke(() => AddLog(message));
-            });
+            var results = await Task.Run(async () =>
+                await service.StartRecordingAsync(names, message =>
+                {
+                    Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
+                }));
             int started = results.Where(x => x.Success).Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             int errors = names.Length - started;
             OperationProgress.Value = 100;
