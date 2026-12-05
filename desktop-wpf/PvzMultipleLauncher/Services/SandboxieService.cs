@@ -46,7 +46,7 @@ public sealed class SandboxieService
         );
 
         return result.StandardOutput
-            .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries)
+            .Split(["\\r\\n", "\\n"], StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim())
             .Where(line => !string.IsNullOrWhiteSpace(line))
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -88,7 +88,7 @@ public sealed class SandboxieService
         return expectedNames;
     }
 
-    public async Task RemoveSandboxesAsync(
+    public async Task StopProcessesAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
         CancellationToken cancellationToken = default)
@@ -97,45 +97,28 @@ public sealed class SandboxieService
         if (sandboxNames.Count == 0)
             throw new ArgumentException("Список песочниц пуст.", nameof(sandboxNames));
 
+        await CheckInstallationAsync(cancellationToken);
+
         var existing = (await QueryBoxesAsync(cancellationToken))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var targets = sandboxNames.Where(existing.Contains).ToArray();
+
+        var targets = sandboxNames
+            .Where(name => existing.Contains(name))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
         foreach (string name in targets)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            log?.Invoke($"Sandboxie {name}: завершаем все процессы в песочнице.");
+
+            log?.Invoke($"Sandboxie {name}: отправляем запрос на завершение всех процессов.");
             await RunProcessAsync(_startPath, [$"/box:{name}", "/terminate"], cancellationToken);
-            await Task.Delay(1500, cancellationToken);
+            log?.Invoke($"Sandboxie {name}: запрос на завершение процессов выполнен.");
         }
 
-        foreach (string name in targets)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            log?.Invoke($"Sandboxie {name}: отправляем содержимое на удаление.");
-            await RunProcessAsync(_startPath, [$"/box:{name}", "delete_sandbox_phase1"], cancellationToken);
-        }
-
-        if (targets.Length > 0)
-        {
-            log?.Invoke("Sandboxie: запускаем финальную фазу удаления содержимого.");
-            await RunProcessAsync(_startPath, ["delete_sandbox_phase2"], cancellationToken);
-        }
-
-        foreach (string name in targets)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            log?.Invoke($"Sandboxie {name}: удаляем конфигурацию песочницы.");
-            await RunProcessAsync(_sbieIniPath, ["set", name, "*", ""], cancellationToken);
-        }
-
-        var remaining = await QueryBoxesAsync(cancellationToken);
-        var notRemoved = targets.Where(remaining.Contains).ToArray();
-        if (notRemoved.Length > 0)
-            throw new InvalidOperationException(
-                "Sandboxie не подтвердил удаление конфигураций: " + string.Join(", ", notRemoved));
-
-        log?.Invoke($"Sandboxie: удалены песочницы: {(targets.Length == 0 ? "нет" : string.Join(", ", targets))}.");
+        log?.Invoke(targets.Length == 0
+            ? "Sandboxie: среди указанных песочниц не найдено существующих."
+            : $"Sandboxie: запросы на завершение отправлены для {targets.Length} песочниц: {string.Join(", ", targets)}. Конфигурация и файлы песочниц не изменялись.");
     }
 
     private static async Task<ProcessResult> RunProcessAsync(
