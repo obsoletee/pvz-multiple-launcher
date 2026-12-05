@@ -46,7 +46,7 @@ public sealed class SandboxieService
         );
 
         return result.StandardOutput
-            .Split(["\\r\\n", "\\n"], StringSplitOptions.RemoveEmptyEntries)
+            .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim())
             .Where(line => !string.IsNullOrWhiteSpace(line))
             .Distinct(StringComparer.OrdinalIgnoreCase)
