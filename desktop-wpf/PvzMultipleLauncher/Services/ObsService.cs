@@ -127,8 +127,33 @@ public sealed class ObsService
                     return new ObsInstanceResult(name, true, null);
                 }
 
-                await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
-                log?.Invoke($"OBS {name}: команда StartRecord отправлена.");
+                try
+                {
+                    await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
+                    log?.Invoke($"OBS {name}: команда StartRecord отправлена.");
+                }
+                catch (Exception qsvError)
+                {
+                    var encoder = await client.CallAsync("GetProfileParameter", new
+                    {
+                        parameterCategory = "SimpleOutput",
+                        parameterName = "RecEncoder"
+                    }, cancellationToken);
+
+                    string? selectedEncoder = encoder["parameterValue"]?.GetValue<string>();
+                    if (!string.Equals(selectedEncoder, "qsv", StringComparison.OrdinalIgnoreCase))
+                        throw;
+
+                    log?.Invoke($"OBS {name}: QSV не смог запустить запись ({qsvError.Message}). Переключаем этот экземпляр на x264 и повторяем запуск.");
+                    await client.CallAsync("SetProfileParameter", new
+                    {
+                        parameterCategory = "SimpleOutput",
+                        parameterName = "RecEncoder",
+                        parameterValue = "x264"
+                    }, cancellationToken);
+                    await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
+                    log?.Invoke($"OBS {name}: запись запущена на резервном кодировщике x264.");
+                }
 
                 for (int attempt = 1; attempt <= 30; attempt++)
                 {
@@ -379,8 +404,32 @@ public sealed class ObsService
         {
             parameterCategory = "SimpleOutput", parameterName = "RecFormat2", parameterValue = _settings.Format
         }, token);
+
+        string obsDirectory = Path.GetDirectoryName(Path.GetFullPath(_settings.Executable))!;
+        string qsvPlugin = Path.Combine(obsDirectory, "obs-plugins", "64bit", "obs-qsv11.dll");
+        string encoderId = File.Exists(qsvPlugin) ? "qsv" : "x264";
+        string encoderReason = File.Exists(qsvPlugin)
+            ? $"обнаружен модуль OBS QSV ({qsvPlugin})"
+            : "модуль OBS QSV не найден";
+
+        await Step(client, "SetProfileParameter", new
+        {
+            parameterCategory = "SimpleOutput",
+            parameterName = "RecEncoder",
+            parameterValue = encoderId
+        }, token);
+
+        var selectedEncoder = await client.CallAsync("GetProfileParameter", new
+        {
+            parameterCategory = "SimpleOutput",
+            parameterName = "RecEncoder"
+        }, token);
+        string actualEncoder = selectedEncoder["parameterValue"]?.GetValue<string>() ?? "неизвестно";
+        if (!string.Equals(actualEncoder, encoderId, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"OBS {box}: не удалось применить кодировщик {encoderId}; OBS вернул {actualEncoder}.");
+
         await Step(client, "SetRecordDirectory", new { recordDirectory = outputDir }, token);
-        log?.Invoke($"OBS {box}: сцена, захват окна и параметры записи настроены.");
+        log?.Invoke($"OBS {box}: сцена и захват окна настроены. Кодировщик записи: {actualEncoder} ({encoderReason}).");
     }
 
     private static async Task<JsonObject> WaitUntilObsReadyAsync(
