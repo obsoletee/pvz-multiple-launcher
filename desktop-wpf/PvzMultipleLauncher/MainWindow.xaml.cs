@@ -395,7 +395,7 @@ public partial class MainWindow : Window
     private async void Shutdown_Click(object sender, RoutedEventArgs e)
     {
         var result = MessageBox.Show(
-            "Будут остановлены записи OBS, сохранены видео, завершены все процессы и удалены песочницы PvZ_1, PvZ_2 и т. д. Продолжить?",
+            "Будут остановлены записи OBS, сохранены видео и завершены все процессы внутри песочниц PvZ_1, PvZ_2 и т. д. Сами песочницы и их файлы останутся на месте. Продолжить?",
             "Полное завершение работы",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning
@@ -449,14 +449,14 @@ public partial class MainWindow : Window
             SetStatus("Завершение", "Остановка игры, читов и OBS");
             var sandboxieService = new SandboxieService(_config.Sandboxie);
             await sandboxieService.CheckInstallationAsync();
-            await sandboxieService.RemoveSandboxesAsync(names, AddLog);
+            await sandboxieService.StopProcessesAsync(names, AddLog);
 
             OperationProgress.Value = 100;
-            SetStatus("Завершено", "Все PvZ-песочницы удалены");
-            AddLog("Полное завершение работы выполнено. DefaultBox и остальные посторонние песочницы не затронуты.");
+            SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
+            AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
 
             MessageBox.Show(
-                "Все записи обработаны, процессы завершены, песочницы PvZ удалены.",
+                "Все записи обработаны, процессы внутри PvZ-песочниц завершены. Сами песочницы и их файлы сохранены.",
                 "Завершение работы",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
