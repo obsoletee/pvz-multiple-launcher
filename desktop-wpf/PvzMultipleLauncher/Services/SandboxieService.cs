@@ -88,6 +88,56 @@ public sealed class SandboxieService
         return expectedNames;
     }
 
+    public async Task RemoveSandboxesAsync(
+        IReadOnlyList<string> sandboxNames,
+        Action<string>? log = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sandboxNames);
+        if (sandboxNames.Count == 0)
+            throw new ArgumentException("Список песочниц пуст.", nameof(sandboxNames));
+
+        var existing = (await QueryBoxesAsync(cancellationToken))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var targets = sandboxNames.Where(existing.Contains).ToArray();
+
+        foreach (string name in targets)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            log?.Invoke($"Sandboxie {name}: завершаем все процессы в песочнице.");
+            await RunProcessAsync(_startPath, [$"/box:{name}", "/terminate"], cancellationToken);
+            await Task.Delay(1500, cancellationToken);
+        }
+
+        foreach (string name in targets)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            log?.Invoke($"Sandboxie {name}: отправляем содержимое на удаление.");
+            await RunProcessAsync(_startPath, [$"/box:{name}", "delete_sandbox_phase1"], cancellationToken);
+        }
+
+        if (targets.Length > 0)
+        {
+            log?.Invoke("Sandboxie: запускаем финальную фазу удаления содержимого.");
+            await RunProcessAsync(_startPath, ["delete_sandbox_phase2"], cancellationToken);
+        }
+
+        foreach (string name in targets)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            log?.Invoke($"Sandboxie {name}: удаляем конфигурацию песочницы.");
+            await RunProcessAsync(_sbieIniPath, ["set", name, "*", ""], cancellationToken);
+        }
+
+        var remaining = await QueryBoxesAsync(cancellationToken);
+        var notRemoved = targets.Where(remaining.Contains).ToArray();
+        if (notRemoved.Length > 0)
+            throw new InvalidOperationException(
+                "Sandboxie не подтвердил удаление конфигураций: " + string.Join(", ", notRemoved));
+
+        log?.Invoke($"Sandboxie: удалены песочницы: {(targets.Length == 0 ? "нет" : string.Join(", ", targets))}.");
+    }
+
     private static async Task<ProcessResult> RunProcessAsync(
         string executablePath,
         IEnumerable<string> arguments,
