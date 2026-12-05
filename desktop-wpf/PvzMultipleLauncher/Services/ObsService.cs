@@ -304,7 +304,7 @@ public sealed class ObsService
     {
         string scene = $"PvZ_Recording_{box}";
         string input = $"PvZ_Window_{box}";
-        var record = await client.CallAsync("GetRecordStatus", cancellationToken: token);
+        var record = await WaitUntilObsReadyAsync(client, box, log, token);
         if (record["outputActive"]?.GetValue<bool>() == true)
             throw new InvalidOperationException($"OBS {box}: запись уже активна.");
 
@@ -362,6 +362,40 @@ public sealed class ObsService
         }, token);
         await Step(client, "SetRecordDirectory", new { recordDirectory = outputDir }, token);
         log?.Invoke($"OBS {box}: сцена, захват окна и параметры записи настроены.");
+    }
+
+    private static async Task<JsonObject> WaitUntilObsReadyAsync(
+        ObsWebSocketClient client,
+        string box,
+        Action<string>? log,
+        CancellationToken token)
+    {
+        Exception? lastError = null;
+
+        for (int attempt = 1; attempt <= 60; attempt++)
+        {
+            token.ThrowIfCancellationRequested();
+
+            try
+            {
+                var status = await client.CallAsync("GetRecordStatus", cancellationToken: token);
+                if (attempt > 1)
+                    log?.Invoke($"OBS {box}: API готов к работе (попытка {attempt}/60).");
+                return status;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                lastError = ex;
+                if (attempt == 1 || attempt % 5 == 0)
+                    log?.Invoke($"OBS {box}: приложение ещё загружается, API пока не готов ({attempt}/60): {ex.Message}");
+                if (attempt < 60)
+                    await Task.Delay(1000, token);
+            }
+        }
+
+        throw new TimeoutException(
+            $"OBS {box} установил WebSocket-соединение, но API не стало готовым за 60 секунд. Последняя ошибка: {lastError?.Message}",
+            lastError);
     }
 
     private static async Task<JsonObject> Step(ObsWebSocketClient client, string request, object? data, CancellationToken token)
