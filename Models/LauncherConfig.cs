@@ -26,7 +26,7 @@ public class CheatsSettings
 {
     public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
-    public double LaunchDelay { get; set; } = 1.0;
+    public double LaunchDelay { get; set; } = 3.0;
 }
 
 public class ObsSettings
