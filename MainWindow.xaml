@@ -25,10 +25,7 @@
    <Setter Property="BorderBrush" Value="#DDDAD3"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="22"/>
-   <Setter Property="Effect">
-    <Setter.Value><DropShadowEffect Color="#29251F" BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.07"/></Setter.Value>
-   </Setter>
-  </Style>
+</Style>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Background" Value="#111111"/><Setter Property="BorderBrush" Value="#111111"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="18,13"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
@@ -78,32 +75,14 @@
     <Setter.Value>
      <ControlTemplate TargetType="ToggleButton">
       <Grid MinHeight="34">
-       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="54"/>
-       </Grid.ColumnDefinitions>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
-       <Border x:Name="SwitchTrack" Grid.Column="1" Width="46" Height="26"
-               CornerRadius="13" Background="#111111" BorderBrush="#111111"
-               BorderThickness="1" HorizontalAlignment="Right">
+       <Border x:Name="SwitchTrack" Grid.Column="1" Width="46" Height="26" CornerRadius="13"
+               Background="#111111" BorderBrush="#111111" BorderThickness="1" HorizontalAlignment="Right">
         <Ellipse x:Name="SwitchThumb" Width="18" Height="18" Fill="#FFFFFF"
                  HorizontalAlignment="Left" Margin="3"/>
        </Border>
       </Grid>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="SwitchTrack" Property="Background" Value="#FFFFFF"/>
-        <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="#111111"/>
-        <Setter TargetName="SwitchThumb" Property="Fill" Value="#111111"/>
-        <Setter TargetName="SwitchThumb" Property="Margin" Value="23,3,3,3"/>
-       </Trigger>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="SwitchTrack" Property="Opacity" Value="0.82"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="0.45"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
@@ -126,15 +105,15 @@
    <TextBlock Text="Панель управления" FontSize="30" FontWeight="Bold" Margin="0,8,0,3"/>
    <TextBlock Text="Управление экземплярами Plants vs. Zombies" FontSize="13" Foreground="{StaticResource MutedBrush}"/>
   </StackPanel>
-  <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="#D4D1C9" BorderThickness="1" CornerRadius="14" Padding="1"><Border.Effect><DropShadowEffect Color="#24211C" BlurRadius="28" ShadowDepth="7" Direction="270" Opacity="0.12"/></Border.Effect>
-   <TabControl x:Name="MainTabs" SelectionChanged="MainTabs_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="14,0,14,14" SnapsToDevicePixels="True">
-    <TabItem Header="СТАРТ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" PreviewMouseWheel="SmoothScroll_PreviewMouseWheel"><StackPanel Margin="20,22">
+  <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="#D4D1C9" BorderThickness="1" CornerRadius="14" Padding="1">
+   <TabControl x:Name="MainTabs" Background="Transparent" BorderThickness="0" Padding="14,0,14,14" SnapsToDevicePixels="True">
+    <TabItem Header="СТАРТ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
      <TextBlock Text="Запуск экземпляров" FontSize="23" FontWeight="Bold"/>
      <TextBlock Text="Основные действия и ход выполнения последовательности." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,25"/>
      <UniformGrid Columns="2" Rows="2" Margin="0,0,0,28">
       <Button Content="▶   Запустить процесс" Click="StartProcess_Click" Margin="0,0,8,8"/>
-      <Button Content="Ⅱ   Прервать записи" Click="StopRecording_Click" Background="#FFFFFF" Foreground="#111111" Margin="8,0,0,8"/>
-      <Button Content="●   Начать запись" Click="StartRecording_Click" Background="#FFFFFF" Foreground="#111111" Margin="0,8,8,0"/>
+      <Button Content="Ⅱ   Прервать записи" Click="StopRecording_Click" Margin="8,0,0,8"/>
+      <Button Content="●   Начать запись" Click="StartRecording_Click" Margin="0,8,8,0"/>
       <Button Content="■   Завершить работу" Click="Shutdown_Click" Margin="8,8,0,0"/>
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}"><StackPanel>
@@ -189,24 +168,12 @@
      <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
       <Grid>
        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
-       <Canvas IsHitTestVisible="False" ClipToBounds="True">
-        <Ellipse Canvas.Left="42" Canvas.Top="36" Width="5" Height="5" Fill="#1D77736D" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TranslateTransform x:Name="PaperDriftOne"/></Ellipse.RenderTransform></Ellipse>
-        <Ellipse Canvas.Left="210" Canvas.Top="128" Width="3" Height="3" Fill="#2477736D"><Ellipse.RenderTransform><TranslateTransform x:Name="PaperDriftTwo"/></Ellipse.RenderTransform></Ellipse>
-        <Ellipse Canvas.Left="480" Canvas.Top="62" Width="4" Height="4" Fill="#1D77736D"><Ellipse.RenderTransform><TranslateTransform x:Name="PaperDriftThree"/></Ellipse.RenderTransform></Ellipse>
-        <Canvas.Triggers>
-         <EventTrigger RoutedEvent="Loaded">
-          <BeginStoryboard><Storyboard>
-           <DoubleAnimation Storyboard.TargetName="PaperDriftOne" Storyboard.TargetProperty="X" From="0" To="16" Duration="0:0:18" AutoReverse="True" RepeatBehavior="Forever"/>
-           <DoubleAnimation Storyboard.TargetName="PaperDriftOne" Storyboard.TargetProperty="Y" From="0" To="9" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever"/>
-           <DoubleAnimation Storyboard.TargetName="PaperDriftTwo" Storyboard.TargetProperty="X" From="0" To="-12" Duration="0:0:21" AutoReverse="True" RepeatBehavior="Forever"/>
-           <DoubleAnimation Storyboard.TargetName="PaperDriftTwo" Storyboard.TargetProperty="Y" From="0" To="-7" Duration="0:0:16" AutoReverse="True" RepeatBehavior="Forever"/>
-           <DoubleAnimation Storyboard.TargetName="PaperDriftThree" Storyboard.TargetProperty="X" From="0" To="10" Duration="0:0:24" AutoReverse="True" RepeatBehavior="Forever"/>
-           <DoubleAnimation Storyboard.TargetName="PaperDriftThree" Storyboard.TargetProperty="Y" From="0" To="12" Duration="0:0:19" AutoReverse="True" RepeatBehavior="Forever"/>
-          </Storyboard></BeginStoryboard>
-         </EventTrigger>
-        </Canvas.Triggers>
+       <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded">
+        <Ellipse Width="5" Height="5" Fill="#1D77736D" Canvas.Left="42" Canvas.Top="36"/>
+        <Ellipse Width="3" Height="3" Fill="#2477736D" Canvas.Left="210" Canvas.Top="128"/>
+        <Ellipse Width="4" Height="4" Fill="#1D77736D" Canvas.Left="480" Canvas.Top="62"/>
        </Canvas>
-       <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" PreviewMouseWheel="SmoothLogScroll_PreviewMouseWheel"/>
+       <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" />
       </Grid>
      </Border>
     </Grid></TabItem>
