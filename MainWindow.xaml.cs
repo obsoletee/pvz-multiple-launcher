@@ -5,6 +5,7 @@ using PvzMultipleLauncher.Models;
 using PvzMultipleLauncher.Services;
 using System;
 using System.Globalization;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -20,6 +21,11 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _saveTimer;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
+    private readonly DispatcherTimer _scrollTimer;
+    private ScrollViewer? _activeScrollViewer;
+    private double _scrollStartOffset;
+    private double _scrollTargetOffset;
+    private readonly Stopwatch _scrollClock = new();
 
     public MainWindow()
     {
@@ -30,6 +36,9 @@ public partial class MainWindow : Window
             Interval = TimeSpan.FromMilliseconds(500)
         };
         _saveTimer.Tick += SaveTimer_Tick;
+
+        _scrollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _scrollTimer.Tick += ScrollTimer_Tick;
 
         LoadSettings();
         AddLog("Приложение запущено.");
@@ -50,10 +59,12 @@ public partial class MainWindow : Window
             GameInstancesTextBox.Text = _config.Game.Instances.ToString(CultureInfo.InvariantCulture);
             LaunchDelayTextBox.Text = _config.LaunchDelay.ToString(CultureInfo.InvariantCulture);
 
-            CheatsEnabledCheckBox.IsChecked = _config.Cheats.Enabled;
+            CheatsEnabledToggle.IsChecked = _config.Cheats.Enabled;
+            SetSettingsPanelVisibility(CheatsSettingsPanel, _config.Cheats.Enabled, animate: false);
             CheatsPathTextBox.Text = _config.Cheats.Executable;
 
-            ObsEnabledCheckBox.IsChecked = _config.Obs.Enabled;
+            ObsEnabledToggle.IsChecked = _config.Obs.Enabled;
+            SetSettingsPanelVisibility(ObsSettingsPanel, _config.Obs.Enabled, animate: false);
             ObsPathTextBox.Text = _config.Obs.Executable;
             ObsPortTextBox.Text = _config.Obs.BasePort.ToString(CultureInfo.InvariantCulture);
             if (string.IsNullOrWhiteSpace(_config.Obs.Password))
@@ -110,9 +121,113 @@ public partial class MainWindow : Window
         ScheduleSettingsSave();
     }
 
-    private void SettingsCheckBox_Changed(object sender, RoutedEventArgs e)
+    private void CheatsEnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
+        SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
         ScheduleSettingsSave();
+    }
+
+    private void ObsEnabledToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
+        ScheduleSettingsSave();
+    }
+
+    private static void SetSettingsPanelVisibility(Border panel, bool isVisible, bool animate)
+    {
+        panel.BeginAnimation(UIElement.OpacityProperty, null);
+        panel.RenderTransform = new System.Windows.Media.TranslateTransform();
+
+        if (!animate)
+        {
+            panel.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+            panel.Opacity = isVisible ? 1 : 0;
+            return;
+        }
+
+        if (isVisible)
+        {
+            panel.Visibility = Visibility.Visible;
+            panel.Opacity = 0;
+            panel.RenderTransform = new System.Windows.Media.TranslateTransform(0, -7);
+            var show = new Storyboard();
+            var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            var slideIn = new DoubleAnimation(-7, 0, TimeSpan.FromMilliseconds(420))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            panel.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+            panel.RenderTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideIn);
+        }
+        else
+        {
+            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+                FillBehavior = FillBehavior.Stop
+            };
+            fadeOut.Completed += (_, _) =>
+            {
+                panel.Visibility = Visibility.Collapsed;
+                panel.Opacity = 0;
+                panel.RenderTransform = new System.Windows.Media.TranslateTransform();
+            };
+            panel.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+            panel.RenderTransform.BeginAnimation(
+                System.Windows.Media.TranslateTransform.YProperty,
+                new DoubleAnimation(0, 5, TimeSpan.FromMilliseconds(220))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+                });
+        }
+    }
+
+    private void SmoothScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer scrollViewer)
+            return;
+
+        e.Handled = true;
+        if (!ReferenceEquals(_activeScrollViewer, scrollViewer))
+        {
+            _activeScrollViewer = scrollViewer;
+            _scrollStartOffset = scrollViewer.VerticalOffset;
+            _scrollTargetOffset = scrollViewer.VerticalOffset;
+        }
+
+        _scrollStartOffset = scrollViewer.VerticalOffset;
+        _scrollTargetOffset = Math.Clamp(
+            _scrollTargetOffset - e.Delta * 0.72,
+            0,
+            Math.Max(0, scrollViewer.ExtentHeight - scrollViewer.ViewportHeight));
+
+        _scrollClock.Restart();
+        if (!_scrollTimer.IsEnabled)
+            _scrollTimer.Start();
+    }
+
+    private void ScrollTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_activeScrollViewer is null)
+        {
+            _scrollTimer.Stop();
+            return;
+        }
+
+        const double durationMs = 310;
+        double progress = Math.Clamp(_scrollClock.Elapsed.TotalMilliseconds / durationMs, 0, 1);
+        double eased = 1 - Math.Pow(1 - progress, 3);
+        double offset = _scrollStartOffset + (_scrollTargetOffset - _scrollStartOffset) * eased;
+        _activeScrollViewer.ScrollToVerticalOffset(offset);
+
+        if (progress >= 1)
+        {
+            _activeScrollViewer.ScrollToVerticalOffset(_scrollTargetOffset);
+            _scrollTimer.Stop();
+        }
     }
 
     private void ScheduleSettingsSave()
@@ -157,13 +272,13 @@ public partial class MainWindow : Window
             },
             Cheats = new CheatsSettings
             {
-                Enabled = CheatsEnabledCheckBox.IsChecked == true,
+                Enabled = CheatsEnabledToggle.IsChecked == true,
                 Executable = CheatsPathTextBox.Text.Trim(),
                 LaunchDelay = launchDelay
             },
             Obs = new ObsSettings
             {
-                Enabled = ObsEnabledCheckBox.IsChecked == true,
+                Enabled = ObsEnabledToggle.IsChecked == true,
                 Executable = ObsPathTextBox.Text.Trim(),
                 LaunchDelay = launchDelay,
                 BatchSize = obsBatchSize,
