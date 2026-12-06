@@ -151,7 +151,7 @@
      <TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" Margin="0,0,0,7"/>
      <TextBlock Text="Все параметры собраны на одной странице и автоматически сохраняются." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,28"/>
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
-     <Grid Margin="0,0,0,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,24,0"><TextBlock Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}"/><TextBlock Text="Единое значение для игры, читов и OBS. От 0 до 60 секунд, допускаются дробные значения." FontSize="11" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBox x:Name="LaunchDelayTextBox" Grid.Column="1" Text="1000" TextChanged="SettingsTextBox_TextChanged"/></Grid>
+     <Grid Margin="0,0,0,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,24,0"><TextBlock Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}"/><TextBlock Text="Единое значение для игры, читов и OBS. От 0 до 60 секунд, допускаются дробные значения." FontSize="11" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBox x:Name="LaunchDelayTextBox" Grid.Column="1" Text="1" PreviewTextInput="DelayTextBox_PreviewTextInput" LostFocus="DelayTextBox_LostFocus" DataObject.Pasting="DelayTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/></Grid>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="SANDBOXIE PLUS" Style="{StaticResource SectionTitle}"/>
      <TextBlock Text="Папка установки Sandboxie Plus" Style="{StaticResource FieldLabel}"/>
@@ -162,7 +162,7 @@
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Путь к исполняемому файлу игры" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
-     <TextBlock Text="Количество экземпляров" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" TextChanged="SettingsTextBox_TextChanged"/>
+     <TextBlock Text="Количество экземпляров" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="Читы (PvZ Toolkit / PvZ Tools)" Style="{StaticResource SectionTitle}"/>
      <ToggleButton x:Name="CheatsEnabledToggle" Content="Использовать читы" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
