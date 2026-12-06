@@ -561,7 +561,7 @@ public partial class MainWindow : Window
             !double.IsFinite(value))
             value = 0;
         LaunchDelayTextBox.Text = Math.Clamp(value, 0, 60).ToString("0.###", CultureInfo.InvariantCulture);
-        ScheduleSettingsSave();
+        ClearValidationErrors();
     }
 
     private async void StartProcess_Click(object sender, RoutedEventArgs e)
