@@ -475,9 +475,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_config.Obs.Enabled && string.IsNullOrWhiteSpace(_config.Obs.Executable))
+        if (_config.Obs.Enabled &&
+            (string.IsNullOrWhiteSpace(_config.Obs.Executable) || !File.Exists(_config.Obs.Executable)))
         {
-            const string message = "OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.";
+            const string message = "OBS включён, но путь к OBS Studio не указан или файл не найден. Проверьте путь в настройках.";
             AddLog(message);
             MessageBox.Show(message, "Не указан путь к OBS Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
