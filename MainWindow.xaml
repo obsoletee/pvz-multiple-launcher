@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="PvZ Multiple Launcher" Height="820" Width="1320" MinHeight="720" MinWidth="1080"
- WindowStartupLocation="CenterScreen" Icon="{DynamicResource AppIcon}" Background="#F1F0EC" Foreground="#111111" FontFamily="Segoe UI">
+ WindowStartupLocation="CenterScreen" Icon="{DynamicResource AppIcon}" Background="#FFFEFC" Foreground="#111111" FontFamily="Segoe UI">
  <Window.Resources>
   <DrawingImage x:Key="AppIcon">
    <DrawingImage.Drawing>
@@ -122,76 +122,75 @@
   <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Margin" Value="0,0,0,15"/></Style>
   <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#555555"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
  </Window.Resources>
- <Grid Margin="34">
-  <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.72" IsHitTestVisible="False"/>
+ <Grid Margin="0" Background="#FFFEFC">
   <Grid x:Name="RootSurface" RenderTransformOrigin="0.5,0.5" Opacity="0">
    <Grid.RenderTransform><TranslateTransform Y="10"/></Grid.RenderTransform>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-  <StackPanel Grid.Row="0" Margin="0,0,0,25">
+  <StackPanel Grid.Row="0" Margin="28,22,28,18">
    <TextBlock Text="PvZ ML" FontSize="25" FontWeight="Bold" Foreground="#171715"/>
   </StackPanel>
-  <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="#D4D1C9" BorderThickness="1" CornerRadius="14" Padding="1">
-   <TabControl x:Name="MainTabs" Background="Transparent" BorderThickness="0" Padding="14,0,14,14" SnapsToDevicePixels="True">
+  <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0" Padding="0">
+   <TabControl x:Name="MainTabs" Background="#FFFEFC" BorderThickness="0" Padding="24,0,24,20" SnapsToDevicePixels="True" SelectionChanged="MainTabs_SelectionChanged">
     <TabItem Header="СТАРТ" Cursor="Hand"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
      <TextBlock Text="Запуск экземпляров" FontSize="23" FontWeight="Bold"/>
-     <TextBlock Text="Основные действия и ход выполнения последовательности." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,25"/>
+     
      <UniformGrid Columns="2" Rows="2" Margin="0,0,0,28">
       <Button x:Name="StartProcessButton" Content="▶   Запустить процесс" Click="StartProcess_Click" Margin="0,0,8,8"/>
       <Button x:Name="StopRecordingButton" Content="Ⅱ   Прервать записи" Click="StopRecording_Click" Margin="8,0,0,8"/>
       <Button x:Name="StartRecordingButton" Content="●   Начать запись" Click="StartRecording_Click" Margin="0,8,8,0"/>
       <Button x:Name="ShutdownButton" Content="■   Завершить работу" Click="Shutdown_Click" Margin="8,8,0,0"/>
      </UniformGrid>
-     <Border Style="{StaticResource PanelCard}"><StackPanel>
+     <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
-      <ProgressBar x:Name="OperationProgress" Height="8" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="#E5E5E5" BorderThickness="0" Margin="0,18,0,12"/>
-      <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="Ожидание" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/></Grid>
+      <Border CornerRadius="6" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12"><ProgressBar x:Name="OperationProgress" Height="9" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0"/></Border>
+      <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="НАСТРОЙКИ" Cursor="Hand"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
-     <TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" Margin="0,0,0,7"/>
-     <TextBlock Text="Все параметры собраны на одной странице и автоматически сохраняются." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,28"/>
+     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" Padding="18,11" Margin="16,0,0,0"/></Grid>
+     
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
-     <Grid Margin="0,0,0,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,24,0"><TextBlock Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}"/><TextBlock Text="Единое значение для игры, читов и OBS. От 0 до 60 секунд, допускаются дробные значения." FontSize="11" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBox x:Name="LaunchDelayTextBox" Grid.Column="1" Text="1" PreviewTextInput="DelayTextBox_PreviewTextInput" LostFocus="DelayTextBox_LostFocus" DataObject.Pasting="DelayTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/></Grid>
+     <Grid Margin="0,0,0,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,24,0"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускаются значения от 0 до 60 секунд. Значение по умолчанию — 0 секунд."/></TextBlock.ToolTip></TextBlock></Border></StackPanel></StackPanel><TextBox x:Name="LaunchDelayTextBox" Grid.Column="1" Text="3" PreviewTextInput="DelayTextBox_PreviewTextInput" LostFocus="DelayTextBox_LostFocus" DataObject.Pasting="DelayTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/></Grid>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="SANDBOXIE PLUS" Style="{StaticResource SectionTitle}"/>
-     <TextBlock Text="Папка установки Sandboxie Plus" Style="{StaticResource FieldLabel}"/>
+     <TextBlock Text="Папка установки Sandboxie Plus *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxie_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxiePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
-     <TextBlock Text="Корневая папка песочниц" Style="{StaticResource FieldLabel}"/>
+     <TextBlock Text="Корневая папка песочниц *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxRoot_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxRootTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
-     <TextBlock Text="Sandboxie хранит здесь свои компоненты и данные экземпляров игры." FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,24"/>
+     
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
-     <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Путь к исполняемому файлу игры" Style="{StaticResource FieldLabel}"/>
+     <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Путь к .exe файлу игры *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
-     <TextBlock Text="Количество экземпляров" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Количество копий *" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускается от 1 до 20 копий."/></TextBlock.ToolTip></TextBlock></Border></StackPanel><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="Читы (PvZ Toolkit / PvZ Tools)" Style="{StaticResource SectionTitle}"/>
-     <ToggleButton x:Name="CheatsEnabledToggle" Content="Использовать читы" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
+     <ToggleButton x:Name="CheatsEnabledToggle" Content="" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
      <Border x:Name="CheatsSettingsPanel" Visibility="Collapsed" Opacity="0" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
       <StackPanel>
-       <TextBlock Text="Путь к исполняемому файлу чита" Style="{StaticResource FieldLabel}"/>
+       <TextBlock Text="Путь к .exe файлу чита *" Style="{StaticResource FieldLabel}"/>
        <DockPanel><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
       </StackPanel>
      </Border>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="OBS STUDIO" Style="{StaticResource SectionTitle}"/>
-     <ToggleButton x:Name="ObsEnabledToggle" Content="Использовать OBS" Loaded="SettingsToggle_Loaded" Checked="ObsEnabledToggle_Changed" Unchecked="ObsEnabledToggle_Changed" IsChecked="True"/>
+     <ToggleButton x:Name="ObsEnabledToggle" Content="" Loaded="SettingsToggle_Loaded" Checked="ObsEnabledToggle_Changed" Unchecked="ObsEnabledToggle_Changed" IsChecked="True"/>
      <Border x:Name="ObsSettingsPanel" Visibility="Visible" Opacity="1" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
       <StackPanel>
-     <TextBlock Text="Путь к OBS Studio" Style="{StaticResource FieldLabel}"/>
+     <TextBlock Text="Путь к .exe файлу OBS Studio *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseObs_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="ObsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
-     <Grid Margin="0,0,0,17"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,14,0"><TextBlock Text="Базовый порт WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPortTextBox" Text="4455" TextChanged="SettingsTextBox_TextChanged"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="Размер пакета запуска" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsBatchSizeTextBox" Text="3" TextChanged="SettingsTextBox_TextChanged"/></StackPanel></Grid>
+     <Grid Margin="0,0,0,17"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,14,0"><TextBlock Text="Базовый порт WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPortTextBox" Text="4455" TextChanged="SettingsTextBox_TextChanged"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="Размер пакета запуска" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsBatchSizeTextBox" Text="1" TextChanged="SettingsTextBox_TextChanged"/></StackPanel></Grid>
      <TextBlock Text="Пароль WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPasswordTextBox" Width="280" HorizontalAlignment="Left" Margin="0,0,0,17" TextChanged="SettingsTextBox_TextChanged"/>
-     <TextBlock Text="Папка сохранения записей" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,8"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock Text="Папка сохранения записей *" Style="{StaticResource FieldLabel}"/>
+     <DockPanel Margin="0,0,0,8"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="./rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
       </StackPanel>
      </Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="ЛОГИ" Cursor="Hand"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <TextBlock Text="Журнал событий" FontSize="23" FontWeight="Bold" Margin="0,0,0,16"/>
+     <TextBlock Text="Логи" FontSize="23" FontWeight="Bold" Margin="0,0,0,16"/>
      <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
       <Grid>
        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
-       <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded">
+       <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="1">
         <Ellipse Width="7" Height="7" Fill="#3377736D" Canvas.Left="42" Canvas.Top="36"/>
         <Ellipse Width="5" Height="5" Fill="#2D77736D" Canvas.Left="210" Canvas.Top="128"/>
         <Ellipse Width="6" Height="6" Fill="#3377736D" Canvas.Left="480" Canvas.Top="62"/>
@@ -201,7 +200,7 @@
         <Ellipse Width="5" Height="5" Fill="#3377736D" Canvas.Left="340" Canvas.Top="340"/>
         <Ellipse Width="7" Height="7" Fill="#2877736D" Canvas.Left="820" Canvas.Top="390"/>
        </Canvas>
-       <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" VerticalContentAlignment="Top" />
+       <TextBox x:Name="LogTextBox" Panel.ZIndex="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" VerticalContentAlignment="Top" />
       </Grid>
      </Border>
     </Grid></TabItem>
@@ -209,7 +208,8 @@
   </Border>
   </Grid>
  </Grid>
- <Window.Triggers>
+ <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,22,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
+  <Window.Triggers>
   <EventTrigger RoutedEvent="Loaded">
    <BeginStoryboard><Storyboard>
     <DoubleAnimation Storyboard.TargetName="RootSurface" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.72"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
