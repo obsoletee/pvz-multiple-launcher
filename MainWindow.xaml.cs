@@ -309,18 +309,18 @@ public partial class MainWindow : Window
         string obsPath = ObsPathTextBox.Text.Trim();
         string recordingPath = string.IsNullOrWhiteSpace(RecordingPathTextBox.Text) ? "./rec" : RecordingPathTextBox.Text.Trim();
 
-        valid &= SetFieldError(SandboxiePathTextBox, SandboxiePathError, string.IsNullOrWhiteSpace(sandboxPath) ? "Укажите папку установки Sandboxie Plus." : null);
-        valid &= SetFieldError(SandboxRootTextBox, SandboxRootError, string.IsNullOrWhiteSpace(sandboxRoot) ? "Укажите корневую папку песочниц." : null);
-        valid &= SetFieldError(GamePathTextBox, GamePathError, string.IsNullOrWhiteSpace(gamePath) ? "Укажите путь к .exe файлу игры." : null);
-        valid &= SetFieldError(CheatsPathTextBox, CheatsPathError, CheatsEnabledToggle.IsChecked == true && string.IsNullOrWhiteSpace(cheatsPath) ? "Укажите путь к .exe файлу читов или отключите читы." : null);
-        valid &= SetFieldError(ObsPathTextBox, ObsPathError, ObsEnabledToggle.IsChecked == true && string.IsNullOrWhiteSpace(obsPath) ? "Укажите путь к .exe файлу OBS или отключите OBS." : null);
-        valid &= SetFieldError(RecordingPathTextBox, RecordingPathError, null);
+        valid &= SetFieldError(SandboxiePathTextBox, SandboxiePathLabel, SandboxiePathError, string.IsNullOrWhiteSpace(sandboxPath) ? "Укажите папку установки Sandboxie Plus." : null);
+        valid &= SetFieldError(SandboxRootTextBox, SandboxRootLabel, SandboxRootError, string.IsNullOrWhiteSpace(sandboxRoot) ? "Укажите корневую папку песочниц." : null);
+        valid &= SetFieldError(GamePathTextBox, GamePathLabel, GamePathError, string.IsNullOrWhiteSpace(gamePath) ? "Укажите путь к .exe файлу игры." : null);
+        valid &= SetFieldError(CheatsPathTextBox, CheatsPathLabel, CheatsPathError, CheatsEnabledToggle.IsChecked == true && string.IsNullOrWhiteSpace(cheatsPath) ? "Укажите путь к .exe файлу читов или отключите читы." : null);
+        valid &= SetFieldError(ObsPathTextBox, ObsPathLabel, ObsPathError, ObsEnabledToggle.IsChecked == true && string.IsNullOrWhiteSpace(obsPath) ? "Укажите путь к .exe файлу OBS или отключите OBS." : null);
+        valid &= SetFieldError(RecordingPathTextBox, RecordingPathLabel, RecordingPathError, null);
 
         if (string.IsNullOrWhiteSpace(RecordingPathTextBox.Text))
             RecordingPathTextBox.Text = recordingPath;
 
         bool instancesValid = int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) && gameInstances is >= 1 and <= 20;
-        valid &= SetFieldError(GameInstancesTextBox, GameInstancesError, instancesValid ? null : "Укажите целое число от 1 до 20.");
+        valid &= SetFieldError(GameInstancesTextBox, GameInstancesLabel, GameInstancesError, instancesValid ? null : "Укажите целое число от 1 до 20.");
 
         bool delayValid = double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double launchDelay) && double.IsFinite(launchDelay) && launchDelay is >= 0 and <= 60;
         valid &= SetFieldError(LaunchDelayTextBox, LaunchDelayError, delayValid ? null : "Допускаются значения от 0 до 60 секунд.");
@@ -378,13 +378,16 @@ public partial class MainWindow : Window
         return true;
     }
 
-    private static bool SetFieldError(TextBox field, TextBlock errorText, string? message)
+    private static bool SetFieldError(TextBox field, TextBlock label, TextBlock errorText, string? message)
     {
         bool hasError = !string.IsNullOrWhiteSpace(message);
         field.BorderBrush = new System.Windows.Media.SolidColorBrush(hasError
             ? System.Windows.Media.Color.FromRgb(198, 40, 40)
             : System.Windows.Media.Color.FromRgb(210, 207, 200));
         field.BorderThickness = new Thickness(hasError ? 1.5 : 1);
+        label.Foreground = new System.Windows.Media.SolidColorBrush(hasError
+            ? System.Windows.Media.Color.FromRgb(198, 40, 40)
+            : System.Windows.Media.Color.FromRgb(85, 85, 85));
         errorText.Text = message ?? string.Empty;
         return !hasError;
     }
@@ -408,6 +411,8 @@ public partial class MainWindow : Window
             field.BorderThickness = new Thickness(1);
             field.ToolTip = null;
         }
+        foreach (var label in new[] { SandboxiePathLabel, SandboxRootLabel, GamePathLabel, GameInstancesLabel, CheatsPathLabel, ObsPathLabel, RecordingPathLabel })
+            label.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(85, 85, 85));
         SandboxiePathError.Text = SandboxRootError.Text = GamePathError.Text = CheatsPathError.Text = ObsPathError.Text = RecordingPathError.Text = GameInstancesError.Text = LaunchDelayError.Text = ObsPortError.Text = ObsBatchSizeError.Text = string.Empty;
     }
 
