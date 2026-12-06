@@ -32,7 +32,7 @@
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Background" Value="#111111"/><Setter Property="BorderBrush" Value="#111111"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="18,13"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="3" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <ControlTemplate.Triggers>
      <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="0.86" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/></Storyboard></BeginStoryboard></EventTrigger>
      <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></EventTrigger>
@@ -43,7 +43,59 @@
   <Style TargetType="TextBox"><Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#BDBDBD"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="11,9"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Style.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#242420"/><Setter Property="BorderThickness" Value="1.5"/></Trigger></Style.Triggers>
   </Style>
-  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#111111"/><Setter Property="FontSize" Value="13"/><Setter Property="Margin" Value="0,0,0,14"/></Style>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="7"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Grid Background="Transparent" Width="7">
+     <Track x:Name="PART_Track" IsDirectionReversed="True">
+      <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
+       <Border x:Name="ThumbBody" Background="#B8B5AE" CornerRadius="4" Margin="1"/>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbBody" Property="Background" Value="#77736D"/></Trigger>
+        <Trigger Property="IsDragging" Value="True"><Setter TargetName="ThumbBody" Property="Background" Value="#33332F"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+     </Track>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ToggleButton">
+   <Setter Property="Foreground" Value="#171715"/>
+   <Setter Property="FontSize" Value="13"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Margin" Value="0,2,0,15"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+    <Grid MinHeight="34">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+     <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+     <Border x:Name="SwitchTrack" Grid.Column="1" Width="46" Height="26" CornerRadius="13" Background="#111111" BorderBrush="#111111" BorderThickness="1" HorizontalAlignment="Right">
+      <Ellipse x:Name="SwitchThumb" Width="18" Height="18" Fill="#FFFFFF" HorizontalAlignment="Left" Margin="3">
+       <Ellipse.RenderTransform><TranslateTransform x:Name="ThumbMove"/></Ellipse.RenderTransform>
+      </Ellipse>
+     </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True">
+      <Setter TargetName="SwitchTrack" Property="Background" Value="#FFFFFF"/>
+      <Setter TargetName="SwitchThumb" Property="Fill" Value="#111111"/>
+      <Setter TargetName="ThumbMove" Property="X" Value="20"/>
+     </Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SwitchTrack" Property="Opacity" Value="0.82"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+     <EventTrigger RoutedEvent="ToggleButton.Checked"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetName="ThumbMove" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+      <ColorAnimation Storyboard.TargetName="SwitchTrack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#FFFFFF" Duration="0:0:0.28"/>
+      <ColorAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#111111" Duration="0:0:0.28"/>
+     </Storyboard></BeginStoryboard></EventTrigger>
+     <EventTrigger RoutedEvent="ToggleButton.Unchecked"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetName="ThumbMove" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+      <ColorAnimation Storyboard.TargetName="SwitchTrack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#111111" Duration="0:0:0.28"/>
+      <ColorAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#FFFFFF" Duration="0:0:0.28"/>
+     </Storyboard></BeginStoryboard></EventTrigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style TargetType="TabItem"><Setter Property="Foreground" Value="#666666"/><Setter Property="Padding" Value="22,15"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border x:Name="T" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="T" Property="BorderBrush" Value="#111111"/><Setter Property="Foreground" Value="#111111"/><Setter TargetName="T" Property="Background" Value="#F4F3EF"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#111111"/></Trigger></ControlTemplate.Triggers>
@@ -62,9 +114,9 @@
    <TextBlock Text="Панель управления" FontSize="30" FontWeight="Bold" Margin="0,8,0,3"/>
    <TextBlock Text="Управление экземплярами Plants vs. Zombies" FontSize="13" Foreground="{StaticResource MutedBrush}"/>
   </StackPanel>
-  <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="#D4D1C9" BorderThickness="1" CornerRadius="5" Padding="1"><Border.Effect><DropShadowEffect Color="#24211C" BlurRadius="28" ShadowDepth="7" Direction="270" Opacity="0.12"/></Border.Effect>
+  <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="#D4D1C9" BorderThickness="1" CornerRadius="14" Padding="1"><Border.Effect><DropShadowEffect Color="#24211C" BlurRadius="28" ShadowDepth="7" Direction="270" Opacity="0.12"/></Border.Effect>
    <TabControl x:Name="MainTabs" SelectionChanged="MainTabs_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="14,0,14,14" SnapsToDevicePixels="True">
-    <TabItem Header="СТАРТ"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,22">
+    <TabItem Header="СТАРТ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" PreviewMouseWheel="SmoothScroll_PreviewMouseWheel"><StackPanel Margin="20,22">
      <TextBlock Text="Запуск экземпляров" FontSize="23" FontWeight="Bold"/>
      <TextBlock Text="Основные действия и ход выполнения последовательности." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,25"/>
      <UniformGrid Columns="2" Rows="2" Margin="0,0,0,28">
@@ -79,7 +131,7 @@
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="Ожидание" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/></Grid>
      </StackPanel></Border>
      <TextBlock Text="Последнее событие" FontSize="15" FontWeight="Bold" Margin="0,28,0,12"/>
-     <Border Background="{StaticResource SoftBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="3" Padding="16"><TextBlock x:Name="LastEventText" Text="Приложение готово к работе." Foreground="#333333" TextWrapping="Wrap"/></Border>
+     <Border Background="{StaticResource SoftBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="16"><TextBlock x:Name="LastEventText" Text="Приложение готово к работе." Foreground="#333333" TextWrapping="Wrap"/></Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,22">
      <TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" Margin="0,0,0,7"/>
@@ -98,21 +150,41 @@
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock Text="Количество экземпляров" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" TextChanged="SettingsTextBox_TextChanged"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
-     <TextBlock Text="ЧИТЫ" Style="{StaticResource SectionTitle}"/><CheckBox x:Name="CheatsEnabledCheckBox" Content="Использовать читы" Checked="SettingsCheckBox_Changed" Unchecked="SettingsCheckBox_Changed" IsChecked="False"/>
-     <TextBlock Text="Путь к исполняемому файлу чита" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,24"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock Text="ЧИТЫ" Style="{StaticResource SectionTitle}"/>
+     <ToggleButton x:Name="CheatsEnabledToggle" Content="Использовать читы" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
+     <Border x:Name="CheatsSettingsPanel" Visibility="Collapsed" Opacity="0" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
+      <StackPanel>
+       <TextBlock Text="Путь к исполняемому файлу чита" Style="{StaticResource FieldLabel}"/>
+       <DockPanel><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+      </StackPanel>
+     </Border>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
-     <TextBlock Text="OBS STUDIO" Style="{StaticResource SectionTitle}"/><CheckBox x:Name="ObsEnabledCheckBox" Content="Использовать OBS" Checked="SettingsCheckBox_Changed" Unchecked="SettingsCheckBox_Changed" IsChecked="True"/>
+     <TextBlock Text="OBS STUDIO" Style="{StaticResource SectionTitle}"/>
+     <ToggleButton x:Name="ObsEnabledToggle" Content="Использовать OBS" Checked="ObsEnabledToggle_Changed" Unchecked="ObsEnabledToggle_Changed" IsChecked="True"/>
+     <Border x:Name="ObsSettingsPanel" Visibility="Visible" Opacity="1" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
+      <StackPanel>
      <TextBlock Text="Путь к OBS Studio" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseObs_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="ObsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <Grid Margin="0,0,0,17"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,14,0"><TextBlock Text="Базовый порт WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPortTextBox" Text="4455" TextChanged="SettingsTextBox_TextChanged"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="Размер пакета запуска" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsBatchSizeTextBox" Text="3" TextChanged="SettingsTextBox_TextChanged"/></StackPanel></Grid>
      <TextBlock Text="Пароль WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPasswordTextBox" Width="280" HorizontalAlignment="Left" Margin="0,0,0,17" TextChanged="SettingsTextBox_TextChanged"/>
      <TextBlock Text="Папка сохранения записей" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,30"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <DockPanel Margin="0,0,0,8"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+      </StackPanel>
+     </Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="ЛОГИ"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
      <TextBlock Text="Журнал событий" FontSize="23" FontWeight="Bold" Margin="0,0,0,16"/>
-     <TextBox x:Name="LogTextBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="#FFFFFF" Foreground="#222222" BorderBrush="#D8D8D8" Padding="14"/>
+     <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
+      <Grid>
+       <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
+       <Canvas IsHitTestVisible="False" ClipToBounds="True">
+        <Ellipse Canvas.Left="42" Canvas.Top="36" Width="5" Height="5" Fill="#1D77736D" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TranslateTransform x:Name="PaperDriftOne"/></Ellipse.RenderTransform></Ellipse>
+        <Ellipse Canvas.Left="210" Canvas.Top="128" Width="3" Height="3" Fill="#2477736D"><Ellipse.RenderTransform><TranslateTransform x:Name="PaperDriftTwo"/></Ellipse.RenderTransform></Ellipse>
+        <Ellipse Canvas.Left="480" Canvas.Top="62" Width="4" Height="4" Fill="#1D77736D"><Ellipse.RenderTransform><TranslateTransform x:Name="PaperDriftThree"/></Ellipse.RenderTransform></Ellipse>
+       </Canvas>
+       <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16"/>
+      </Grid>
+     </Border>
     </Grid></TabItem>
    </TabControl>
   </Border>
@@ -121,8 +193,14 @@
  <Window.Triggers>
   <EventTrigger RoutedEvent="Loaded">
    <BeginStoryboard><Storyboard>
-    <DoubleAnimation Storyboard.TargetName="RootSurface" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.42"/>
-    <DoubleAnimation Storyboard.TargetName="RootSurface" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="10" To="0" Duration="0:0:0.42">
+    <DoubleAnimation Storyboard.TargetName="RootSurface" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.72"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+    <DoubleAnimation Storyboard.TargetName="PaperDriftOne" Storyboard.TargetProperty="X" From="0" To="16" Duration="0:0:18" AutoReverse="True" RepeatBehavior="Forever"/>
+    <DoubleAnimation Storyboard.TargetName="PaperDriftOne" Storyboard.TargetProperty="Y" From="0" To="9" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever"/>
+    <DoubleAnimation Storyboard.TargetName="PaperDriftTwo" Storyboard.TargetProperty="X" From="0" To="-12" Duration="0:0:21" AutoReverse="True" RepeatBehavior="Forever"/>
+    <DoubleAnimation Storyboard.TargetName="PaperDriftTwo" Storyboard.TargetProperty="Y" From="0" To="-7" Duration="0:0:16" AutoReverse="True" RepeatBehavior="Forever"/>
+    <DoubleAnimation Storyboard.TargetName="PaperDriftThree" Storyboard.TargetProperty="X" From="0" To="10" Duration="0:0:24" AutoReverse="True" RepeatBehavior="Forever"/>
+    <DoubleAnimation Storyboard.TargetName="PaperDriftThree" Storyboard.TargetProperty="Y" From="0" To="12" Duration="0:0:19" AutoReverse="True" RepeatBehavior="Forever"/>
+    <DoubleAnimation Storyboard.TargetName="RootSurface" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="10" To="0" Duration="0:0:0.72"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
     </DoubleAnimation>
    </Storyboard></BeginStoryboard>
