@@ -129,7 +129,7 @@ public class ConfigService
 
         if (config.Game.Instances is < 1 or > 20)
             throw new InvalidDataException(
-                "Количество экземпляров игры должно быть целым числом от 1 до 20."
+                "Количество копий игры должно быть целым числом от 1 до 20."
             );
 
         if (!IsValidDelay(config.LaunchDelay) ||
