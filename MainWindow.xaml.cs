@@ -463,6 +463,9 @@ public partial class MainWindow : Window
 
     private async void StartProcess_Click(object sender, RoutedEventArgs e)
     {
+        if (_isOperationRunning)
+            return;
+
         if (_saveTimer.IsEnabled)
             _saveTimer.Stop();
 
@@ -594,6 +597,9 @@ public partial class MainWindow : Window
 
     private async void StopRecording_Click(object sender, RoutedEventArgs e)
     {
+        if (_isOperationRunning)
+            return;
+
         if (_saveTimer.IsEnabled)
             _saveTimer.Stop();
 
@@ -609,12 +615,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
-        {
-            AddLog("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
-            return;
-        }
-
         SetOperationRunning(true);
         try
         {
@@ -624,7 +624,9 @@ public partial class MainWindow : Window
             var service = new ObsService(_config.Obs, _config.Sandboxie);
             SetStatus("Остановка записи", "Подключение к экземплярам OBS");
             AddLog("Подключаемся к OBS и останавливаем все активные записи...");
+            SetProgress(0);
             var results = await service.StopAndCollectAsync(names, AddLog);
+            SetProgress(100);
             int saved = results.Count(x => x.Success);
             int errors = results.Count - saved;
             AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
@@ -648,6 +650,9 @@ public partial class MainWindow : Window
 
         private async void StartRecording_Click(object sender, RoutedEventArgs e)
     {
+        if (_isOperationRunning)
+            return;
+
         if (_saveTimer.IsEnabled)
             _saveTimer.Stop();
 
@@ -660,12 +665,6 @@ public partial class MainWindow : Window
         if (!_config.Obs.Enabled)
         {
             AddLog("Запуск OBS отменён: OBS отключён в настройках.");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
-        {
-            AddLog("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
             return;
         }
 
@@ -712,6 +711,9 @@ public partial class MainWindow : Window
 
         private async void Shutdown_Click(object sender, RoutedEventArgs e)
     {
+        if (_isOperationRunning)
+            return;
+
         var result = MessageBox.Show(
             "Будут остановлены записи OBS, сохранены видео и завершены все процессы внутри песочниц PvZ_1, PvZ_2 и т. д. Сами песочницы и их файлы останутся на месте. Продолжить?",
             "Полное завершение работы",
