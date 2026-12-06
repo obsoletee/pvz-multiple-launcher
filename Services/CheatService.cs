@@ -77,7 +77,7 @@ public sealed class CheatService
             onInstanceCompleted?.Invoke(result);
 
             if (index < sandboxNames.Count - 1 && _cheatsSettings.LaunchDelay > 0)
-                await Task.Delay(_cheatsSettings.LaunchDelay, cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(_cheatsSettings.LaunchDelay), cancellationToken);
         }
 
         return results;
