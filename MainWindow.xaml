@@ -154,25 +154,25 @@
      <TextBlock x:Name="LaunchDelayError" Foreground="#C62828" FontSize="11" Grid.Row="1" Grid.Column="1" Margin="0,5,0,0"/></Grid>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="SANDBOXIE PLUS" Style="{StaticResource SectionTitle}"/>
-     <TextBlock Text="Папка установки Sandboxie Plus *" Style="{StaticResource FieldLabel}"/>
+     <TextBlock x:Name="SandboxiePathLabel" Text="Папка установки Sandboxie Plus *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxie_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxiePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="SandboxiePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
-     <TextBlock Text="Корневая папка песочниц *" Style="{StaticResource FieldLabel}"/>
+     <TextBlock x:Name="SandboxRootLabel" Text="Корневая папка песочниц *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxRoot_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxRootTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="SandboxRootError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
-     <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Путь к .exe файлу игры *" Style="{StaticResource FieldLabel}"/>
+     <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="GamePathLabel" Text="Путь к .exe файлу игры *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="GamePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
-     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Количество копий *" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускается от 1 до 20 копий."/></TextBlock.ToolTip></TextBlock></Border></StackPanel><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="GameInstancesLabel" Text="Количество копий *" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускается от 1 до 20 копий."/></TextBlock.ToolTip></TextBlock></Border></StackPanel><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
      <TextBlock x:Name="GameInstancesError" Foreground="#C62828" FontSize="11" Margin="0,-18,0,18"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="Читы (PvZ Toolkit / PvZ Tools)" Style="{StaticResource SectionTitle}"/>
      <ToggleButton x:Name="CheatsEnabledToggle" Content="" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
      <Border x:Name="CheatsSettingsPanel" Visibility="Collapsed" Opacity="0" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
       <StackPanel>
-       <TextBlock Text="Путь к .exe файлу чита *" Style="{StaticResource FieldLabel}"/>
+       <TextBlock x:Name="CheatsPathLabel" Text="Путь к .exe файлу чита *" Style="{StaticResource FieldLabel}"/>
        <DockPanel><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="CheatsPathError" Foreground="#C62828" FontSize="11" Margin="0,8,0,0"/>
       </StackPanel>
@@ -182,12 +182,12 @@
      <ToggleButton x:Name="ObsEnabledToggle" Content="" Loaded="SettingsToggle_Loaded" Checked="ObsEnabledToggle_Changed" Unchecked="ObsEnabledToggle_Changed" IsChecked="True"/>
      <Border x:Name="ObsSettingsPanel" Visibility="Visible" Opacity="1" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
       <StackPanel>
-     <TextBlock Text="Путь к .exe файлу OBS Studio *" Style="{StaticResource FieldLabel}"/>
+     <TextBlock x:Name="ObsPathLabel" Text="Путь к .exe файлу OBS Studio *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseObs_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="ObsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="ObsPathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <Grid Margin="0,0,0,17"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,14,0"><TextBlock Text="Базовый порт WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPortTextBox" Text="4455" TextChanged="SettingsTextBox_TextChanged"/><TextBlock x:Name="ObsPortError" Foreground="#C62828" FontSize="10" TextWrapping="Wrap"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="Размер пакета запуска" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsBatchSizeTextBox" Text="1" TextChanged="SettingsTextBox_TextChanged"/><TextBlock x:Name="ObsBatchSizeError" Foreground="#C62828" FontSize="10" TextWrapping="Wrap"/></StackPanel></Grid>
      <TextBlock Text="Пароль WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPasswordTextBox" Width="280" HorizontalAlignment="Left" Margin="0,0,0,17" TextChanged="SettingsTextBox_TextChanged"/>
-     <TextBlock Text="Папка сохранения записей *" Style="{StaticResource FieldLabel}"/>
+     <TextBlock x:Name="RecordingPathLabel" Text="Папка сохранения записей *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,8"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="./rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="RecordingPathError" Foreground="#C62828" FontSize="11" Margin="0,0,0,8"/>
       </StackPanel>
