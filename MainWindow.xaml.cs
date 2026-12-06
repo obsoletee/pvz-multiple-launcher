@@ -528,7 +528,6 @@ public partial class MainWindow : Window
             int successful = results.Count(result => result.Success);
             int failed = results.Count - successful;
 
-            SetProgress(100);
             AddLog($"Запуск игры завершён. Успешно: {successful}; с ошибками: {failed}.");
 
             if (_config.Cheats.Enabled)
