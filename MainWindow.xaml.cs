@@ -92,7 +92,26 @@ public partial class MainWindow : Window
 
     private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        ClearValidationErrors();
+        if (sender is not TextBox field)
+            return;
+
+        field.BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 207, 200));
+        field.BorderThickness = new Thickness(1);
+        field.ToolTip = null;
+
+        switch (field.Name)
+        {
+            case nameof(SandboxiePathTextBox): SandboxiePathError.Text = string.Empty; break;
+            case nameof(SandboxRootTextBox): SandboxRootError.Text = string.Empty; break;
+            case nameof(GamePathTextBox): GamePathError.Text = string.Empty; break;
+            case nameof(CheatsPathTextBox): CheatsPathError.Text = string.Empty; break;
+            case nameof(ObsPathTextBox): ObsPathError.Text = string.Empty; break;
+            case nameof(RecordingPathTextBox): RecordingPathError.Text = string.Empty; break;
+            case nameof(GameInstancesTextBox): GameInstancesError.Text = string.Empty; break;
+            case nameof(LaunchDelayTextBox): LaunchDelayError.Text = string.Empty; break;
+            case nameof(ObsPortTextBox): ObsPortError.Text = string.Empty; break;
+            case nameof(ObsBatchSizeTextBox): ObsBatchSizeError.Text = string.Empty; break;
+        }
     }
 
     private void SettingsToggle_Loaded(object sender, RoutedEventArgs e)
