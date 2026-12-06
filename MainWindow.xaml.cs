@@ -323,7 +323,7 @@ public partial class MainWindow : Window
         valid &= SetFieldError(GameInstancesTextBox, GameInstancesLabel, GameInstancesError, instancesValid ? null : "Укажите целое число от 1 до 20.");
 
         bool delayValid = double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double launchDelay) && double.IsFinite(launchDelay) && launchDelay is >= 0 and <= 60;
-        valid &= SetFieldError(LaunchDelayTextBox, LaunchDelayError, delayValid ? null : "Допускаются значения от 0 до 60 секунд.");
+        valid &= SetFieldError(LaunchDelayTextBox, LaunchDelayLabel, LaunchDelayError, delayValid ? null : "Допускаются значения от 0 до 60 секунд.");
 
         bool portValid = int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) && obsPort >= 1 && obsPort + gameInstances - 1 <= 65535;
         SetSimpleFieldError(ObsPortTextBox, ObsPortError, portValid ? null : "Порт должен быть от 1 до 65535 с учётом количества копий.");
