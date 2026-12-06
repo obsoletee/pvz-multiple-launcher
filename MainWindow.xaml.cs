@@ -552,7 +552,7 @@ public partial class MainWindow : Window
     {
         if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
             value = 1;
-        ScheduleSettingsSave();
+        ClearValidationErrors();
     }
 
     private void DelayTextBox_LostFocus(object sender, RoutedEventArgs e)
