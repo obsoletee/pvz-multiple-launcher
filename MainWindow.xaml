@@ -124,7 +124,7 @@
      <TextBlock Text="Последнее событие" FontSize="15" FontWeight="Bold" Margin="0,28,0,12"/>
      <Border Background="{StaticResource SoftBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="16"><TextBlock x:Name="LastEventText" Text="Приложение готово к работе." Foreground="#333333" TextWrapping="Wrap"/></Border>
     </StackPanel></ScrollViewer></TabItem>
-    <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" PreviewMouseWheel="SmoothScroll_PreviewMouseWheel"><StackPanel Margin="20,22">
+    <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
      <TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" Margin="0,0,0,7"/>
      <TextBlock Text="Все параметры собраны на одной странице и автоматически сохраняются." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,28"/>
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
