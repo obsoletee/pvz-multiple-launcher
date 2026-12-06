@@ -62,6 +62,7 @@ public class ConfigService
                 );
             }
 
+            MigrateLegacyDelayValues(config);
             Validate(config);
             return config;
         }
@@ -99,6 +100,15 @@ public class ConfigService
         {
             File.Move(temporaryPath, _configPath);
         }
+    }
+
+    private static void MigrateLegacyDelayValues(LauncherConfig config)
+    {
+        // Previous versions stored delay in milliseconds; convert those values to seconds.
+        if (config.LaunchDelay > 60) config.LaunchDelay /= 1000d;
+        if (config.Game is not null && config.Game.LaunchDelay > 60) config.Game.LaunchDelay /= 1000d;
+        if (config.Cheats is not null && config.Cheats.LaunchDelay > 60) config.Cheats.LaunchDelay /= 1000d;
+        if (config.Obs is not null && config.Obs.LaunchDelay > 60) config.Obs.LaunchDelay /= 1000d;
     }
 
     private static bool IsValidDelay(double seconds) =>
