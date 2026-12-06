@@ -81,8 +81,8 @@
    <Setter Property="Background" Value="Transparent"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
     <Grid Background="Transparent" Width="7">
-     <Track x:Name="PART_Track" IsDirectionReversed="True">
-      <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
+     <Track x:Name="PART_Track" IsDirectionReversed="True" Cursor="Hand">
+      <Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb">
        <Border x:Name="ThumbBody" Background="#B8B5AE" CornerRadius="4" Margin="1"/>
        <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbBody" Property="Background" Value="#77736D"/></Trigger>
@@ -192,9 +192,14 @@
       <Grid>
        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
        <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded">
-        <Ellipse Width="5" Height="5" Fill="#1D77736D" Canvas.Left="42" Canvas.Top="36"/>
-        <Ellipse Width="3" Height="3" Fill="#2477736D" Canvas.Left="210" Canvas.Top="128"/>
-        <Ellipse Width="4" Height="4" Fill="#1D77736D" Canvas.Left="480" Canvas.Top="62"/>
+        <Ellipse Width="7" Height="7" Fill="#3377736D" Canvas.Left="42" Canvas.Top="36"/>
+        <Ellipse Width="5" Height="5" Fill="#2D77736D" Canvas.Left="210" Canvas.Top="128"/>
+        <Ellipse Width="6" Height="6" Fill="#3377736D" Canvas.Left="480" Canvas.Top="62"/>
+        <Ellipse Width="8" Height="8" Fill="#2877736D" Canvas.Left="720" Canvas.Top="180"/>
+        <Ellipse Width="4" Height="4" Fill="#3A77736D" Canvas.Left="910" Canvas.Top="72"/>
+        <Ellipse Width="6" Height="6" Fill="#2D77736D" Canvas.Left="1080" Canvas.Top="250"/>
+        <Ellipse Width="5" Height="5" Fill="#3377736D" Canvas.Left="340" Canvas.Top="340"/>
+        <Ellipse Width="7" Height="7" Fill="#2877736D" Canvas.Left="820" Canvas.Top="390"/>
        </Canvas>
        <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" />
       </Grid>
