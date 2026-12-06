@@ -171,16 +171,18 @@ public partial class MainWindow : Window
 
             var drift = new System.Windows.Media.TranslateTransform();
             particle.RenderTransform = drift;
+            var distance = distances[i % distances.Length];
+            var duration = durations[i % durations.Length];
             drift.BeginAnimation(
                 System.Windows.Media.TranslateTransform.XProperty,
-                new DoubleAnimation(-distances[i].x, distances[i].x, TimeSpan.FromSeconds(durations[i]))
+                new DoubleAnimation(-distance.x, distance.x, TimeSpan.FromSeconds(duration))
                 {
                     AutoReverse = true,
                     RepeatBehavior = RepeatBehavior.Forever
                 });
             drift.BeginAnimation(
                 System.Windows.Media.TranslateTransform.YProperty,
-                new DoubleAnimation(-distances[i].y, distances[i].y, TimeSpan.FromSeconds(durations[i] * 0.8))
+                new DoubleAnimation(-distance.y, distance.y, TimeSpan.FromSeconds(duration * 0.8))
                 {
                     AutoReverse = true,
                     RepeatBehavior = RepeatBehavior.Forever
