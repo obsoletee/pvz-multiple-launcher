@@ -23,7 +23,7 @@
       <GeometryDrawing.Geometry><EllipseGeometry Center="32,32" RadiusX="4.5" RadiusY="4.5"/></GeometryDrawing.Geometry>
      </GeometryDrawing>
      <GeometryDrawing Brush="#D5D8DC">
-      <GeometryDrawing.Geometry><EllipseGeometry Center="13" CenterY="13" RadiusX="3.2" RadiusY="3.2"/></GeometryDrawing.Geometry>
+      <GeometryDrawing.Geometry><EllipseGeometry Center="13,13" RadiusX="3.2" RadiusY="3.2"/></GeometryDrawing.Geometry>
      </GeometryDrawing>
      <GeometryDrawing Brush="#FFFFFF">
       <GeometryDrawing.Geometry><EllipseGeometry Center="51,51" RadiusX="2.4" RadiusY="2.4"/></GeometryDrawing.Geometry>
