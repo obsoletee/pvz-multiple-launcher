@@ -231,8 +231,8 @@
    </TabControl>
   </Border>
   </Grid>
- </Grid>
- <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,22,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
+   <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,22,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
+  </Grid>
   <Window.Triggers>
   <EventTrigger RoutedEvent="Loaded">
    <BeginStoryboard><Storyboard>
