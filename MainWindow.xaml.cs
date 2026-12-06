@@ -475,6 +475,14 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_config.Obs.Enabled && string.IsNullOrWhiteSpace(_config.Obs.Executable))
+        {
+            const string message = "OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.";
+            AddLog(message);
+            MessageBox.Show(message, "Не указан путь к OBS Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         SetOperationRunning(true);
         AddLog("Запрошена подготовка песочниц Sandboxie.");
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
