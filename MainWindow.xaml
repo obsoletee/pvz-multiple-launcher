@@ -194,7 +194,7 @@
      </Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="ЛОГИ" Cursor="Hand"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <TextBlock Text="Логи" FontSize="23" FontWeight="Bold" Margin="0,0,0,16"/>
+     <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать .txt" Click="DownloadLogs_Click" Padding="14,9"/></Grid>
      <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
       <Grid>
        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
