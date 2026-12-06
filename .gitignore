@@ -1,9 +1,15 @@
-node_modules/
+# .NET build output
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Local application data
 config.json
 rec/
 *.log
-.env
-.env.*
-!.env.example
+
+# IDE / OS
 .DS_Store
 Thumbs.db

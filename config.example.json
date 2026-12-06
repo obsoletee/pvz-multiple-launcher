@@ -1,28 +1,29 @@
 {
-  "sandboxie": {
-    "path": "C:\\Program Files\\Sandboxie-Plus"
+  "Sandboxie": {
+    "Path": "C:\\Program Files\\Sandboxie-Plus",
+    "Root": "C:\\Sandbox"
   },
-  "game": {
-    "executable": "D:\\Games\\PvZ O.G\\PlantsVsZombies.exe",
-    "instances": 10,
-    "launchDelay": 1000
+  "Game": {
+    "Executable": "",
+    "Instances": 5,
+    "LaunchDelay": 1000
   },
-  "cheats": {
-    "enabled": true,
-    "executable": "D:\\Games\\PvZ_Tools_v2.7.4\\PvZ_Tools_v2.7.4.exe",
-    "launchDelay": 3000
+  "Cheats": {
+    "Enabled": false,
+    "Executable": "",
+    "LaunchDelay": 3000
   },
-  "obs": {
-    "enabled": true,
-    "executable": "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe",
-    "launchDelay": 3000,
-    "batchSize": 3,
-    "basePort": 4455,
-    "password": "change-this-password",
-    "recordingPath": "./rec",
-    "format": "hybrid_mp4",
-    "width": 1440,
-    "height": 1080,
-    "fps": 60
+  "Obs": {
+    "Enabled": false,
+    "Executable": "",
+    "LaunchDelay": 3000,
+    "BatchSize": 3,
+    "BasePort": 4455,
+    "Password": "",
+    "RecordingPath": "./rec",
+    "Format": "hybrid_mp4",
+    "Width": 1440,
+    "Height": 1080,
+    "Fps": 60
   }
 }
