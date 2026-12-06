@@ -201,7 +201,7 @@
         <Ellipse Width="5" Height="5" Fill="#3377736D" Canvas.Left="340" Canvas.Top="340"/>
         <Ellipse Width="7" Height="7" Fill="#2877736D" Canvas.Left="820" Canvas.Top="390"/>
        </Canvas>
-       <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" />
+       <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" VerticalContentAlignment="Top" />
       </Grid>
      </Border>
     </Grid></TabItem>
