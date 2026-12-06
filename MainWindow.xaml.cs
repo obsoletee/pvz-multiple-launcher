@@ -207,7 +207,6 @@ public partial class MainWindow : Window
     private static void SetSettingsPanelVisibility(Border panel, bool isVisible, bool animate)
     {
         panel.BeginAnimation(UIElement.OpacityProperty, null);
-        panel.RenderTransform = new System.Windows.Media.TranslateTransform();
 
         if (!animate)
         {
@@ -220,38 +219,25 @@ public partial class MainWindow : Window
         {
             panel.Visibility = Visibility.Visible;
             panel.Opacity = 0;
-            panel.RenderTransform = new System.Windows.Media.TranslateTransform(0, -7);
-            var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            var slideIn = new DoubleAnimation(-7, 0, TimeSpan.FromMilliseconds(420))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            panel.BeginAnimation(UIElement.OpacityProperty, fadeIn);
-            panel.RenderTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slideIn);
+            panel.BeginAnimation(
+                UIElement.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                });
         }
         else
         {
-            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
+            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(120))
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
                 FillBehavior = FillBehavior.Stop
             };
             fadeOut.Completed += (_, _) =>
             {
                 panel.Visibility = Visibility.Collapsed;
                 panel.Opacity = 0;
-                panel.RenderTransform = new System.Windows.Media.TranslateTransform();
             };
             panel.BeginAnimation(UIElement.OpacityProperty, fadeOut);
-            panel.RenderTransform.BeginAnimation(
-                System.Windows.Media.TranslateTransform.YProperty,
-                new DoubleAnimation(0, 5, TimeSpan.FromMilliseconds(220))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
-                });
         }
     }
 
