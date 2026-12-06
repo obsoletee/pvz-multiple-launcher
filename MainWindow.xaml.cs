@@ -1,0 +1,542 @@
+using System.IO;
+using Microsoft.Win32;
+using PvzMultipleLauncher.Models;
+using PvzMultipleLauncher.Services;
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace PvzMultipleLauncher;
+
+public partial class MainWindow : Window
+{
+    private readonly ConfigService _configService = new();
+    private readonly DispatcherTimer _saveTimer;
+    private LauncherConfig _config = new();
+    private bool _isLoadingSettings = true;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        _saveTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(500)
+        };
+        _saveTimer.Tick += SaveTimer_Tick;
+
+        LoadSettings();
+        AddLog("Приложение запущено.");
+    }
+
+    private void LoadSettings()
+    {
+        _isLoadingSettings = true;
+
+        try
+        {
+            _config = _configService.LoadOrCreate();
+
+            SandboxiePathTextBox.Text = _config.Sandboxie.Path;
+            SandboxRootTextBox.Text = _config.Sandboxie.Root;
+
+            GamePathTextBox.Text = _config.Game.Executable;
+            GameInstancesTextBox.Text = _config.Game.Instances.ToString(CultureInfo.InvariantCulture);
+            GameDelayTextBox.Text = _config.Game.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+
+            CheatsEnabledCheckBox.IsChecked = _config.Cheats.Enabled;
+            CheatsPathTextBox.Text = _config.Cheats.Executable;
+            CheatsDelayTextBox.Text = _config.Cheats.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+
+            ObsEnabledCheckBox.IsChecked = _config.Obs.Enabled;
+            ObsPathTextBox.Text = _config.Obs.Executable;
+            ObsPortTextBox.Text = _config.Obs.BasePort.ToString(CultureInfo.InvariantCulture);
+            ObsDelayTextBox.Text = _config.Obs.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+            ObsPasswordTextBox.Text = _config.Obs.Password;
+            ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
+            RecordingPathTextBox.Text = _config.Obs.RecordingPath;
+
+            AddLog($"Настройки загружены: {_configService.ConfigPath}");
+            SetStatus("Готово", "Настройки загружены");
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка загрузки настроек: {exception.Message}");
+            SetStatus("Ошибка настроек", "Проверьте config.json");
+            MessageBox.Show(
+                $"Не удалось загрузить настройки. Проверьте файл config.json.\n\n{exception.Message}",
+                "Ошибка конфигурации",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+        }
+        finally
+        {
+            _isLoadingSettings = false;
+        }
+    }
+
+    private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ScheduleSettingsSave();
+    }
+
+    private void SettingsCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        ScheduleSettingsSave();
+    }
+
+    private void ScheduleSettingsSave()
+    {
+        if (_isLoadingSettings)
+            return;
+
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    private void SaveTimer_Tick(object? sender, EventArgs e)
+    {
+        _saveTimer.Stop();
+        SaveSettingsFromUi();
+    }
+
+    private bool SaveSettingsFromUi()
+    {
+        if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) ||
+            !int.TryParse(GameDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameDelay) ||
+            !int.TryParse(CheatsDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int cheatsDelay) ||
+            !int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) ||
+            !int.TryParse(ObsDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsDelay) ||
+            !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
+        {
+            SetStatus("Ожидание ввода", "Проверьте числовые поля");
+            return false;
+        }
+
+        var updatedConfig = new LauncherConfig
+        {
+            Sandboxie = new SandboxieSettings
+            {
+                Path = SandboxiePathTextBox.Text.Trim(),
+                Root = SandboxRootTextBox.Text.Trim()
+            },
+            Game = new GameSettings
+            {
+                Executable = GamePathTextBox.Text.Trim(),
+                Instances = gameInstances,
+                LaunchDelay = gameDelay
+            },
+            Cheats = new CheatsSettings
+            {
+                Enabled = CheatsEnabledCheckBox.IsChecked == true,
+                Executable = CheatsPathTextBox.Text.Trim(),
+                LaunchDelay = cheatsDelay
+            },
+            Obs = new ObsSettings
+            {
+                Enabled = ObsEnabledCheckBox.IsChecked == true,
+                Executable = ObsPathTextBox.Text.Trim(),
+                LaunchDelay = obsDelay,
+                BatchSize = obsBatchSize,
+                BasePort = obsPort,
+                Password = ObsPasswordTextBox.Text,
+                RecordingPath = RecordingPathTextBox.Text.Trim(),
+                Format = _config.Obs.Format,
+                Width = _config.Obs.Width,
+                Height = _config.Obs.Height,
+                Fps = _config.Obs.Fps
+            }
+        };
+
+        try
+        {
+            ConfigService.Validate(updatedConfig);
+            _configService.Save(updatedConfig);
+            _config = updatedConfig;
+            SetStatus("Готово", "Настройки автоматически сохранены");
+            return true;
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Не удалось автоматически сохранить настройки: {exception.Message}");
+            SetStatus("Ошибка сохранения", "Проверьте настройки");
+            return false;
+        }
+    }
+
+    private void AddLog(string message)
+    {
+        string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
+        LogTextBox.AppendText(line + Environment.NewLine);
+        LogTextBox.ScrollToEnd();
+        LastEventText.Text = message;
+    }
+
+    private void SetStatus(string status, string stage)
+    {
+        StatusText.Text = status;
+        StageText.Text = stage;
+        ProgressStageText.Text = stage;
+    }
+
+    private async void StartProcess_Click(object sender, RoutedEventArgs e)
+    {
+        if (_saveTimer.IsEnabled)
+            _saveTimer.Stop();
+
+        if (!SaveSettingsFromUi())
+        {
+            AddLog("Подготовка песочниц отменена: сначала исправьте настройки.");
+            return;
+        }
+
+        AddLog("Запрошена подготовка песочниц Sandboxie.");
+        SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
+        OperationProgress.Value = 0;
+
+        try
+        {
+            var sandboxieService = new SandboxieService(_config.Sandboxie);
+            AddLog("Проверка установки Sandboxie Plus...");
+            await sandboxieService.CheckInstallationAsync();
+            AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
+            OperationProgress.Value = 25;
+
+            var existingBoxes = await sandboxieService.QueryBoxesAsync();
+            AddLog(existingBoxes.Count == 0
+                ? "Существующие песочницы не обнаружены."
+                : $"Найдено песочниц: {existingBoxes.Count}. " + string.Join(", ", existingBoxes));
+
+            SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
+            var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
+
+            OperationProgress.Value = 30;
+            AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
+
+            var gameService = new GameService(_config.Game, _config.Sandboxie);
+            AddLog($"Проверка файла игры: {_config.Game.Executable}");
+            await gameService.ValidateGameAsync();
+
+            SetStatus("Запуск игры", $"Запуск экземпляров: {sandboxes.Count}");
+            AddLog("Начинаем последовательный запуск Plants vs. Zombies...");
+
+            var results = await gameService.LaunchAllInstancesAsync(
+                sandboxes,
+                result =>
+                {
+                    AddLog(result.Success
+                        ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
+                        : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
+
+                    OperationProgress.Value = 30 + (70.0 * result.Index / sandboxes.Count);
+                }
+            );
+
+            int successful = results.Count(result => result.Success);
+            int failed = results.Count - successful;
+
+            OperationProgress.Value = 100;
+            AddLog($"Запуск игры завершён. Успешно: {successful}; с ошибками: {failed}.");
+
+            if (_config.Cheats.Enabled)
+            {
+                var cheatService = new CheatService(_config.Cheats, _config.Sandboxie);
+
+                AddLog($"Проверка файла чита: {_config.Cheats.Executable}");
+                await cheatService.ValidateCheatAsync();
+
+                SetStatus("Запуск читов", $"Запуск читов: {sandboxes.Count}");
+                AddLog("Начинаем последовательный запуск читов...");
+
+                var cheatResults = await cheatService.LaunchAllInstancesAsync(
+                    sandboxes,
+                    result =>
+                    {
+                        AddLog(result.Success
+                            ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
+                            : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
+
+                        OperationProgress.Value = 30 + (70.0 * result.Index / sandboxes.Count);
+                    }
+                );
+
+                int cheatsSuccessful = cheatResults.Count(result => result.Success);
+                int cheatsFailed = cheatResults.Count - cheatsSuccessful;
+
+                AddLog($"Запуск читов завершён. Успешно: {cheatsSuccessful}; с ошибками: {cheatsFailed}.");
+                successful += cheatsSuccessful;
+                failed += cheatsFailed;
+            }
+            else
+            {
+                AddLog("Запуск читов отключён в настройках.");
+            }
+
+            if (_config.Obs.Enabled)
+            {
+                var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
+                AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
+                var obsResults = await obsService.PrepareAsync(sandboxes, AddLog);
+                int obsReady = obsResults.Count(x => x.Success);
+                AddLog($"Подготовка OBS завершена: готово {obsReady} из {sandboxes.Count}.");
+                if (obsReady != sandboxes.Count)
+                    throw new InvalidOperationException($"Подготовлено OBS: {obsReady} из {sandboxes.Count}.");
+            }
+            else
+            {
+                AddLog("Подготовка OBS пропущена: OBS отключён в настройках.");
+            }
+
+            OperationProgress.Value = 100;
+            SetStatus(
+                failed == 0 ? "Готово" : "Завершено с ошибками",
+                $"Команды запуска успешно отправлены: {successful}; ошибок: {failed}"
+            );
+        }
+        catch (Exception exception)
+        {
+            OperationProgress.Value = 0;
+            AddLog($"Ошибка запуска процесса: {exception.Message}");
+            SetStatus("Ошибка", "Не удалось подготовить или запустить игру");
+            MessageBox.Show(exception.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void StopRecording_Click(object sender, RoutedEventArgs e)
+    {
+        if (_saveTimer.IsEnabled)
+            _saveTimer.Stop();
+        if (!SaveSettingsFromUi())
+        {
+            AddLog("Остановка записей отменена: проверьте настройки.");
+            return;
+        }
+        if (!_config.Obs.Enabled)
+        {
+            AddLog("Остановка записей невозможна: OBS отключён в настройках.");
+            return;
+        }
+
+        try
+        {
+            var names = Enumerable.Range(1, _config.Game.Instances).Select(i => $"PvZ_{i}").ToArray();
+            var service = new ObsService(_config.Obs, _config.Sandboxie);
+            SetStatus("Остановка записи", "Подключение к экземплярам OBS");
+            AddLog("Подключаемся к OBS и останавливаем все активные записи...");
+            var results = await service.StopAndCollectAsync(names, AddLog);
+            int saved = results.Count(x => x.Success);
+            int errors = results.Count - saved;
+            AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
+            SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
+                $"Видео сохранено: {saved}; ошибок: {errors}");
+            MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {Path.GetFullPath(_config.Obs.RecordingPath)}",
+                "Остановка записей OBS", MessageBoxButton.OK,
+                errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка остановки OBS: {exception.Message}");
+            SetStatus("Ошибка", "Не удалось остановить или сохранить записи");
+            MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void StartRecording_Click(object sender, RoutedEventArgs e)
+    {
+        if (_saveTimer.IsEnabled)
+            _saveTimer.Stop();
+        if (!SaveSettingsFromUi())
+        {
+            AddLog("Запуск OBS отменён: проверьте настройки.");
+            return;
+        }
+        if (!_config.Obs.Enabled)
+        {
+            AddLog("Запуск OBS отменён: OBS отключён в настройках.");
+            return;
+        }
+
+        try
+        {
+            var names = Enumerable.Range(1, _config.Game.Instances).Select(i => $"PvZ_{i}").ToArray();
+            var service = new ObsService(_config.Obs, _config.Sandboxie);
+            OperationProgress.Value = 0;
+            SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
+            AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
+            var results = await Task.Run(async () =>
+                await service.StartRecordingAsync(names, message =>
+                {
+                    Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
+                }));
+            int started = results.Where(x => x.Success).Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            int errors = names.Length - started;
+            OperationProgress.Value = 100;
+            SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
+                $"Активных записей: {started}; ошибок: {errors}");
+            AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
+            MessageBox.Show($"Запись запущена: {started} из {names.Length}\nОшибок: {errors}",
+                "Запуск OBS", MessageBoxButton.OK,
+                errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        catch (Exception exception)
+        {
+            OperationProgress.Value = 0;
+            AddLog($"Ошибка запуска OBS: {exception.Message}");
+            SetStatus("Ошибка OBS", "Не удалось подключиться или запустить запись");
+            MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void Shutdown_Click(object sender, RoutedEventArgs e)
+    {
+        var result = MessageBox.Show(
+            "Будут остановлены записи OBS, сохранены видео и завершены все процессы внутри песочниц PvZ_1, PvZ_2 и т. д. Сами песочницы и их файлы останутся на месте. Продолжить?",
+            "Полное завершение работы",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning
+        );
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        if (_saveTimer.IsEnabled)
+            _saveTimer.Stop();
+
+        if (!SaveSettingsFromUi())
+        {
+            AddLog("Завершение отменено: сначала исправьте настройки.");
+            return;
+        }
+
+        try
+        {
+            var names = Enumerable.Range(1, _config.Game.Instances)
+                .Select(i => $"PvZ_{i}")
+                .ToArray();
+
+            OperationProgress.Value = 0;
+            AddLog("Запрошено полное завершение работы.");
+            SetStatus("Завершение", "Остановка записей OBS");
+
+            if (_config.Obs.Enabled)
+            {
+                var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                AddLog("Проверяем записи OBS: активные записи будут остановлены, видео сохранены.");
+                var recordingResults = await obsService.StopActiveAndCollectAsync(names, AddLog);
+                var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
+
+                if (recordingErrors.Length > 0)
+                {
+                    string details = string.Join(Environment.NewLine,
+                        recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
+                    throw new InvalidOperationException(
+                        "Не удалось гарантированно сохранить все записи. Песочницы оставлены без изменений, чтобы не потерять видео." +
+                        Environment.NewLine + details);
+                }
+
+                AddLog("Все записи OBS остановлены или уже были остановлены ранее.");
+            }
+            else
+            {
+                AddLog("OBS отключён в настройках: этап остановки записи пропущен.");
+            }
+
+            SetStatus("Завершение", "Остановка игры, читов и OBS");
+            var sandboxieService = new SandboxieService(_config.Sandboxie);
+            await sandboxieService.CheckInstallationAsync();
+            await sandboxieService.StopProcessesAsync(names, AddLog);
+
+            OperationProgress.Value = 100;
+            SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
+            AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
+
+            MessageBox.Show(
+                "Все записи обработаны, процессы внутри PvZ-песочниц завершены. Сами песочницы и их файлы сохранены.",
+                "Завершение работы",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка завершения работы: {exception.Message}");
+            SetStatus("Завершено с ошибкой", "Проверьте журнал событий");
+            MessageBox.Show(
+                exception.Message,
+                "Ошибка завершения работы",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+    private void BrowseGame_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseExecutable(GamePathTextBox, "PlantsVsZombies.exe");
+    }
+
+    private void BrowseCheats_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseExecutable(CheatsPathTextBox);
+    }
+
+    private void BrowseObs_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseExecutable(ObsPathTextBox, "obs64.exe");
+    }
+
+    private void BrowseExecutable(TextBox target, string defaultFileName = "")
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выберите исполняемый файл",
+            Filter = "Исполняемые файлы (*.exe)|*.exe|Все файлы (*.*)|*.*",
+            FileName = defaultFileName
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            target.Text = dialog.FileName;
+            AddLog($"Выбран файл: {dialog.FileName}");
+        }
+    }
+
+    private void BrowseSandboxie_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseFolder(SandboxiePathTextBox, "Выберите папку установки Sandboxie Plus");
+    }
+
+    private void BrowseSandboxRoot_Click(object sender, RoutedEventArgs e)
+    {
+        BrowseFolder(SandboxRootTextBox, "Выберите корневую папку песочниц");
+    }
+
+    private void BrowseFolder(TextBox target, string title)
+    {
+        var dialog = new OpenFolderDialog { Title = title };
+
+        if (dialog.ShowDialog() == true)
+        {
+            target.Text = dialog.FolderName;
+            AddLog($"Выбрана папка: {dialog.FolderName}");
+        }
+    }
+
+    private void BrowseRecording_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Выберите папку для сохранения записей"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            RecordingPathTextBox.Text = dialog.FolderName;
+            AddLog($"Выбрана папка записей: {dialog.FolderName}");
+        }
+    }
+}
