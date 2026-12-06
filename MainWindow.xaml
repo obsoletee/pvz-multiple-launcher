@@ -142,7 +142,7 @@
      <TextBlock Text="Количество экземпляров" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" TextChanged="SettingsTextBox_TextChanged"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="ЧИТЫ" Style="{StaticResource SectionTitle}"/>
-     <ToggleButton x:Name="CheatsEnabledToggle" Content="Использовать читы" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
+     <ToggleButton x:Name="CheatsEnabledToggle" Content="Использовать читы" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
      <Border x:Name="CheatsSettingsPanel" Visibility="Collapsed" Opacity="0" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
       <StackPanel>
        <TextBlock Text="Путь к исполняемому файлу чита" Style="{StaticResource FieldLabel}"/>
@@ -151,7 +151,7 @@
      </Border>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="OBS STUDIO" Style="{StaticResource SectionTitle}"/>
-     <ToggleButton x:Name="ObsEnabledToggle" Content="Использовать OBS" Checked="ObsEnabledToggle_Changed" Unchecked="ObsEnabledToggle_Changed" IsChecked="True"/>
+     <ToggleButton x:Name="ObsEnabledToggle" Content="Использовать OBS" Loaded="SettingsToggle_Loaded" Checked="ObsEnabledToggle_Changed" Unchecked="ObsEnabledToggle_Changed" IsChecked="True"/>
      <Border x:Name="ObsSettingsPanel" Visibility="Visible" Opacity="1" Margin="0,0,0,22" Padding="18" Background="#F7F6F2" BorderBrush="#E1DED7" BorderThickness="1" CornerRadius="10">
       <StackPanel>
      <TextBlock Text="Путь к OBS Studio" Style="{StaticResource FieldLabel}"/>
