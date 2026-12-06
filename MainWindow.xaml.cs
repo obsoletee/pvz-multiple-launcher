@@ -368,7 +368,6 @@ public partial class MainWindow : Window
                 FillBehavior = FillBehavior.Stop
             });
         OperationProgress.Value = value;
-        ProgressText.Text = $"{value:0}%";
     }
 
     private void OperationProgress_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -504,7 +503,7 @@ public partial class MainWindow : Window
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
             var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
 
-            SetProgress(30);
+            SetProgress(10);
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
 
             var gameService = new GameService(_config.Game, _config.Sandboxie);
@@ -522,7 +521,7 @@ public partial class MainWindow : Window
                         ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                         : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                    SetProgress(30 + (70.0 * result.Index / sandboxes.Count));
+                    SetProgress(10 + (45.0 * result.Index / sandboxes.Count));
                 }
             );
 
@@ -539,6 +538,7 @@ public partial class MainWindow : Window
                 AddLog($"Проверка файла чита: {_config.Cheats.Executable}");
                 await cheatService.ValidateCheatAsync();
 
+                SetProgress(55);
                 SetStatus("Запуск читов", $"Запуск читов: {sandboxes.Count}");
                 AddLog("Начинаем последовательный запуск читов...");
 
@@ -550,7 +550,7 @@ public partial class MainWindow : Window
                             ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                             : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                        SetProgress(30 + (70.0 * result.Index / sandboxes.Count));
+                        SetProgress(55 + (20.0 * result.Index / sandboxes.Count));
                     }
                 );
 
@@ -563,6 +563,7 @@ public partial class MainWindow : Window
             }
             else
             {
+                SetProgress(75);
                 AddLog("Запуск читов отключён в настройках.");
             }
 
@@ -571,6 +572,7 @@ public partial class MainWindow : Window
                 if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
                     throw new InvalidOperationException("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
                 var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                SetProgress(75);
                 SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
                 AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
                 var obsResults = await obsService.PrepareAsync(sandboxes, AddLog);
@@ -656,7 +658,7 @@ public partial class MainWindow : Window
         }
     }
 
-        private async void StartRecording_Click(object sender, RoutedEventArgs e)
+    private async void StartRecording_Click(object sender, RoutedEventArgs e)
     {
         if (_isOperationRunning)
             return;
@@ -717,7 +719,7 @@ public partial class MainWindow : Window
         }
     }
 
-        private async void Shutdown_Click(object sender, RoutedEventArgs e)
+    private async void Shutdown_Click(object sender, RoutedEventArgs e)
     {
         if (_isOperationRunning)
             return;
