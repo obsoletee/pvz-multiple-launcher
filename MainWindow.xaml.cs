@@ -150,7 +150,6 @@ public partial class MainWindow : Window
             panel.Visibility = Visibility.Visible;
             panel.Opacity = 0;
             panel.RenderTransform = new System.Windows.Media.TranslateTransform(0, -7);
-            var show = new Storyboard();
             var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
@@ -183,6 +182,15 @@ public partial class MainWindow : Window
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
                 });
         }
+    }
+
+    private void SmoothLogScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is not TextBox textBox)
+            return;
+
+        if (textBox.Template.FindName("PART_ContentHost", textBox) is ScrollViewer scrollViewer)
+            SmoothScroll_PreviewMouseWheel(scrollViewer, e);
     }
 
     private void SmoothScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
