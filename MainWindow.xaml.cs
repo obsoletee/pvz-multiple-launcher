@@ -101,13 +101,13 @@ public partial class MainWindow : Window
 
         switch (field.Name)
         {
-            case nameof(SandboxiePathTextBox): SandboxiePathError.Text = string.Empty; break;
-            case nameof(SandboxRootTextBox): SandboxRootError.Text = string.Empty; break;
-            case nameof(GamePathTextBox): GamePathError.Text = string.Empty; break;
-            case nameof(CheatsPathTextBox): CheatsPathError.Text = string.Empty; break;
-            case nameof(ObsPathTextBox): ObsPathError.Text = string.Empty; break;
-            case nameof(RecordingPathTextBox): RecordingPathError.Text = string.Empty; break;
-            case nameof(GameInstancesTextBox): GameInstancesError.Text = string.Empty; break;
+            case nameof(SandboxiePathTextBox): SandboxiePathError.Text = string.Empty; SandboxiePathLabel.Foreground = NormalLabelBrush(); break;
+            case nameof(SandboxRootTextBox): SandboxRootError.Text = string.Empty; SandboxRootLabel.Foreground = NormalLabelBrush(); break;
+            case nameof(GamePathTextBox): GamePathError.Text = string.Empty; GamePathLabel.Foreground = NormalLabelBrush(); break;
+            case nameof(CheatsPathTextBox): CheatsPathError.Text = string.Empty; CheatsPathLabel.Foreground = NormalLabelBrush(); break;
+            case nameof(ObsPathTextBox): ObsPathError.Text = string.Empty; ObsPathLabel.Foreground = NormalLabelBrush(); break;
+            case nameof(RecordingPathTextBox): RecordingPathError.Text = string.Empty; RecordingPathLabel.Foreground = NormalLabelBrush(); break;
+            case nameof(GameInstancesTextBox): GameInstancesError.Text = string.Empty; GameInstancesLabel.Foreground = NormalLabelBrush(); break;
             case nameof(LaunchDelayTextBox): LaunchDelayError.Text = string.Empty; break;
             case nameof(ObsPortTextBox): ObsPortError.Text = string.Empty; break;
             case nameof(ObsBatchSizeTextBox): ObsBatchSizeError.Text = string.Empty; break;
@@ -377,6 +377,9 @@ public partial class MainWindow : Window
         }
         return true;
     }
+
+    private static System.Windows.Media.SolidColorBrush NormalLabelBrush() =>
+        new(System.Windows.Media.Color.FromRgb(85, 85, 85));
 
     private static bool SetFieldError(TextBox field, TextBlock label, TextBlock errorText, string? message)
     {
