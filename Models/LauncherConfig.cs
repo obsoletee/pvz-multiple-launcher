@@ -2,7 +2,7 @@ namespace PvzMultipleLauncher.Models;
 
 public class LauncherConfig
 {
-    public int LaunchDelay { get; set; } = 1000;
+    public double LaunchDelay { get; set; } = 1.0;
     public SandboxieSettings Sandboxie { get; set; } = new();
     public GameSettings Game { get; set; } = new();
     public CheatsSettings Cheats { get; set; } = new();
@@ -19,14 +19,14 @@ public class GameSettings
 {
     public string Executable { get; set; } = "";
     public int Instances { get; set; } = 10;
-    public int LaunchDelay { get; set; } = 1000;
+    public double LaunchDelay { get; set; } = 1.0;
 }
 
 public class CheatsSettings
 {
     public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
-    public int LaunchDelay { get; set; } = 3000;
+    public double LaunchDelay { get; set; } = 1.0;
 }
 
 public class ObsSettings
