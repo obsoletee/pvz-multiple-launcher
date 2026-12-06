@@ -69,7 +69,7 @@ public sealed class ObsService
                     {
                         await LaunchObsAsync(name, port, password, log, cancellationToken);
                         if (_settings.LaunchDelay > 0)
-                            await Task.Delay(_settings.LaunchDelay, cancellationToken);
+                            await Task.Delay(TimeSpan.FromSeconds(_settings.LaunchDelay), cancellationToken);
                         await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken);
                     }
 
