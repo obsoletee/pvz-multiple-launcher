@@ -271,7 +271,8 @@ public partial class MainWindow : Window
             !int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) ||
             !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
         {
-            SetStatus("Ожидание ввода", "Проверьте числовые поля");
+            AddLog("Проверьте числовые поля: экземпляры — целое число 1–20, задержка — 0–60 секунд.");
+            SetStatus("Ожидание ввода", _lastLogMessage);
             return false;
         }
 
