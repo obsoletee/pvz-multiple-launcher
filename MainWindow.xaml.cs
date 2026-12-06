@@ -306,8 +306,8 @@ public partial class MainWindow : Window
         bool delayValid = double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double launchDelay) && double.IsFinite(launchDelay) && launchDelay is >= 0 and <= 60;
         valid &= SetFieldError(LaunchDelayTextBox, LaunchDelayError, delayValid ? null : "Допускаются значения от 0 до 60 секунд.");
 
-        bool portValid = int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) && obsPort is >= 1 and <= 65535;
-        SetSimpleFieldError(ObsPortTextBox, ObsPortError, portValid ? null : "Порт должен быть от 1 до 65535.");
+        bool portValid = int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) && obsPort >= 1 && obsPort + gameInstances - 1 <= 65535;
+        SetSimpleFieldError(ObsPortTextBox, ObsPortError, portValid ? null : "Порт должен быть от 1 до 65535 с учётом количества копий.");
         valid &= portValid;
 
         bool batchValid = int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize) && obsBatchSize >= 1;
