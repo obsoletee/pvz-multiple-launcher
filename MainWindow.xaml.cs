@@ -21,12 +21,14 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _toastTimer;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
+    private bool _isUiInitialized;
     private bool _isOperationRunning;
     private string _lastLogMessage = "Ожидание действий.";
 
     public MainWindow()
     {
         InitializeComponent();
+        _isUiInitialized = true;
         ConfigureProgressVisuals();
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -92,7 +94,7 @@ public partial class MainWindow : Window
 
     private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (sender is not TextBox field)
+        if (!_isUiInitialized || sender is not TextBox field)
             return;
 
         field.BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 207, 200));
