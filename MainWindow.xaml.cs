@@ -18,7 +18,7 @@ namespace PvzMultipleLauncher;
 public partial class MainWindow : Window
 {
     private readonly ConfigService _configService = new();
-    private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _toastTimer;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
     private bool _isOperationRunning;
@@ -29,11 +29,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         ConfigureProgressVisuals();
 
-        _saveTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(500)
-        };
-        _saveTimer.Tick += SaveTimer_Tick;
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _toastTimer.Tick += (_, _) => HideToast();
 
         LoadSettings();
         AddLog("Приложение запущено.");
@@ -66,13 +63,12 @@ public partial class MainWindow : Window
             {
                 _config.Obs.Password = RandomNumberGenerator.GetInt32(0, 100_000_000)
                     .ToString("D8", CultureInfo.InvariantCulture);
-                _configService.Save(_config);
-                AddLog("Для OBS автоматически сгенерирован пароль WebSocket.");
+                AddLog("Для OBS сгенерирован пароль WebSocket. Он будет сохранён после нажатия кнопки «Сохранить настройки».");
             }
 
             ObsPasswordTextBox.Text = _config.Obs.Password;
             ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
-            RecordingPathTextBox.Text = _config.Obs.RecordingPath;
+            RecordingPathTextBox.Text = string.IsNullOrWhiteSpace(_config.Obs.RecordingPath) ? "./rec" : _config.Obs.RecordingPath;
 
             AddLog($"Настройки загружены: {_configService.ConfigPath}");
             SetStatus("Готово", "Настройки загружены");
@@ -96,7 +92,7 @@ public partial class MainWindow : Window
 
     private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        ScheduleSettingsSave();
+        ClearValidationErrors();
     }
 
     private void SettingsToggle_Loaded(object sender, RoutedEventArgs e)
@@ -161,8 +157,8 @@ public partial class MainWindow : Window
         if (sender is not Canvas canvas)
             return;
 
-        var durations = new[] { 18.0, 21.0, 24.0 };
-        var distances = new[] { (x: 16.0, y: 9.0), (x: -12.0, y: -7.0), (x: 10.0, y: 12.0) };
+        var durations = new[] { 11.0, 13.0, 15.0, 17.0, 19.0 };
+        var distances = new[] { (x: 42.0, y: 28.0), (x: -55.0, y: -32.0), (x: 36.0, y: 48.0), (x: -44.0, y: 38.0), (x: 62.0, y: -42.0) };
 
         for (int i = 0; i < canvas.Children.Count; i++)
         {
@@ -171,6 +167,7 @@ public partial class MainWindow : Window
 
             var drift = new System.Windows.Media.TranslateTransform();
             particle.RenderTransform = drift;
+            particle.Opacity = 0.72;
             var distance = distances[i % distances.Length];
             var duration = durations[i % durations.Length];
             drift.BeginAnimation(
@@ -187,6 +184,12 @@ public partial class MainWindow : Window
                     AutoReverse = true,
                     RepeatBehavior = RepeatBehavior.Forever
                 });
+            particle.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0.32, 0.82, TimeSpan.FromSeconds(duration * 0.7))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
         }
     }
 
@@ -198,7 +201,7 @@ public partial class MainWindow : Window
 
         AnimateSettingsToggle(CheatsEnabledToggle, animate: !_isLoadingSettings);
         SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
-        ScheduleSettingsSave();
+        ClearValidationErrors();
     }
 
     private void ObsEnabledToggle_Changed(object sender, RoutedEventArgs e)
@@ -251,74 +254,104 @@ public partial class MainWindow : Window
 
     private void ScheduleSettingsSave()
     {
-        if (_isLoadingSettings)
-            return;
-
-        _saveTimer.Stop();
-        _saveTimer.Start();
+        // Settings are saved only by the explicit Save button.
     }
 
     private void SaveTimer_Tick(object? sender, EventArgs e)
     {
-        _saveTimer.Stop();
+        // No automatic save.
+    }
+
+    private void SaveSettings_Click(object sender, RoutedEventArgs e)
+    {
         SaveSettingsFromUi();
     }
 
     private bool SaveSettingsFromUi()
     {
-        if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) ||
-            !double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double launchDelay) ||
-            !int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) ||
-            !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
+        if (!ApplySettingsFromUi())
         {
-            AddLog("Проверьте числовые поля: экземпляры — целое число 1–20, задержка — 0–60 секунд.");
-            SetStatus("Ожидание ввода", _lastLogMessage);
+            ShowToast("Не удалось сохранить настройки. Проверьте выделенные поля.", success: false);
             return false;
         }
 
-        if (gameInstances is < 1 or > 20)
+        try
         {
-            AddLog("Количество экземпляров должно быть от 1 до 20.");
-            SetStatus("Ошибка настроек", "Количество экземпляров должно быть от 1 до 20.");
+            _configService.Save(_config);
+            AddLog("Настройки сохранены вручную.");
+            ShowToast("Настройки сохранены успешно.", success: true);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка сохранения настроек: {exception.Message}");
+            ShowToast($"Не удалось сохранить настройки: {exception.Message}", success: false);
+            return false;
+        }
+    }
+
+    private bool ApplySettingsFromUi()
+    {
+        bool valid = true;
+        string sandboxPath = SandboxiePathTextBox.Text.Trim();
+        string sandboxRoot = SandboxRootTextBox.Text.Trim();
+        string gamePath = GamePathTextBox.Text.Trim();
+        string cheatsPath = CheatsPathTextBox.Text.Trim();
+        string obsPath = ObsPathTextBox.Text.Trim();
+        string recordingPath = string.IsNullOrWhiteSpace(RecordingPathTextBox.Text) ? "./rec" : RecordingPathTextBox.Text.Trim();
+
+        valid &= SetFieldError(SandboxiePathTextBox, SandboxiePathError, string.IsNullOrWhiteSpace(sandboxPath) ? "Укажите папку установки Sandboxie Plus." : null);
+        valid &= SetFieldError(SandboxRootTextBox, SandboxRootError, string.IsNullOrWhiteSpace(sandboxRoot) ? "Укажите корневую папку песочниц." : null);
+        valid &= SetFieldError(GamePathTextBox, GamePathError, string.IsNullOrWhiteSpace(gamePath) ? "Укажите путь к .exe файлу игры." : null);
+        valid &= SetFieldError(CheatsPathTextBox, CheatsPathError, CheatsEnabledToggle.IsChecked == true && string.IsNullOrWhiteSpace(cheatsPath) ? "Укажите путь к .exe файлу читов или отключите читы." : null);
+        valid &= SetFieldError(ObsPathTextBox, ObsPathError, ObsEnabledToggle.IsChecked == true && string.IsNullOrWhiteSpace(obsPath) ? "Укажите путь к .exe файлу OBS или отключите OBS." : null);
+        valid &= SetFieldError(RecordingPathTextBox, RecordingPathError, null);
+
+        if (string.IsNullOrWhiteSpace(RecordingPathTextBox.Text))
+            RecordingPathTextBox.Text = recordingPath;
+
+        bool instancesValid = int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) && gameInstances is >= 1 and <= 20;
+        valid &= SetFieldError(GameInstancesTextBox, GameInstancesError, instancesValid ? null : "Укажите целое число от 1 до 20.");
+
+        bool delayValid = double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double launchDelay) && double.IsFinite(launchDelay) && launchDelay is >= 0 and <= 60;
+        valid &= SetFieldError(LaunchDelayTextBox, LaunchDelayError, delayValid ? null : "Допускаются значения от 0 до 60 секунд.");
+
+        bool portValid = int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) && obsPort is >= 1 and <= 65535;
+        SetSimpleFieldError(ObsPortTextBox, portValid ? null : "Порт должен быть от 1 до 65535.");
+        valid &= portValid;
+
+        bool batchValid = int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize) && obsBatchSize >= 1;
+        SetSimpleFieldError(ObsBatchSizeTextBox, batchValid ? null : "Размер пакета должен быть целым числом не меньше 1.");
+        valid &= batchValid;
+
+        string password = ObsPasswordTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            password = RandomNumberGenerator.GetInt32(0, 100_000_000).ToString("D8", CultureInfo.InvariantCulture);
+            ObsPasswordTextBox.Text = password;
+        }
+
+        if (!valid)
+        {
+            AddLog("Проверка настроек не пройдена: заполните обязательные поля и исправьте ошибки.");
             return false;
         }
 
-        if (!double.IsFinite(launchDelay) || launchDelay is < 0 or > 60)
-        {
-            AddLog("Задержка между запусками должна быть от 0 до 60 секунд.");
-            SetStatus("Ошибка настроек", "Задержка должна быть от 0 до 60 секунд.");
-            return false;
-        }
-
-        var updatedConfig = new LauncherConfig
+        _config = new LauncherConfig
         {
             LaunchDelay = launchDelay,
-            Sandboxie = new SandboxieSettings
-            {
-                Path = SandboxiePathTextBox.Text.Trim(),
-                Root = SandboxRootTextBox.Text.Trim()
-            },
-            Game = new GameSettings
-            {
-                Executable = GamePathTextBox.Text.Trim(),
-                Instances = gameInstances,
-                LaunchDelay = launchDelay
-            },
-            Cheats = new CheatsSettings
-            {
-                Enabled = CheatsEnabledToggle.IsChecked == true,
-                Executable = CheatsPathTextBox.Text.Trim(),
-                LaunchDelay = launchDelay
-            },
+            Sandboxie = new SandboxieSettings { Path = sandboxPath, Root = sandboxRoot },
+            Game = new GameSettings { Executable = gamePath, Instances = gameInstances, LaunchDelay = launchDelay },
+            Cheats = new CheatsSettings { Enabled = CheatsEnabledToggle.IsChecked == true, Executable = cheatsPath, LaunchDelay = launchDelay },
             Obs = new ObsSettings
             {
                 Enabled = ObsEnabledToggle.IsChecked == true,
-                Executable = ObsPathTextBox.Text.Trim(),
+                Executable = obsPath,
                 LaunchDelay = launchDelay,
                 BatchSize = obsBatchSize,
                 BasePort = obsPort,
-                Password = ObsPasswordTextBox.Text,
-                RecordingPath = RecordingPathTextBox.Text.Trim(),
+                Password = password,
+                RecordingPath = recordingPath,
                 Format = _config.Obs.Format,
                 Width = _config.Obs.Width,
                 Height = _config.Obs.Height,
@@ -326,19 +359,98 @@ public partial class MainWindow : Window
             }
         };
 
-        try
-        {
-            ConfigService.Validate(updatedConfig);
-            _configService.Save(updatedConfig);
-            _config = updatedConfig;
-            SetStatus("Готово", "Настройки автоматически сохранены");
-            return true;
-        }
+        try { ConfigService.Validate(_config); }
         catch (Exception exception)
         {
-            AddLog($"Не удалось автоматически сохранить настройки: {exception.Message}");
-            SetStatus("Ошибка сохранения", _lastLogMessage);
+            AddLog($"Ошибка проверки настроек: {exception.Message}");
+            ShowToast(exception.Message, success: false);
             return false;
+        }
+        return true;
+    }
+
+    private static bool SetFieldError(TextBox field, TextBlock errorText, string? message)
+    {
+        bool hasError = !string.IsNullOrWhiteSpace(message);
+        field.BorderBrush = new System.Windows.Media.SolidColorBrush(hasError
+            ? System.Windows.Media.Color.FromRgb(198, 40, 40)
+            : System.Windows.Media.Color.FromRgb(210, 207, 200));
+        field.BorderThickness = new Thickness(hasError ? 1.5 : 1);
+        errorText.Text = message ?? string.Empty;
+        return !hasError;
+    }
+
+    private static void SetSimpleFieldError(TextBox field, string? message)
+    {
+        bool hasError = !string.IsNullOrWhiteSpace(message);
+        field.BorderBrush = new System.Windows.Media.SolidColorBrush(hasError
+            ? System.Windows.Media.Color.FromRgb(198, 40, 40)
+            : System.Windows.Media.Color.FromRgb(210, 207, 200));
+        field.BorderThickness = new Thickness(hasError ? 1.5 : 1);
+        field.ToolTip = message;
+    }
+
+    private void ClearValidationErrors()
+    {
+        foreach (var field in new[] { SandboxiePathTextBox, SandboxRootTextBox, GamePathTextBox, CheatsPathTextBox, ObsPathTextBox, RecordingPathTextBox, GameInstancesTextBox, LaunchDelayTextBox, ObsPortTextBox, ObsBatchSizeTextBox })
+        {
+            field.BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 207, 200));
+            field.BorderThickness = new Thickness(1);
+            field.ToolTip = null;
+        }
+        SandboxiePathError.Text = SandboxRootError.Text = GamePathError.Text = CheatsPathError.Text = ObsPathError.Text = RecordingPathError.Text = GameInstancesError.Text = LaunchDelayError.Text = string.Empty;
+    }
+
+    private void ShowToast(string message, bool success)
+    {
+        _toastTimer.Stop();
+        ToastMessage.Text = message;
+        ToastMessage.Foreground = new System.Windows.Media.SolidColorBrush(success
+            ? System.Windows.Media.Color.FromRgb(35, 122, 67)
+            : System.Windows.Media.Color.FromRgb(181, 35, 35));
+        ToastBorder.BorderBrush = new System.Windows.Media.SolidColorBrush(success
+            ? System.Windows.Media.Color.FromRgb(46, 155, 87)
+            : System.Windows.Media.Color.FromRgb(198, 40, 40));
+        ToastBorder.Visibility = Visibility.Visible;
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+        _toastTimer.Start();
+    }
+
+    private void HideToast()
+    {
+        _toastTimer.Stop();
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(180));
+        fade.Completed += (_, _) => ToastBorder.Visibility = Visibility.Collapsed;
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, MainTabs)) return;
+        MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
+        MainTabs.Opacity = 0;
+        var transform = new System.Windows.Media.TranslateTransform(0, 5);
+        MainTabs.RenderTransform = transform;
+        MainTabs.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(210))
+        { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        transform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(210))
+        { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private void DownloadLogs_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Сохранить логи",
+            Filter = "Текстовый файл (*.txt)|*.txt",
+            FileName = $"PvZ-ML-logs-{DateTime.Now:yyyyMMdd-HHmmss}.txt",
+            DefaultExt = ".txt",
+            AddExtension = true
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            try { File.WriteAllText(dialog.FileName, LogTextBox.Text); ShowToast("Логи успешно сохранены в .txt.", true); }
+            catch (Exception exception) { ShowToast($"Не удалось сохранить логи: {exception.Message}", false); }
         }
     }
 
@@ -349,12 +461,12 @@ public partial class MainWindow : Window
         LogTextBox.AppendText(line + Environment.NewLine);
         LogTextBox.CaretIndex = 0;
         LogTextBox.ScrollToHome();
-        ProgressStageText.Text = message;
+        if (_isOperationRunning) ProgressStageText.Text = message;
     }
 
     private void SetStatus(string status, string stage)
     {
-        ProgressStageText.Text = string.IsNullOrWhiteSpace(_lastLogMessage) ? stage : _lastLogMessage;
+        if (_isOperationRunning) ProgressStageText.Text = _lastLogMessage;
     }
 
     private void SetProgress(double value)
@@ -409,6 +521,7 @@ public partial class MainWindow : Window
     private void SetOperationRunning(bool running)
     {
         _isOperationRunning = running;
+        ProgressStageText.Text = running ? _lastLogMessage : string.Empty;
         StartProcessButton.IsEnabled = !running;
         StopRecordingButton.IsEnabled = !running;
         StartRecordingButton.IsEnabled = !running;
@@ -448,7 +561,6 @@ public partial class MainWindow : Window
     {
         if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
             value = 1;
-        GameInstancesTextBox.Text = Math.Clamp(value, 1, 20).ToString(CultureInfo.InvariantCulture);
         ScheduleSettingsSave();
     }
 
@@ -466,10 +578,7 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
             return;
 
-        if (_saveTimer.IsEnabled)
-            _saveTimer.Stop();
-
-        if (!SaveSettingsFromUi())
+        if (!ApplySettingsFromUi())
         {
             AddLog("Подготовка песочниц отменена: сначала исправьте настройки.");
             return;
@@ -611,10 +720,7 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
             return;
 
-        if (_saveTimer.IsEnabled)
-            _saveTimer.Stop();
-
-        if (!SaveSettingsFromUi())
+        if (!ApplySettingsFromUi())
         {
             AddLog("Остановка записей отменена: проверьте настройки.");
             return;
@@ -664,10 +770,7 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
             return;
 
-        if (_saveTimer.IsEnabled)
-            _saveTimer.Stop();
-
-        if (!SaveSettingsFromUi())
+        if (!ApplySettingsFromUi())
         {
             AddLog("Запуск OBS отменён: проверьте настройки.");
             return;
@@ -735,10 +838,7 @@ public partial class MainWindow : Window
         if (result != MessageBoxResult.Yes)
             return;
 
-        if (_saveTimer.IsEnabled)
-            _saveTimer.Stop();
-
-        if (!SaveSettingsFromUi())
+        if (!ApplySettingsFromUi())
         {
             AddLog("Завершение отменено: сначала исправьте настройки.");
             return;
