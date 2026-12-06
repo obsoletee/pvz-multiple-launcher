@@ -123,12 +123,20 @@ public partial class MainWindow : Window
 
     private void CheatsEnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
+        // Checked/Unchecked may fire before the following panel is created by InitializeComponent.
+        if (CheatsSettingsPanel is null)
+            return;
+
         SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
         ScheduleSettingsSave();
     }
 
     private void ObsEnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
+        // Checked/Unchecked may fire before the following panel is created by InitializeComponent.
+        if (ObsSettingsPanel is null)
+            return;
+
         SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
         ScheduleSettingsSave();
     }
