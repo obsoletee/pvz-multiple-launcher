@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using Microsoft.Win32;
 using PvzMultipleLauncher.Models;
 using PvzMultipleLauncher.Services;
@@ -46,16 +47,22 @@ public partial class MainWindow : Window
 
             GamePathTextBox.Text = _config.Game.Executable;
             GameInstancesTextBox.Text = _config.Game.Instances.ToString(CultureInfo.InvariantCulture);
-            GameDelayTextBox.Text = _config.Game.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+            LaunchDelayTextBox.Text = _config.LaunchDelay.ToString(CultureInfo.InvariantCulture);
 
             CheatsEnabledCheckBox.IsChecked = _config.Cheats.Enabled;
             CheatsPathTextBox.Text = _config.Cheats.Executable;
-            CheatsDelayTextBox.Text = _config.Cheats.LaunchDelay.ToString(CultureInfo.InvariantCulture);
 
             ObsEnabledCheckBox.IsChecked = _config.Obs.Enabled;
             ObsPathTextBox.Text = _config.Obs.Executable;
             ObsPortTextBox.Text = _config.Obs.BasePort.ToString(CultureInfo.InvariantCulture);
-            ObsDelayTextBox.Text = _config.Obs.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+            if (string.IsNullOrWhiteSpace(_config.Obs.Password))
+            {
+                _config.Obs.Password = RandomNumberGenerator.GetInt32(0, 100_000_000)
+                    .ToString("D8", CultureInfo.InvariantCulture);
+                _configService.Save(_config);
+                AddLog("Для OBS автоматически сгенерирован пароль WebSocket.");
+            }
+
             ObsPasswordTextBox.Text = _config.Obs.Password;
             ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
             RecordingPathTextBox.Text = _config.Obs.RecordingPath;
@@ -108,10 +115,8 @@ public partial class MainWindow : Window
     private bool SaveSettingsFromUi()
     {
         if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) ||
-            !int.TryParse(GameDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameDelay) ||
-            !int.TryParse(CheatsDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int cheatsDelay) ||
+            !int.TryParse(LaunchDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int launchDelay) ||
             !int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) ||
-            !int.TryParse(ObsDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsDelay) ||
             !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
         {
             SetStatus("Ожидание ввода", "Проверьте числовые поля");
@@ -120,6 +125,7 @@ public partial class MainWindow : Window
 
         var updatedConfig = new LauncherConfig
         {
+            LaunchDelay = launchDelay,
             Sandboxie = new SandboxieSettings
             {
                 Path = SandboxiePathTextBox.Text.Trim(),
@@ -129,19 +135,19 @@ public partial class MainWindow : Window
             {
                 Executable = GamePathTextBox.Text.Trim(),
                 Instances = gameInstances,
-                LaunchDelay = gameDelay
+                LaunchDelay = launchDelay
             },
             Cheats = new CheatsSettings
             {
                 Enabled = CheatsEnabledCheckBox.IsChecked == true,
                 Executable = CheatsPathTextBox.Text.Trim(),
-                LaunchDelay = cheatsDelay
+                LaunchDelay = launchDelay
             },
             Obs = new ObsSettings
             {
                 Enabled = ObsEnabledCheckBox.IsChecked == true,
                 Executable = ObsPathTextBox.Text.Trim(),
-                LaunchDelay = obsDelay,
+                LaunchDelay = launchDelay,
                 BatchSize = obsBatchSize,
                 BasePort = obsPort,
                 Password = ObsPasswordTextBox.Text,
@@ -179,8 +185,6 @@ public partial class MainWindow : Window
 
     private void SetStatus(string status, string stage)
     {
-        StatusText.Text = status;
-        StageText.Text = stage;
         ProgressStageText.Text = stage;
     }
 
