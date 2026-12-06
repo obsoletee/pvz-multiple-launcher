@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace PvzMultipleLauncher;
@@ -84,6 +85,23 @@ public partial class MainWindow : Window
         finally
         {
             _isLoadingSettings = false;
+        }
+    }
+
+    private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, MainTabs))
+            return;
+
+        if (MainTabs.SelectedContent is FrameworkElement content)
+        {
+            content.Opacity = 0;
+            content.BeginAnimation(
+                UIElement.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                });
         }
     }
 
