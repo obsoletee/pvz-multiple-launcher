@@ -91,12 +91,12 @@
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SwitchTrack" Property="Opacity" Value="0.82"/></Trigger>
      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
      <EventTrigger RoutedEvent="ToggleButton.Checked"><BeginStoryboard><Storyboard>
-      <ThicknessAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="Margin" To="23,3,3,3" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></ThicknessAnimation>
+      <ThicknessAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="Margin" To="23,3,3,3" Duration="0:0:0.28"/>
       <ColorAnimation Storyboard.TargetName="SwitchTrack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#FFFFFF" Duration="0:0:0.28"/>
       <ColorAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#111111" Duration="0:0:0.28"/>
      </Storyboard></BeginStoryboard></EventTrigger>
      <EventTrigger RoutedEvent="ToggleButton.Unchecked"><BeginStoryboard><Storyboard>
-      <ThicknessAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="Margin" To="3" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></ThicknessAnimation>
+      <ThicknessAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="Margin" To="3" Duration="0:0:0.28"/>
       <ColorAnimation Storyboard.TargetName="SwitchTrack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#111111" Duration="0:0:0.28"/>
       <ColorAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#FFFFFF" Duration="0:0:0.28"/>
      </Storyboard></BeginStoryboard></EventTrigger>
