@@ -5,7 +5,6 @@ using PvzMultipleLauncher.Models;
 using PvzMultipleLauncher.Services;
 using System;
 using System.Globalization;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -21,11 +20,6 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _saveTimer;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
-    private readonly DispatcherTimer _scrollTimer;
-    private ScrollViewer? _activeScrollViewer;
-    private double _scrollStartOffset;
-    private double _scrollTargetOffset;
-    private readonly Stopwatch _scrollClock = new();
 
     public MainWindow()
     {
@@ -36,9 +30,6 @@ public partial class MainWindow : Window
             Interval = TimeSpan.FromMilliseconds(500)
         };
         _saveTimer.Tick += SaveTimer_Tick;
-
-        _scrollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        _scrollTimer.Tick += ScrollTimer_Tick;
 
         LoadSettings();
         AddLog("Приложение запущено.");
@@ -99,26 +90,96 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!ReferenceEquals(e.Source, MainTabs))
-            return;
-
-        if (MainTabs.SelectedContent is FrameworkElement content)
-        {
-            content.Opacity = 0;
-            content.BeginAnimation(
-                UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                });
-        }
-    }
-
     private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         ScheduleSettingsSave();
+    }
+
+    private void SettingsToggle_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton toggle)
+            AnimateSettingsToggle(toggle, animate: false);
+    }
+
+    private static void AnimateSettingsToggle(ToggleButton toggle, bool animate)
+    {
+        toggle.ApplyTemplate();
+        if (toggle.Template.FindName("SwitchTrack", toggle) is not Border track ||
+            toggle.Template.FindName("SwitchThumb", toggle) is not System.Windows.Shapes.Ellipse thumb)
+            return;
+
+        bool isOn = toggle.IsChecked == true;
+        var trackBrush = new System.Windows.Media.SolidColorBrush(isOn
+            ? System.Windows.Media.Colors.White
+            : System.Windows.Media.Colors.Black);
+        var thumbBrush = new System.Windows.Media.SolidColorBrush(isOn
+            ? System.Windows.Media.Colors.Black
+            : System.Windows.Media.Colors.White);
+
+        track.Background = trackBrush;
+        track.BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Black);
+        thumb.Fill = thumbBrush;
+
+        if (thumb.RenderTransform is not System.Windows.Media.TranslateTransform transform)
+        {
+            transform = new System.Windows.Media.TranslateTransform();
+            thumb.RenderTransform = transform;
+        }
+
+        double targetX = isOn ? 20 : 0;
+        if (!animate)
+        {
+            transform.X = targetX;
+            return;
+        }
+
+        transform.BeginAnimation(
+            System.Windows.Media.TranslateTransform.XProperty,
+            new DoubleAnimation(targetX, TimeSpan.FromMilliseconds(180))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
+
+        trackBrush.BeginAnimation(
+            System.Windows.Media.SolidColorBrush.ColorProperty,
+            new ColorAnimation(isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black,
+                TimeSpan.FromMilliseconds(180)));
+        thumbBrush.BeginAnimation(
+            System.Windows.Media.SolidColorBrush.ColorProperty,
+            new ColorAnimation(isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White,
+                TimeSpan.FromMilliseconds(180)));
+    }
+
+    private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Canvas canvas)
+            return;
+
+        var durations = new[] { 18.0, 21.0, 24.0 };
+        var distances = new[] { (x: 16.0, y: 9.0), (x: -12.0, y: -7.0), (x: 10.0, y: 12.0) };
+
+        for (int i = 0; i < canvas.Children.Count; i++)
+        {
+            if (canvas.Children[i] is not System.Windows.Shapes.Ellipse particle)
+                continue;
+
+            var drift = new System.Windows.Media.TranslateTransform();
+            particle.RenderTransform = drift;
+            drift.BeginAnimation(
+                System.Windows.Media.TranslateTransform.XProperty,
+                new DoubleAnimation(-distances[i].x, distances[i].x, TimeSpan.FromSeconds(durations[i]))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
+            drift.BeginAnimation(
+                System.Windows.Media.TranslateTransform.YProperty,
+                new DoubleAnimation(-distances[i].y, distances[i].y, TimeSpan.FromSeconds(durations[i] * 0.8))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
+        }
     }
 
     private void CheatsEnabledToggle_Changed(object sender, RoutedEventArgs e)
@@ -127,6 +188,7 @@ public partial class MainWindow : Window
         if (CheatsSettingsPanel is null)
             return;
 
+        AnimateSettingsToggle(CheatsEnabledToggle, animate: !_isLoadingSettings);
         SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
         ScheduleSettingsSave();
     }
@@ -137,6 +199,7 @@ public partial class MainWindow : Window
         if (ObsSettingsPanel is null)
             return;
 
+        AnimateSettingsToggle(ObsEnabledToggle, animate: !_isLoadingSettings);
         SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
         ScheduleSettingsSave();
     }
@@ -189,60 +252,6 @@ public partial class MainWindow : Window
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
                 });
-        }
-    }
-
-    private void SmoothLogScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
-    {
-        if (sender is not TextBox textBox)
-            return;
-
-        if (textBox.Template.FindName("PART_ContentHost", textBox) is ScrollViewer scrollViewer)
-            SmoothScroll_PreviewMouseWheel(scrollViewer, e);
-    }
-
-    private void SmoothScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
-    {
-        if (sender is not ScrollViewer scrollViewer)
-            return;
-
-        e.Handled = true;
-        if (!ReferenceEquals(_activeScrollViewer, scrollViewer))
-        {
-            _activeScrollViewer = scrollViewer;
-            _scrollStartOffset = scrollViewer.VerticalOffset;
-            _scrollTargetOffset = scrollViewer.VerticalOffset;
-        }
-
-        _scrollStartOffset = scrollViewer.VerticalOffset;
-        _scrollTargetOffset = Math.Clamp(
-            _scrollTargetOffset - e.Delta * 0.72,
-            0,
-            Math.Max(0, scrollViewer.ExtentHeight - scrollViewer.ViewportHeight));
-
-        _scrollClock.Restart();
-        if (!_scrollTimer.IsEnabled)
-            _scrollTimer.Start();
-    }
-
-    private void ScrollTimer_Tick(object? sender, EventArgs e)
-    {
-        if (_activeScrollViewer is null)
-        {
-            _scrollTimer.Stop();
-            return;
-        }
-
-        const double durationMs = 310;
-        double progress = Math.Clamp(_scrollClock.Elapsed.TotalMilliseconds / durationMs, 0, 1);
-        double eased = 1 - Math.Pow(1 - progress, 3);
-        double offset = _scrollStartOffset + (_scrollTargetOffset - _scrollStartOffset) * eased;
-        _activeScrollViewer.ScrollToVerticalOffset(offset);
-
-        if (progress >= 1)
-        {
-            _activeScrollViewer.ScrollToVerticalOffset(_scrollTargetOffset);
-            _scrollTimer.Stop();
         }
     }
 
