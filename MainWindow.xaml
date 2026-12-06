@@ -150,18 +150,23 @@
      <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" Padding="18,11" Margin="16,0,0,0"/></Grid>
      
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
-     <Grid Margin="0,0,0,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,24,0"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускаются значения от 0 до 60 секунд. Значение по умолчанию — 0 секунд."/></TextBlock.ToolTip></TextBlock></Border></StackPanel></StackPanel><TextBox x:Name="LaunchDelayTextBox" Grid.Column="1" Text="3" PreviewTextInput="DelayTextBox_PreviewTextInput" LostFocus="DelayTextBox_LostFocus" DataObject.Pasting="DelayTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/></Grid>
+     <Grid Margin="0,0,0,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,24,0"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускаются значения от 0 до 60 секунд. Значение по умолчанию — 0 секунд."/></TextBlock.ToolTip></TextBlock></Border></StackPanel></StackPanel><TextBox x:Name="LaunchDelayTextBox" Grid.Column="1" Text="3" PreviewTextInput="DelayTextBox_PreviewTextInput" LostFocus="DelayTextBox_LostFocus" DataObject.Pasting="DelayTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
+     <TextBlock x:Name="LaunchDelayError" Foreground="#C62828" FontSize="11" Grid.Column="1" Margin="0,5,0,0"/></Grid>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="SANDBOXIE PLUS" Style="{StaticResource SectionTitle}"/>
      <TextBlock Text="Папка установки Sandboxie Plus *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxie_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxiePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock x:Name="SandboxiePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <TextBlock Text="Корневая папка песочниц *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxRoot_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxRootTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock x:Name="SandboxRootError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock Text="Путь к .exe файлу игры *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock x:Name="GamePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Количество копий *" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="16" Height="16" CornerRadius="8" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.ToolTip><ToolTip Content="Допускается от 1 до 20 копий."/></TextBlock.ToolTip></TextBlock></Border></StackPanel><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
+     <TextBlock x:Name="GameInstancesError" Foreground="#C62828" FontSize="11" Margin="0,-18,0,18"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="Читы (PvZ Toolkit / PvZ Tools)" Style="{StaticResource SectionTitle}"/>
      <ToggleButton x:Name="CheatsEnabledToggle" Content="" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/>
@@ -169,6 +174,7 @@
       <StackPanel>
        <TextBlock Text="Путь к .exe файлу чита *" Style="{StaticResource FieldLabel}"/>
        <DockPanel><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock x:Name="CheatsPathError" Foreground="#C62828" FontSize="11" Margin="0,8,0,0"/>
       </StackPanel>
      </Border>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
@@ -178,10 +184,12 @@
       <StackPanel>
      <TextBlock Text="Путь к .exe файлу OBS Studio *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseObs_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="ObsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock x:Name="ObsPathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <Grid Margin="0,0,0,17"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,14,0"><TextBlock Text="Базовый порт WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPortTextBox" Text="4455" TextChanged="SettingsTextBox_TextChanged"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="Размер пакета запуска" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsBatchSizeTextBox" Text="1" TextChanged="SettingsTextBox_TextChanged"/></StackPanel></Grid>
      <TextBlock Text="Пароль WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPasswordTextBox" Width="280" HorizontalAlignment="Left" Margin="0,0,0,17" TextChanged="SettingsTextBox_TextChanged"/>
      <TextBlock Text="Папка сохранения записей *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,8"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="./rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <TextBlock x:Name="RecordingPathError" Foreground="#C62828" FontSize="11" Margin="0,0,0,8"/>
       </StackPanel>
      </Border>
     </StackPanel></ScrollViewer></TabItem>
@@ -191,14 +199,30 @@
       <Grid>
        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
        <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="1">
-        <Ellipse Width="7" Height="7" Fill="#3377736D" Canvas.Left="42" Canvas.Top="36"/>
-        <Ellipse Width="5" Height="5" Fill="#2D77736D" Canvas.Left="210" Canvas.Top="128"/>
-        <Ellipse Width="6" Height="6" Fill="#3377736D" Canvas.Left="480" Canvas.Top="62"/>
-        <Ellipse Width="8" Height="8" Fill="#2877736D" Canvas.Left="720" Canvas.Top="180"/>
-        <Ellipse Width="4" Height="4" Fill="#3A77736D" Canvas.Left="910" Canvas.Top="72"/>
-        <Ellipse Width="6" Height="6" Fill="#2D77736D" Canvas.Left="1080" Canvas.Top="250"/>
-        <Ellipse Width="5" Height="5" Fill="#3377736D" Canvas.Left="340" Canvas.Top="340"/>
-        <Ellipse Width="7" Height="7" Fill="#2877736D" Canvas.Left="820" Canvas.Top="390"/>
+        <Ellipse Width="18" Height="18" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="55" Canvas.Top="45"/>
+        <Ellipse Width="12" Height="12" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="180" Canvas.Top="130"/>
+        <Ellipse Width="24" Height="24" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="315" Canvas.Top="65"/>
+        <Ellipse Width="16" Height="16" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="455" Canvas.Top="190"/>
+        <Ellipse Width="20" Height="20" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="610" Canvas.Top="80"/>
+        <Ellipse Width="13" Height="13" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="770" Canvas.Top="150"/>
+        <Ellipse Width="22" Height="22" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="930" Canvas.Top="55"/>
+        <Ellipse Width="17" Height="17" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="1100" Canvas.Top="180"/>
+        <Ellipse Width="14" Height="14" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="120" Canvas.Top="310"/>
+        <Ellipse Width="22" Height="22" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="275" Canvas.Top="420"/>
+        <Ellipse Width="12" Height="12" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="430" Canvas.Top="330"/>
+        <Ellipse Width="18" Height="18" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="590" Canvas.Top="470"/>
+        <Ellipse Width="24" Height="24" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="745" Canvas.Top="350"/>
+        <Ellipse Width="14" Height="14" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="890" Canvas.Top="440"/>
+        <Ellipse Width="20" Height="20" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="1040" Canvas.Top="320"/>
+        <Ellipse Width="12" Height="12" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="1170" Canvas.Top="500"/>
+        <Ellipse Width="15" Height="15" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="350" Canvas.Top="230"/>
+        <Ellipse Width="11" Height="11" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="690" Canvas.Top="250"/>
+        <Ellipse Width="16" Height="16" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="980" Canvas.Top="220"/>
+        <Ellipse Width="13" Height="13" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="520" Canvas.Top="540"/>
+        <Ellipse Width="20" Height="20" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="80" Canvas.Top="520"/>
+        <Ellipse Width="12" Height="12" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="830" Canvas.Top="30"/>
+        <Ellipse Width="25" Height="25" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="1140" Canvas.Top="60"/>
+        <Ellipse Width="18" Height="18" Fill="#1621262B" Stroke="#55383D44" StrokeThickness="1" Opacity="0.72" Canvas.Left="220" Canvas.Top="250"/>
        </Canvas>
        <TextBox x:Name="LogTextBox" Panel.ZIndex="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" VerticalContentAlignment="Top" />
       </Grid>
