@@ -101,6 +101,9 @@ public class ConfigService
         }
     }
 
+    private static bool IsValidDelay(double seconds) =>
+        double.IsFinite(seconds) && seconds is >= 0 and <= 60;
+
     public static void Validate(LauncherConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -114,32 +117,36 @@ public class ConfigService
         if (config.Game is null)
             throw new InvalidDataException("Отсутствует секция game в конфигурации.");
 
-        if (config.Game.Instances < 1)
+        if (config.Game.Instances is < 1 or > 20)
             throw new InvalidDataException(
-                "Количество экземпляров игры должно быть целым числом больше нуля."
+                "Количество экземпляров игры должно быть целым числом от 1 до 20."
             );
 
-        if (config.Game.LaunchDelay < 0)
+        if (!IsValidDelay(config.LaunchDelay) ||
+            !IsValidDelay(config.Game.LaunchDelay))
             throw new InvalidDataException(
-                "Задержка запуска игры должна быть неотрицательной."
+                "Задержка между запусками должна быть от 0 до 60 секунд."
             );
 
         if (config.Cheats is null)
             throw new InvalidDataException("Отсутствует секция cheats в конфигурации.");
 
-        if (config.Cheats.LaunchDelay < 0)
+        if (!IsValidDelay(config.Cheats.LaunchDelay))
             throw new InvalidDataException(
-                "Задержка запуска читов должна быть неотрицательной."
+                "Задержка запуска читов должна быть от 0 до 60 секунд."
             );
 
         if (config.Obs is null)
             throw new InvalidDataException("Отсутствует секция obs в конфигурации.");
 
+        if (!IsValidDelay(config.Obs.LaunchDelay))
+            throw new InvalidDataException(
+                "Задержка запуска OBS должна быть от 0 до 60 секунд."
+            );
+
+        // OBS path is optional in saved settings. It is required only when an OBS operation starts.
         if (!config.Obs.Enabled)
             return;
-
-        if (string.IsNullOrWhiteSpace(config.Obs.Executable))
-            throw new InvalidDataException("Не указан путь к OBS Studio.");
 
         if (config.Obs.BatchSize < 1)
             throw new InvalidDataException(
@@ -155,9 +162,6 @@ public class ConfigService
         if (string.IsNullOrWhiteSpace(config.Obs.Password))
             throw new InvalidDataException("Не указан пароль WebSocket OBS.");
 
-        if (config.Obs.LaunchDelay < 0)
-            throw new InvalidDataException(
-                "Задержка запуска OBS должна быть неотрицательным числом."
-            );
+
     }
 }
