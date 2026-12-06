@@ -33,7 +33,7 @@ public class ObsSettings
 {
     public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
-    public double LaunchDelay { get; set; } = 1.0;
+    public double LaunchDelay { get; set; } = 3.0;
     public int BatchSize { get; set; } = 1;
     public int BasePort { get; set; } = 4455;
     public string Password { get; set; } = System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 100_000_000).ToString("D8", System.Globalization.CultureInfo.InvariantCulture);
