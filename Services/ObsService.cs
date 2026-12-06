@@ -28,7 +28,7 @@ public sealed class ObsService
         Action<string>? log = null,
         CancellationToken cancellationToken = default)
     {
-        Validate(sandboxNames);
+        Validate(sandboxNames, requireExecutable: true, requireStartExe: true);
         var allResults = new List<ObsInstanceResult>();
         int batchSize = _settings.BatchSize;
         int totalBatches = (int)Math.Ceiling((double)sandboxNames.Count / batchSize);
@@ -109,7 +109,7 @@ public sealed class ObsService
         Action<string>? log = null,
         CancellationToken cancellationToken = default)
     {
-        Validate(sandboxNames);
+        Validate(sandboxNames, requireExecutable: false, requireStartExe: false);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
         {
             int port = _settings.BasePort + index;
@@ -196,7 +196,7 @@ public sealed class ObsService
         Action<string>? log,
         CancellationToken cancellationToken)
     {
-        Validate(sandboxNames);
+        Validate(sandboxNames, requireExecutable: false, requireStartExe: false);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
         {
             int port = _settings.BasePort + index;
@@ -250,17 +250,17 @@ public sealed class ObsService
         return results;
     }
 
-    private void Validate(IReadOnlyList<string> names)
+    private void Validate(IReadOnlyList<string> names, bool requireExecutable, bool requireStartExe)
     {
         if (!_settings.Enabled) throw new InvalidOperationException("OBS отключён в настройках.");
-        if (string.IsNullOrWhiteSpace(_settings.Executable) || !File.Exists(_settings.Executable))
-            throw new FileNotFoundException("Не найден исполняемый файл OBS Studio.", _settings.Executable);
-        if (!File.Exists(_startExe)) throw new FileNotFoundException("Не найден Start.exe Sandboxie.", _startExe);
+        if (requireExecutable && (string.IsNullOrWhiteSpace(_settings.Executable) || !File.Exists(_settings.Executable)))
+            throw new FileNotFoundException("OBS включён, но путь к OBS Studio не указан или файл не найден.", _settings.Executable);
+        if (requireStartExe && !File.Exists(_startExe)) throw new FileNotFoundException("Не найден Start.exe Sandboxie.", _startExe);
         if (string.IsNullOrWhiteSpace(_settings.Password)) throw new InvalidOperationException("Не задан пароль WebSocket OBS.");
         if (_settings.BatchSize < 1) throw new InvalidOperationException("Размер пакета OBS должен быть больше нуля.");
         if (_settings.BasePort < 1 || _settings.BasePort + names.Count - 1 > 65535)
             throw new InvalidOperationException("Диапазон портов OBS выходит за допустимые пределы.");
-        if (_settings.LaunchDelay < 0) throw new InvalidOperationException("Задержка запуска OBS не может быть отрицательной.");
+        if (!double.IsFinite(_settings.LaunchDelay) || _settings.LaunchDelay is < 0 or > 60) throw new InvalidOperationException("Задержка запуска OBS должна быть от 0 до 60 секунд.");
         if (names.Count == 0) throw new InvalidOperationException("Нет песочниц для запуска OBS.");
     }
 
