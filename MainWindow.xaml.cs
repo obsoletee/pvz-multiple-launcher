@@ -21,10 +21,13 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _saveTimer;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
+    private bool _isOperationRunning;
+    private string _lastLogMessage = "Ожидание действий.";
 
     public MainWindow()
     {
         InitializeComponent();
+        ConfigureProgressVisuals();
 
         _saveTimer = new DispatcherTimer
         {
@@ -49,7 +52,7 @@ public partial class MainWindow : Window
 
             GamePathTextBox.Text = _config.Game.Executable;
             GameInstancesTextBox.Text = _config.Game.Instances.ToString(CultureInfo.InvariantCulture);
-            LaunchDelayTextBox.Text = _config.LaunchDelay.ToString(CultureInfo.InvariantCulture);
+            LaunchDelayTextBox.Text = _config.LaunchDelay.ToString("0.###", CultureInfo.InvariantCulture);
 
             CheatsEnabledToggle.IsChecked = _config.Cheats.Enabled;
             SetSettingsPanelVisibility(CheatsSettingsPanel, _config.Cheats.Enabled, animate: false);
@@ -262,11 +265,25 @@ public partial class MainWindow : Window
     private bool SaveSettingsFromUi()
     {
         if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int gameInstances) ||
-            !int.TryParse(LaunchDelayTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int launchDelay) ||
+            !double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double launchDelay) ||
             !int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) ||
             !int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize))
         {
             SetStatus("Ожидание ввода", "Проверьте числовые поля");
+            return false;
+        }
+
+        if (gameInstances is < 1 or > 20)
+        {
+            AddLog("Количество экземпляров должно быть от 1 до 20.");
+            SetStatus("Ошибка настроек", "Количество экземпляров должно быть от 1 до 20.");
+            return false;
+        }
+
+        if (!double.IsFinite(launchDelay) || launchDelay is < 0 or > 60)
+        {
+            AddLog("Задержка между запусками должна быть от 0 до 60 секунд.");
+            SetStatus("Ошибка настроек", "Задержка должна быть от 0 до 60 секунд.");
             return false;
         }
 
@@ -317,22 +334,129 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             AddLog($"Не удалось автоматически сохранить настройки: {exception.Message}");
-            SetStatus("Ошибка сохранения", "Проверьте настройки");
+            SetStatus("Ошибка сохранения", _lastLogMessage);
             return false;
         }
     }
 
     private void AddLog(string message)
     {
+        _lastLogMessage = message;
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         LogTextBox.AppendText(line + Environment.NewLine);
-        LogTextBox.ScrollToEnd();
-        LastEventText.Text = message;
+        LogTextBox.CaretIndex = 0;
+        LogTextBox.ScrollToHome();
+        ProgressStageText.Text = message;
     }
 
     private void SetStatus(string status, string stage)
     {
-        ProgressStageText.Text = stage;
+        ProgressStageText.Text = string.IsNullOrWhiteSpace(_lastLogMessage) ? stage : _lastLogMessage;
+    }
+
+    private void SetProgress(double value)
+    {
+        value = Math.Clamp(value, OperationProgress.Minimum, OperationProgress.Maximum);
+        double current = OperationProgress.Value;
+        OperationProgress.BeginAnimation(
+            System.Windows.Controls.Primitives.RangeBase.ValueProperty,
+            new DoubleAnimation(current, value, TimeSpan.FromMilliseconds(320))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
+        SetProgress(value);
+        ProgressText.Text = $"{value:0}%";
+    }
+
+    private void OperationProgress_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (ProgressText is not null)
+            ProgressText.Text = $"{e.NewValue:0}%";
+    }
+
+    private void ConfigureProgressVisuals()
+    {
+        var brush = new System.Windows.Media.LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0.5),
+            EndPoint = new Point(1, 0.5),
+            MappingMode = System.Windows.Media.BrushMappingMode.RelativeToBoundingBox,
+            GradientStops = new System.Windows.Media.GradientStopCollection
+            {
+                new(System.Windows.Media.Colors.Black, 0.0),
+                new(System.Windows.Media.Colors.White, 0.32),
+                new(System.Windows.Media.Colors.Black, 0.68),
+                new(System.Windows.Media.Colors.White, 1.0)
+            },
+            RelativeTransform = new System.Windows.Media.TranslateTransform(-1, 0)
+        };
+        OperationProgress.Foreground = brush;
+        if (brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
+        {
+            transform.BeginAnimation(
+                System.Windows.Media.TranslateTransform.XProperty,
+                new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(2.2))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
+        }
+    }
+
+    private void SetOperationRunning(bool running)
+    {
+        _isOperationRunning = running;
+        StartProcessButton.IsEnabled = !running;
+        StopRecordingButton.IsEnabled = !running;
+        StartRecordingButton.IsEnabled = !running;
+        ShutdownButton.IsEnabled = !running;
+    }
+
+    private static bool ContainsOnlyDigits(string value) =>
+        value.All(char.IsDigit);
+
+    private void IntegerTextBox_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+        e.Handled = !ContainsOnlyDigits(e.Text);
+    }
+
+    private void IntegerTextBox_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (!e.DataObject.GetDataPresent(typeof(string)) ||
+            !ContainsOnlyDigits(e.DataObject.GetData(typeof(string)) as string ?? ""))
+            e.CancelCommand();
+    }
+
+    private void DelayTextBox_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+        e.Handled = e.Text.Any(ch => !char.IsDigit(ch) && ch != '.' && ch != ',');
+    }
+
+    private void DelayTextBox_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        string value = e.DataObject.GetDataPresent(typeof(string))
+            ? e.DataObject.GetData(typeof(string)) as string ?? ""
+            : "";
+        if (value.Any(ch => !char.IsDigit(ch) && ch != '.' && ch != ','))
+            e.CancelCommand();
+    }
+
+    private void GameInstancesTextBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(GameInstancesTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+            value = 1;
+        GameInstancesTextBox.Text = Math.Clamp(value, 1, 20).ToString(CultureInfo.InvariantCulture);
+        ScheduleSettingsSave();
+    }
+
+    private void DelayTextBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (!double.TryParse(LaunchDelayTextBox.Text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ||
+            !double.IsFinite(value))
+            value = 0;
+        LaunchDelayTextBox.Text = Math.Clamp(value, 0, 60).ToString("0.###", CultureInfo.InvariantCulture);
+        ScheduleSettingsSave();
     }
 
     private async void StartProcess_Click(object sender, RoutedEventArgs e)
@@ -346,9 +470,10 @@ public partial class MainWindow : Window
             return;
         }
 
+        SetOperationRunning(true);
         AddLog("Запрошена подготовка песочниц Sandboxie.");
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
-        OperationProgress.Value = 0;
+        SetProgress(0);
 
         try
         {
@@ -356,7 +481,7 @@ public partial class MainWindow : Window
             AddLog("Проверка установки Sandboxie Plus...");
             await sandboxieService.CheckInstallationAsync();
             AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
-            OperationProgress.Value = 25;
+            SetProgress(25);
 
             var existingBoxes = await sandboxieService.QueryBoxesAsync();
             AddLog(existingBoxes.Count == 0
@@ -366,7 +491,7 @@ public partial class MainWindow : Window
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
             var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
 
-            OperationProgress.Value = 30;
+            SetProgress(30);
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
 
             var gameService = new GameService(_config.Game, _config.Sandboxie);
@@ -384,14 +509,14 @@ public partial class MainWindow : Window
                         ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                         : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                    OperationProgress.Value = 30 + (70.0 * result.Index / sandboxes.Count);
+                    SetProgress(30 + (70.0 * result.Index / sandboxes.Count));
                 }
             );
 
             int successful = results.Count(result => result.Success);
             int failed = results.Count - successful;
 
-            OperationProgress.Value = 100;
+            SetProgress(100);
             AddLog($"Запуск игры завершён. Успешно: {successful}; с ошибками: {failed}.");
 
             if (_config.Cheats.Enabled)
@@ -412,7 +537,7 @@ public partial class MainWindow : Window
                             ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                             : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                        OperationProgress.Value = 30 + (70.0 * result.Index / sandboxes.Count);
+                        SetProgress(30 + (70.0 * result.Index / sandboxes.Count));
                     }
                 );
 
@@ -430,6 +555,8 @@ public partial class MainWindow : Window
 
             if (_config.Obs.Enabled)
             {
+                if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
+                    throw new InvalidOperationException("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
                 var obsService = new ObsService(_config.Obs, _config.Sandboxie);
                 SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
                 AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
@@ -444,7 +571,7 @@ public partial class MainWindow : Window
                 AddLog("Подготовка OBS пропущена: OBS отключён в настройках.");
             }
 
-            OperationProgress.Value = 100;
+            SetProgress(100);
             SetStatus(
                 failed == 0 ? "Готово" : "Завершено с ошибками",
                 $"Команды запуска успешно отправлены: {successful}; ошибок: {failed}"
@@ -452,10 +579,14 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            OperationProgress.Value = 0;
+            SetProgress(0);
             AddLog($"Ошибка запуска процесса: {exception.Message}");
             SetStatus("Ошибка", "Не удалось подготовить или запустить игру");
             MessageBox.Show(exception.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetOperationRunning(false);
         }
     }
 
@@ -474,9 +605,18 @@ public partial class MainWindow : Window
             return;
         }
 
+        SetOperationRunning(true);
+        if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
+        {
+            AddLog("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
+            return;
+        }
+
+        SetOperationRunning(true);
+        SetOperationRunning(true);
         try
         {
-            var names = Enumerable.Range(1, _config.Game.Instances).Select(i => $"PvZ_{i}").ToArray();
+            var names = Enumerable.Range(1, _config.Game.Instances.Select(i => $"PvZ_{i}").ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
             SetStatus("Остановка записи", "Подключение к экземплярам OBS");
             AddLog("Подключаемся к OBS и останавливаем все активные записи...");
@@ -495,6 +635,10 @@ public partial class MainWindow : Window
             AddLog($"Ошибка остановки OBS: {exception.Message}");
             SetStatus("Ошибка", "Не удалось остановить или сохранить записи");
             MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetOperationRunning(false);
         }
     }
 
@@ -517,7 +661,7 @@ public partial class MainWindow : Window
         {
             var names = Enumerable.Range(1, _config.Game.Instances).Select(i => $"PvZ_{i}").ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
-            OperationProgress.Value = 0;
+            SetProgress(0);
             SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
             AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
             var results = await Task.Run(async () =>
@@ -527,7 +671,7 @@ public partial class MainWindow : Window
                 }));
             int started = results.Where(x => x.Success).Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             int errors = names.Length - started;
-            OperationProgress.Value = 100;
+            SetProgress(100);
             SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
                 $"Активных записей: {started}; ошибок: {errors}");
             AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
@@ -537,10 +681,14 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            OperationProgress.Value = 0;
+            SetProgress(0);
             AddLog($"Ошибка запуска OBS: {exception.Message}");
             SetStatus("Ошибка OBS", "Не удалось подключиться или запустить запись");
             MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetOperationRunning(false);
         }
     }
 
@@ -571,7 +719,7 @@ public partial class MainWindow : Window
                 .Select(i => $"PvZ_{i}")
                 .ToArray();
 
-            OperationProgress.Value = 0;
+            SetProgress(0);
             AddLog("Запрошено полное завершение работы.");
             SetStatus("Завершение", "Остановка записей OBS");
 
@@ -603,7 +751,7 @@ public partial class MainWindow : Window
             await sandboxieService.CheckInstallationAsync();
             await sandboxieService.StopProcessesAsync(names, AddLog);
 
-            OperationProgress.Value = 100;
+            SetProgress(100);
             SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
             AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
 
@@ -622,6 +770,10 @@ public partial class MainWindow : Window
                 "Ошибка завершения работы",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetOperationRunning(false);
         }
     }
 
