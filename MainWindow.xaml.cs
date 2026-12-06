@@ -367,7 +367,7 @@ public partial class MainWindow : Window
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
                 FillBehavior = FillBehavior.Stop
             });
-        SetProgress(value);
+        OperationProgress.Value = value;
         ProgressText.Text = $"{value:0}%";
     }
 
@@ -596,18 +596,19 @@ public partial class MainWindow : Window
     {
         if (_saveTimer.IsEnabled)
             _saveTimer.Stop();
+
         if (!SaveSettingsFromUi())
         {
             AddLog("Остановка записей отменена: проверьте настройки.");
             return;
         }
+
         if (!_config.Obs.Enabled)
         {
             AddLog("Остановка записей невозможна: OBS отключён в настройках.");
             return;
         }
 
-        SetOperationRunning(true);
         if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
         {
             AddLog("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
@@ -615,10 +616,11 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
-        SetOperationRunning(true);
         try
         {
-            var names = Enumerable.Range(1, _config.Game.Instances.Select(i => $"PvZ_{i}").ToArray();
+            var names = Enumerable.Range(1, _config.Game.Instances)
+                .Select(i => $"PvZ_{i}")
+                .ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
             SetStatus("Остановка записи", "Подключение к экземплярам OBS");
             AddLog("Подключаемся к OBS и останавливаем все активные записи...");
@@ -644,24 +646,35 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void StartRecording_Click(object sender, RoutedEventArgs e)
+        private async void StartRecording_Click(object sender, RoutedEventArgs e)
     {
         if (_saveTimer.IsEnabled)
             _saveTimer.Stop();
+
         if (!SaveSettingsFromUi())
         {
             AddLog("Запуск OBS отменён: проверьте настройки.");
             return;
         }
+
         if (!_config.Obs.Enabled)
         {
             AddLog("Запуск OBS отменён: OBS отключён в настройках.");
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
+        {
+            AddLog("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
+            return;
+        }
+
+        SetOperationRunning(true);
         try
         {
-            var names = Enumerable.Range(1, _config.Game.Instances).Select(i => $"PvZ_{i}").ToArray();
+            var names = Enumerable.Range(1, _config.Game.Instances)
+                .Select(i => $"PvZ_{i}")
+                .ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
             SetProgress(0);
             SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
@@ -671,7 +684,10 @@ public partial class MainWindow : Window
                 {
                     Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
                 }));
-            int started = results.Where(x => x.Success).Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            int started = results.Where(x => x.Success)
+                .Select(x => x.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Count();
             int errors = names.Length - started;
             SetProgress(100);
             SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
@@ -694,7 +710,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void Shutdown_Click(object sender, RoutedEventArgs e)
+        private async void Shutdown_Click(object sender, RoutedEventArgs e)
     {
         var result = MessageBox.Show(
             "Будут остановлены записи OBS, сохранены видео и завершены все процессы внутри песочниц PvZ_1, PvZ_2 и т. д. Сами песочницы и их файлы останутся на месте. Продолжить?",
@@ -715,6 +731,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        SetOperationRunning(true);
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
