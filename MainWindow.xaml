@@ -63,7 +63,7 @@
    <TextBlock Text="Управление экземплярами Plants vs. Zombies" FontSize="13" Foreground="{StaticResource MutedBrush}"/>
   </StackPanel>
   <Border Grid.Row="1" Background="#FFFEFC" BorderBrush="#D4D1C9" BorderThickness="1" CornerRadius="5" Padding="1"><Border.Effect><DropShadowEffect Color="#24211C" BlurRadius="28" ShadowDepth="7" Direction="270" Opacity="0.12"/></Border.Effect>
-   <TabControl Background="Transparent" BorderThickness="0" Padding="14,0,14,14" SnapsToDevicePixels="True">
+   <TabControl x:Name="MainTabs" SelectionChanged="MainTabs_SelectionChanged" Background="Transparent" BorderThickness="0" Padding="14,0,14,14" SnapsToDevicePixels="True">
     <TabItem Header="СТАРТ"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,22">
      <TextBlock Text="Запуск экземпляров" FontSize="23" FontWeight="Bold"/>
      <TextBlock Text="Основные действия и ход выполнения последовательности." FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,25"/>
