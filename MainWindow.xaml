@@ -79,26 +79,24 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
      <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
      <Border x:Name="SwitchTrack" Grid.Column="1" Width="46" Height="26" CornerRadius="13" Background="#111111" BorderBrush="#111111" BorderThickness="1" HorizontalAlignment="Right">
-      <Ellipse x:Name="SwitchThumb" Width="18" Height="18" Fill="#FFFFFF" HorizontalAlignment="Left" Margin="3">
-       <Ellipse.RenderTransform><TranslateTransform x:Name="ThumbMove"/></Ellipse.RenderTransform>
-      </Ellipse>
+      <Ellipse x:Name="SwitchThumb" Width="18" Height="18" Fill="#FFFFFF" HorizontalAlignment="Left" Margin="3"/>
      </Border>
     </Grid>
     <ControlTemplate.Triggers>
      <Trigger Property="IsChecked" Value="True">
       <Setter TargetName="SwitchTrack" Property="Background" Value="#FFFFFF"/>
       <Setter TargetName="SwitchThumb" Property="Fill" Value="#111111"/>
-      <Setter TargetName="ThumbMove" Property="X" Value="20"/>
+      <Setter TargetName="SwitchThumb" Property="Margin" Value="23,3,3,3"/>
      </Trigger>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SwitchTrack" Property="Opacity" Value="0.82"/></Trigger>
      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
      <EventTrigger RoutedEvent="ToggleButton.Checked"><BeginStoryboard><Storyboard>
-      <DoubleAnimation Storyboard.TargetName="ThumbMove" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+      <ThicknessAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="Margin" To="23,3,3,3" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></ThicknessAnimation>
       <ColorAnimation Storyboard.TargetName="SwitchTrack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#FFFFFF" Duration="0:0:0.28"/>
       <ColorAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#111111" Duration="0:0:0.28"/>
      </Storyboard></BeginStoryboard></EventTrigger>
      <EventTrigger RoutedEvent="ToggleButton.Unchecked"><BeginStoryboard><Storyboard>
-      <DoubleAnimation Storyboard.TargetName="ThumbMove" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+      <ThicknessAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="Margin" To="3" Duration="0:0:0.28"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></ThicknessAnimation>
       <ColorAnimation Storyboard.TargetName="SwitchTrack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#111111" Duration="0:0:0.28"/>
       <ColorAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#FFFFFF" Duration="0:0:0.28"/>
      </Storyboard></BeginStoryboard></EventTrigger>
