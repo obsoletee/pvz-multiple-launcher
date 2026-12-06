@@ -212,7 +212,7 @@ public partial class MainWindow : Window
 
         AnimateSettingsToggle(ObsEnabledToggle, animate: !_isLoadingSettings);
         SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
-        ScheduleSettingsSave();
+        ClearValidationErrors();
     }
 
     private static void SetSettingsPanelVisibility(Border panel, bool isVisible, bool animate)
@@ -250,16 +250,6 @@ public partial class MainWindow : Window
             };
             panel.BeginAnimation(UIElement.OpacityProperty, fadeOut);
         }
-    }
-
-    private void ScheduleSettingsSave()
-    {
-        // Settings are saved only by the explicit Save button.
-    }
-
-    private void SaveTimer_Tick(object? sender, EventArgs e)
-    {
-        // No automatic save.
     }
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
@@ -317,11 +307,11 @@ public partial class MainWindow : Window
         valid &= SetFieldError(LaunchDelayTextBox, LaunchDelayError, delayValid ? null : "Допускаются значения от 0 до 60 секунд.");
 
         bool portValid = int.TryParse(ObsPortTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsPort) && obsPort is >= 1 and <= 65535;
-        SetSimpleFieldError(ObsPortTextBox, portValid ? null : "Порт должен быть от 1 до 65535.");
+        SetSimpleFieldError(ObsPortTextBox, ObsPortError, portValid ? null : "Порт должен быть от 1 до 65535.");
         valid &= portValid;
 
         bool batchValid = int.TryParse(ObsBatchSizeTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int obsBatchSize) && obsBatchSize >= 1;
-        SetSimpleFieldError(ObsBatchSizeTextBox, batchValid ? null : "Размер пакета должен быть целым числом не меньше 1.");
+        SetSimpleFieldError(ObsBatchSizeTextBox, ObsBatchSizeError, batchValid ? null : "Размер пакета должен быть целым числом не меньше 1.");
         valid &= batchValid;
 
         string password = ObsPasswordTextBox.Text.Trim();
@@ -380,14 +370,15 @@ public partial class MainWindow : Window
         return !hasError;
     }
 
-    private static void SetSimpleFieldError(TextBox field, string? message)
+    private static void SetSimpleFieldError(TextBox field, TextBlock errorText, string? message)
     {
         bool hasError = !string.IsNullOrWhiteSpace(message);
         field.BorderBrush = new System.Windows.Media.SolidColorBrush(hasError
             ? System.Windows.Media.Color.FromRgb(198, 40, 40)
             : System.Windows.Media.Color.FromRgb(210, 207, 200));
         field.BorderThickness = new Thickness(hasError ? 1.5 : 1);
-        field.ToolTip = message;
+        field.ToolTip = null;
+        errorText.Text = message ?? string.Empty;
     }
 
     private void ClearValidationErrors()
@@ -398,7 +389,7 @@ public partial class MainWindow : Window
             field.BorderThickness = new Thickness(1);
             field.ToolTip = null;
         }
-        SandboxiePathError.Text = SandboxRootError.Text = GamePathError.Text = CheatsPathError.Text = ObsPathError.Text = RecordingPathError.Text = GameInstancesError.Text = LaunchDelayError.Text = string.Empty;
+        SandboxiePathError.Text = SandboxRootError.Text = GamePathError.Text = CheatsPathError.Text = ObsPathError.Text = RecordingPathError.Text = GameInstancesError.Text = LaunchDelayError.Text = ObsPortError.Text = ObsBatchSizeError.Text = string.Empty;
     }
 
     private void ShowToast(string message, bool success)
