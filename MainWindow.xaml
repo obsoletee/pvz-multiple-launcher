@@ -292,26 +292,26 @@
         <Rectangle x:Name="LogPaperBackground" Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
         <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="0">
          <!-- Тонкие wireframe-объекты: спокойная геометрия вместо хаотичной сетки -->
-         <Canvas x:Name="WireframeLeft" Width="170" Height="150" Canvas.Left="85" Canvas.Top="70" RenderTransformOrigin="0.5,0.5" Opacity="0.14">
-          <Path Data="M 30,40 L 100,40 L 100,110 L 30,110 Z M 65,15 L 135,15 L 135,85 L 65,85 Z M 30,40 L 65,15 M 100,40 L 135,15 M 100,110 L 135,85 M 30,110 L 65,85 M 65,15 L 65,85 M 65,85 L 135,85" Stroke="#526B8794" StrokeThickness="1.1" Fill="Transparent"/>
-          <Ellipse Canvas.Left="25" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
-          <Ellipse Canvas.Left="95" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
-          <Ellipse Canvas.Left="130" Canvas.Top="10" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+         <Canvas x:Name="WireframeLeft" Width="170" Height="150" Canvas.Left="85" Canvas.Top="70" RenderTransformOrigin="0.5,0.5" Opacity="0.44">
+          <Path Data="M 30,40 L 100,40 L 100,110 L 30,110 Z M 65,15 L 135,15 L 135,85 L 65,85 Z M 30,40 L 65,15 M 100,40 L 135,15 M 100,110 L 135,85 M 30,110 L 65,85 M 65,15 L 65,85 M 65,85 L 135,85" Stroke="#A05D7894" StrokeThickness="1.1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="25" Canvas.Top="35" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="95" Canvas.Top="35" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="130" Canvas.Top="10" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
          </Canvas>
-         <Canvas x:Name="WireframeCenter" Width="190" Height="170" Canvas.Left="570" Canvas.Top="250" RenderTransformOrigin="0.5,0.5" Opacity="0.11">
-          <Path Data="M 35,45 L 105,45 L 105,115 L 35,115 Z M 70,20 L 140,20 L 140,90 L 70,90 Z M 35,45 L 70,20 M 105,45 L 140,20 M 105,115 L 140,90 M 35,115 L 70,90 M 70,20 L 70,90 M 70,90 L 140,90 M 35,80 L 70,55 L 105,80 L 140,55" Stroke="#526B8794" StrokeThickness="1.1" Fill="Transparent"/>
-          <Ellipse Canvas.Left="30" Canvas.Top="40" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
-          <Ellipse Canvas.Left="100" Canvas.Top="40" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
-          <Ellipse Canvas.Left="135" Canvas.Top="15" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+         <Canvas x:Name="WireframeCenter" Width="190" Height="170" Canvas.Left="570" Canvas.Top="250" RenderTransformOrigin="0.5,0.5" Opacity="0.40">
+          <Path Data="M 35,45 L 105,45 L 105,115 L 35,115 Z M 70,20 L 140,20 L 140,90 L 70,90 Z M 35,45 L 70,20 M 105,45 L 140,20 M 105,115 L 140,90 M 35,115 L 70,90 M 70,20 L 70,90 M 70,90 L 140,90 M 35,80 L 70,55 L 105,80 L 140,55" Stroke="#A05D7894" StrokeThickness="1.1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="30" Canvas.Top="40" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="100" Canvas.Top="40" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="135" Canvas.Top="15" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
          </Canvas>
-         <Canvas x:Name="WireframeRight" Width="160" Height="145" Canvas.Left="1030" Canvas.Top="55" RenderTransformOrigin="0.5,0.5" Opacity="0.13">
-          <Path Data="M 25,40 L 85,40 L 85,100 L 25,100 Z M 55,18 L 115,18 L 115,78 L 55,78 Z M 25,40 L 55,18 M 85,40 L 115,18 M 85,100 L 115,78 M 25,100 L 55,78 M 55,18 L 55,78 M 55,78 L 115,78" Stroke="#526B8794" StrokeThickness="1.1" Fill="Transparent"/>
-          <Ellipse Canvas.Left="20" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
-          <Ellipse Canvas.Left="80" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
-          <Ellipse Canvas.Left="110" Canvas.Top="13" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+         <Canvas x:Name="WireframeRight" Width="160" Height="145" Canvas.Left="1030" Canvas.Top="55" RenderTransformOrigin="0.5,0.5" Opacity="0.43">
+          <Path Data="M 25,40 L 85,40 L 85,100 L 25,100 Z M 55,18 L 115,18 L 115,78 L 55,78 Z M 25,40 L 55,18 M 85,40 L 115,18 M 85,100 L 115,78 M 25,100 L 55,78 M 55,18 L 55,78 M 55,78 L 115,78" Stroke="#A05D7894" StrokeThickness="1.1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="20" Canvas.Top="35" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="80" Canvas.Top="35" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="110" Canvas.Top="13" Width="10" Height="10" Stroke="#A05D7894" StrokeThickness="1" Fill="#08FFFFFF"/>
          </Canvas>
-         <Canvas x:Name="WireframeBottom" Width="140" Height="125" Canvas.Left="260" Canvas.Top="390" RenderTransformOrigin="0.5,0.5" Opacity="0.10">
-          <Path Data="M 25,35 L 80,35 L 80,90 L 25,90 Z M 52,15 L 107,15 L 107,70 L 52,70 Z M 25,35 L 52,15 M 80,35 L 107,15 M 80,90 L 107,70 M 25,90 L 52,70 M 52,15 L 52,70 M 52,70 L 107,70" Stroke="#526B8794" StrokeThickness="1" Fill="Transparent"/>
+         <Canvas x:Name="WireframeBottom" Width="140" Height="125" Canvas.Left="260" Canvas.Top="390" RenderTransformOrigin="0.5,0.5" Opacity="0.38">
+          <Path Data="M 25,35 L 80,35 L 80,90 L 25,90 Z M 52,15 L 107,15 L 107,70 L 52,70 Z M 25,35 L 52,15 M 80,35 L 107,15 M 80,90 L 107,70 M 25,90 L 52,70 M 52,15 L 52,70 M 52,70 L 107,70" Stroke="#A05D7894" StrokeThickness="1" Fill="Transparent"/>
          </Canvas>
         </Canvas>
         <TextBox x:Name="LogTextBlock" Style="{StaticResource LogTextBoxStyle}" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="False" Focusable="True" IsTabStop="False" IsHitTestVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
