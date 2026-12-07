@@ -202,13 +202,10 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(WireframeLeft, rotationSeconds: 110, driftPixels: 7, phaseSeconds: 0);
-        AnimateLogWireframe(WireframeCenter, rotationSeconds: 145, driftPixels: 9, phaseSeconds: 4);
-        AnimateLogWireframe(WireframeRight, rotationSeconds: 125, driftPixels: 6, phaseSeconds: 8);
-        AnimateLogWireframe(WireframeBottom, rotationSeconds: 160, driftPixels: 5, phaseSeconds: 12);
+        AnimateLogWireframe(WireframeMain, rotationSeconds: 180, driftPixels: 4);
     }
 
-    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double phaseSeconds)
+    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels)
     {
         shape.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
 
@@ -231,17 +228,15 @@ public partial class MainWindow : Window
             new DoubleAnimation(-driftPixels, driftPixels, TimeSpan.FromSeconds(rotationSeconds * 0.32))
             {
                 AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
-                BeginTime = TimeSpan.FromSeconds(phaseSeconds)
+                RepeatBehavior = RepeatBehavior.Forever
             });
 
         shape.BeginAnimation(
             UIElement.OpacityProperty,
-            new DoubleAnimation(0.34, 0.52, TimeSpan.FromSeconds(rotationSeconds * 0.18))
+            new DoubleAnimation(0.25, 0.39, TimeSpan.FromSeconds(rotationSeconds * 0.18))
             {
                 AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
-                BeginTime = TimeSpan.FromSeconds(phaseSeconds)
+                RepeatBehavior = RepeatBehavior.Forever
             });
     }
 
