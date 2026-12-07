@@ -638,24 +638,32 @@ public partial class MainWindow : Window
         SetOperationRunning(true);
         AddLog("Запрошена подготовка песочниц Sandboxie.");
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
-        SetProgress(0);
+        SetProgress(2);
+        AddLog("Инициализация конфигурации и проверка доступности Sandboxie.");
+        SetProgress(5);
 
         try
         {
             var sandboxieService = new SandboxieService(_config.Sandboxie);
             AddLog("Проверка установки Sandboxie Plus...");
             await sandboxieService.CheckInstallationAsync();
+            AddLog("Sandboxie отвечает. Проверяем службу и доступность API.");
+            SetProgress(12);
             AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
-            SetProgress(25);
+            SetProgress(16);
 
+            AddLog("Отправлен запрос списка существующих песочниц.");
+            SetProgress(20);
             var existingBoxes = await sandboxieService.QueryBoxesAsync();
             AddLog(existingBoxes.Count == 0
                 ? "Существующие песочницы не обнаружены."
                 : $"Найдено песочниц: {existingBoxes.Count}. " + string.Join(", ", existingBoxes));
 
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
+            AddLog($"Проверяем и при необходимости создаём {_config.Game.Instances} песочниц.");
+            SetProgress(22);
             var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
-
+            AddLog("Список песочниц сформирован. Проверяем пути запуска.");
             SetProgress(30);
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
 
@@ -674,7 +682,7 @@ public partial class MainWindow : Window
                         ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                         : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                    SetProgress(30 + (30.0 * result.Index / sandboxes.Count));
+                    SetProgress(30 + (30.0 * (result.Index - 0.35) / sandboxes.Count));
                 }
             );
 
@@ -702,7 +710,7 @@ public partial class MainWindow : Window
                             ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                             : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                        SetProgress(60 + (20.0 * result.Index / sandboxes.Count));
+                        SetProgress(60 + (20.0 * (result.Index - 0.35) / sandboxes.Count));
                     }
                 );
 
