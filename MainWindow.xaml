@@ -437,7 +437,7 @@
         <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 05  •  Вкладка «Настройки» лаунчера с примером заполненных путей, количеством копий и включёнными/выключенными дополнительными компонентами. Перед публикацией скрыть личные пути и пароль." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
        </Border>
 
-       <TextBlock Text="07  •  ПЕРВЫЙ ЗАПУСК" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <TextBlock Text="08  •  ПЕРВЫЙ ЗАПУСК" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
         <StackPanel>
          <TextBlock Text="1. Для первого теста установите количество копий 2." FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,7"/>
@@ -452,7 +452,7 @@
         <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 06  •  Главная вкладка после успешной подготовки: прогресс 100%, две копии игры и логи без ошибок." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
        </Border>
 
-       <TextBlock Text="08  •  УПРАВЛЕНИЕ ЗАПИСЬЮ И ЗАВЕРШЕНИЕ РАБОТЫ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <TextBlock Text="09  •  УПРАВЛЕНИЕ ЗАПИСЬЮ И ЗАВЕРШЕНИЕ РАБОТЫ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
         <StackPanel>
          <TextBlock Text="Начать запись" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
@@ -465,7 +465,7 @@
         </StackPanel>
        </Border>
 
-       <TextBlock Text="09  •  ЕСЛИ ЧТО-ТО НЕ РАБОТАЕТ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <TextBlock Text="10  •  ЕСЛИ ЧТО-ТО НЕ РАБОТАЕТ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
         <StackPanel>
          <TextBlock Text="«Не найден Start.exe» или «Не найден SbieIni.exe»" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
