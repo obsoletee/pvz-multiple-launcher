@@ -167,11 +167,11 @@ public partial class MainWindow : Window
 
         trackBrush.BeginAnimation(
             System.Windows.Media.SolidColorBrush.ColorProperty,
-            new ColorAnimation(isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black,
+            new ColorAnimation(isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White,
                 TimeSpan.FromMilliseconds(180)));
         thumbBrush.BeginAnimation(
             System.Windows.Media.SolidColorBrush.ColorProperty,
-            new ColorAnimation(isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White,
+            new ColorAnimation(isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black,
                 TimeSpan.FromMilliseconds(180)));
     }
 
