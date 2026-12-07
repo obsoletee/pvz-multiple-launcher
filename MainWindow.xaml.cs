@@ -93,6 +93,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void TextBox_GotKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is not TextBox textBox || e.OldFocus == textBox)
+            return;
+
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (textBox.IsKeyboardFocused)
+                textBox.CaretIndex = textBox.Text.Length;
+        }), DispatcherPriority.Input);
+    }
+
     private void SettingsTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (!_isUiInitialized || sender is not TextBox field)
@@ -146,11 +158,8 @@ public partial class MainWindow : Window
             : System.Windows.Media.Color.FromRgb(189, 189, 189));
         thumb.Fill = thumbBrush;
 
-        if (thumb.RenderTransform is not System.Windows.Media.TranslateTransform transform)
-        {
-            transform = new System.Windows.Media.TranslateTransform();
-            thumb.RenderTransform = transform;
-        }
+        var transform = new System.Windows.Media.TranslateTransform();
+        thumb.RenderTransform = transform;
 
         double targetX = isOn ? 20 : 0;
         if (!animate)
@@ -171,9 +180,10 @@ public partial class MainWindow : Window
         thumbBrush.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty,
             new ColorAnimation(isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black, TimeSpan.FromMilliseconds(220)));
 
-        if (toggle.Template.FindName("SwitchGloss", toggle) is Border gloss &&
-            gloss.RenderTransform is System.Windows.Media.TranslateTransform glossTransform)
+        if (toggle.Template.FindName("SwitchGloss", toggle) is Border gloss)
         {
+            var glossTransform = new System.Windows.Media.TranslateTransform(-46, 0);
+            gloss.RenderTransform = glossTransform;
             gloss.BeginAnimation(UIElement.OpacityProperty, null);
             glossTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
             gloss.Opacity = 0;
@@ -198,10 +208,14 @@ public partial class MainWindow : Window
             canvas.RenderTransform = canvasDrift;
         }
 
+        canvasDrift.X = 0;
+        canvasDrift.Y = 0;
         canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
-            new DoubleAnimation(-7, 7, TimeSpan.FromSeconds(52)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            new DoubleAnimation(0, 34, TimeSpan.FromSeconds(42))
+            { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new LinearEase() });
         canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
-            new DoubleAnimation(5, -5, TimeSpan.FromSeconds(67)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            new DoubleAnimation(0, 34, TimeSpan.FromSeconds(42))
+            { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new LinearEase() });
 
         var durations = new[] { 31.0, 37.0, 43.0, 49.0, 55.0 };
         var distances = new[] { (x: 10.0, y: 7.0), (x: -12.0, y: -8.0), (x: 9.0, y: 11.0), (x: -10.0, y: 8.0), (x: 13.0, y: -9.0) };
@@ -545,7 +559,7 @@ public partial class MainWindow : Window
         _lastLogMessage = message;
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         LogTextBlock.Text += line + Environment.NewLine;
-        LogScrollViewer.ScrollToBottom();
+        LogTextBlock.ScrollToEnd();
         if (_isOperationRunning) ProgressStageText.Text = message;
     }
 
@@ -572,6 +586,8 @@ public partial class MainWindow : Window
     {
         if (ProgressText is not null)
             ProgressText.Text = $"{e.NewValue:0}%";
+        if (!_isOperationRunning && ProgressStageText is not null && e.NewValue >= 99.9)
+            ProgressStageText.Text = "Процесс завершен";
     }
 
     private void ConfigureProgressVisuals()
