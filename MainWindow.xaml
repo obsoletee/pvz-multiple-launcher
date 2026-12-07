@@ -327,7 +327,7 @@
         <Ellipse Width="25" Height="25" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1140" Canvas.Top="60"/>
         <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="220" Canvas.Top="250"/>
        </Canvas>
-        <TextBox x:Name="LogTextBlock" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
+        <TextBox x:Name="LogTextBlock" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
        </Grid>
       </Border>
     </Grid></TabItem>
