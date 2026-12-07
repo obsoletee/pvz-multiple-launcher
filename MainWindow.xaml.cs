@@ -455,6 +455,11 @@ public partial class MainWindow : Window
     private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(e.Source, MainTabs)) return;
+
+        StartNavButton.Tag = MainTabs.SelectedIndex == 0 ? "Active" : null;
+        SettingsNavButton.Tag = MainTabs.SelectedIndex == 1 ? "Active" : null;
+        LogsNavButton.Tag = MainTabs.SelectedIndex == 2 ? "Active" : null;
+
         MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
         MainTabs.Opacity = 0;
         var transform = new System.Windows.Media.TranslateTransform(0, 5);
