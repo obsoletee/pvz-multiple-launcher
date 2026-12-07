@@ -204,7 +204,7 @@
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse Width="13" Height="13" Fill="White" Margin="0,0,10,0"/><TextBlock Text="Начать запись" VerticalAlignment="Center"/></StackPanel>
       </Button>
       <Button x:Name="ShutdownButton" Click="Shutdown_Click" Margin="8,8,0,0">
-       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M3,5 L13,5 L13,13 L3,13 Z M8,1 L8,5" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Завершить работу" VerticalAlignment="Center"/></StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M3,5 L13,5 L13,13 L3,13 Z M8,1 L8,5" Stroke="White" StrokeThickness="1.8" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Завершить работу" VerticalAlignment="Center"/></StackPanel>
       </Button>
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
