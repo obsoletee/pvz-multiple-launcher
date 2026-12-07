@@ -177,12 +177,12 @@ public partial class MainWindow : Window
             glossTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
             gloss.Opacity = 0;
             glossTransform.X = -46;
-            gloss.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 0.88, TimeSpan.FromMilliseconds(110)));
+            gloss.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0, 0.88, TimeSpan.FromMilliseconds(260))
+                { AutoReverse = true, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
             glossTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
                 new DoubleAnimation(-46, 46, TimeSpan.FromMilliseconds(520))
                 { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
-            var fadeGloss = new DoubleAnimation(0.88, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = TimeSpan.FromMilliseconds(180) };
-            gloss.BeginAnimation(UIElement.OpacityProperty, fadeGloss);
         }
     }
 
@@ -280,14 +280,13 @@ public partial class MainWindow : Window
             double targetHeight = panel.DesiredSize.Height;
             panel.Height = 0;
             panel.Opacity = 0;
-            panel.BeginAnimation(FrameworkElement.HeightProperty,
-                new DoubleAnimation(0, targetHeight, TimeSpan.FromMilliseconds(360))
-                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
+            var expand = new DoubleAnimation(0, targetHeight, TimeSpan.FromMilliseconds(360))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop };
+            expand.Completed += (_, _) => panel.ClearValue(FrameworkElement.HeightProperty);
+            panel.BeginAnimation(FrameworkElement.HeightProperty, expand);
             panel.BeginAnimation(UIElement.OpacityProperty,
                 new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
                 { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-            panel.Dispatcher.BeginInvoke(new Action(() => panel.ClearValue(FrameworkElement.HeightProperty)),
-                System.Windows.Threading.DispatcherPriority.Loaded);
         }
         else
         {
