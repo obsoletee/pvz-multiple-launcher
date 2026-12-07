@@ -286,9 +286,9 @@
      </Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="ЛОГИ" Cursor="Hand"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать log" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
-     <Border Grid.Row="1" CornerRadius="12" BorderBrush="#B8B5AC" BorderThickness="1.5" Background="#FFFFFF" SnapsToDevicePixels="True" UseLayoutRounding="True">
-       <Grid Background="Transparent">
+     <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать логи" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
+     <Border Grid.Row="1" Cursor="Arrow" CornerRadius="12" BorderBrush="#B8B5AC" BorderThickness="1.5" Background="#FFFFFF" SnapsToDevicePixels="True" UseLayoutRounding="True">
+       <Grid Background="Transparent" Cursor="Arrow">
         <Rectangle x:Name="LogPaperBackground" Fill="{StaticResource PaperTexture}" Opacity="0.55" RadiusX="11" RadiusY="11" Margin="1"/>
         <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="0">
          <Canvas x:Name="WireframeMain" Width="1200" Height="600" Canvas.Left="0" Canvas.Top="0" RenderTransformOrigin="0.5,0.5" Opacity="0.32">
