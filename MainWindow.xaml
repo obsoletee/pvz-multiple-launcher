@@ -79,6 +79,38 @@
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <Style x:Key="SecondaryDialogButton" TargetType="Button">
+   <Setter Property="Foreground" Value="#171715"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="18,12"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+     <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+     <Grid ClipToBounds="True">
+      <Border x:Name="ButtonGloss" IsHitTestVisible="False" Opacity="0" CornerRadius="8">
+       <Border.Background><LinearGradientBrush x:Name="SecondarySweep" MappingMode="RelativeToBoundingBox" StartPoint="-1.4,0" EndPoint="-0.4,1">
+        <GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#18000000" Offset="0.28"/><GradientStop Color="#40000000" Offset="0.5"/><GradientStop Color="#18000000" Offset="0.72"/><GradientStop Color="#00000000" Offset="1"/>
+       </LinearGradientBrush></Border.Background>
+      </Border>
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+     </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+     <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/>
+      <DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+      <PointAnimation Storyboard.TargetName="SecondarySweep" Storyboard.TargetProperty="StartPoint" From="-1.4,0" To="1.4,0" Duration="0:0:0.85"/>
+      <PointAnimation Storyboard.TargetName="SecondarySweep" Storyboard.TargetProperty="EndPoint" From="-0.4,1" To="2.4,1" Duration="0:0:0.85"/>
+     </Storyboard></BeginStoryboard></EventTrigger>
+     <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/>
+      <DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+     </Storyboard></BeginStoryboard></EventTrigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style TargetType="TextBox">
    <EventSetter Event="GotKeyboardFocus" Handler="TextBox_GotKeyboardFocus"/>
    <Setter Property="Cursor" Value="Arrow"/><Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -426,6 +458,21 @@
    </TabControl>
   </Border>
   </Grid>
+   <Border x:Name="UnsavedChangesOverlay" Panel.ZIndex="30" Background="#66000000" Visibility="Collapsed" Opacity="0">
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+     <Border x:Name="UnsavedDialogCard" Width="440" Padding="28" CornerRadius="16" Background="#FFFEFC" BorderBrush="#DDDAD3" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+      <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+      <StackPanel>
+       <TextBlock Text="Несохранённые изменения" FontSize="18" FontWeight="Bold" Foreground="#171715" Margin="0,0,0,12"/>
+       <TextBlock Text="У Вас есть не сохраненные изменения. Хотите ли Вы сохранить их?" FontSize="13" Foreground="#55514B" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,24"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Сбросить" Style="{StaticResource SecondaryDialogButton}" Click="UnsavedDiscard_Click" Margin="0,0,10,0" MinWidth="112"/>
+        <Button Content="Сохранить" Click="UnsavedSave_Click" MinWidth="112"/>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </Border>
    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,32,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
   </Grid>
   <Window.Triggers>
