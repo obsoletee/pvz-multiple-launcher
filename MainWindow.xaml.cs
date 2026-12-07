@@ -212,10 +212,10 @@ public partial class MainWindow : Window
         canvasDrift.Y = 0;
         canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
             new DoubleAnimation(0, 34, TimeSpan.FromSeconds(42))
-            { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new LinearEase() });
+            { RepeatBehavior = RepeatBehavior.Forever });
         canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
             new DoubleAnimation(0, 34, TimeSpan.FromSeconds(42))
-            { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new LinearEase() });
+            { RepeatBehavior = RepeatBehavior.Forever });
 
         var durations = new[] { 31.0, 37.0, 43.0, 49.0, 55.0 };
         var distances = new[] { (x: 10.0, y: 7.0), (x: -12.0, y: -8.0), (x: 9.0, y: 11.0), (x: -10.0, y: 8.0), (x: 13.0, y: -9.0) };
