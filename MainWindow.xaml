@@ -119,6 +119,27 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <Style x:Key="SidebarIconButton" TargetType="Button">
+   <Setter Property="Width" Value="42"/><Setter Property="Height" Value="42"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,10"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="IconSurface" CornerRadius="12" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" ClipToBounds="True">
+     <Grid ClipToBounds="True"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <Border x:Name="GlossOverlay" Width="20" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False">
+       <Border.RenderTransform><TranslateTransform X="-28"/></Border.RenderTransform>
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop Color="#BFFFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Border.Background>
+      </Border>
+     </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="IconSurface" Property="Background" Value="#F1F1EF"/><Setter TargetName="IconSurface" Property="BorderBrush" Value="#DAD9D5"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="IconSurface" Property="Background" Value="#E5E5E2"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="IconSurface" Property="Opacity" Value="0.4"/></Trigger>
+     <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="GlossOverlay" Storyboard.TargetProperty="Opacity" To="0.75" Duration="0:0:0.12"/><DoubleAnimation Storyboard.TargetName="GlossOverlay" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-28" To="52" Duration="0:0:0.62"/></Storyboard></BeginStoryboard></EventTrigger>
+     <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="GlossOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/></Storyboard></BeginStoryboard></EventTrigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style TargetType="TabItem"><Setter Property="Foreground" Value="#666666"/><Setter Property="Padding" Value="22,15"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border x:Name="T" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="T" Property="BorderBrush" Value="#111111"/><Setter Property="Foreground" Value="#111111"/><Setter TargetName="T" Property="Background" Value="#F4F3EF"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#111111"/></Trigger></ControlTemplate.Triggers>
@@ -133,9 +154,9 @@
    <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#F4F3EF" BorderBrush="#E2DFD8" BorderThickness="0,0,1,0">
     <StackPanel VerticalAlignment="Top" Margin="5,22,5,0">
-     <Button Content="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#333333" Background="Transparent" BorderThickness="0" Padding="0" Width="42" Height="42" Margin="0,0,0,10" ToolTip="Старт" Click="NavigateStart_Click"/>
-     <Button Content="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#333333" Background="Transparent" BorderThickness="0" Padding="0" Width="42" Height="42" Margin="0,0,0,10" ToolTip="Настройки" Click="NavigateSettings_Click"/>
-     <Button Content="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#333333" Background="Transparent" BorderThickness="0" Padding="0" Width="42" Height="42" Margin="0" ToolTip="Логи" Click="NavigateLogs_Click"/>
+     <Button Style="{StaticResource SidebarIconButton}" ToolTip="Старт" Click="NavigateStart_Click"><Path Data="M8,5 L19,12 L8,19 Z" Fill="#34383D" Width="18" Height="18" Stretch="Uniform"/></Button>
+     <Button Style="{StaticResource SidebarIconButton}" ToolTip="Настройки" Click="NavigateSettings_Click"><Path Data="M12,2 L14,4 L17,3 L19,6 L18,9 L20,12 L18,15 L19,18 L16,20 L13,19 L10,21 L8,18 L5,18 L4,15 L5,12 L3,9 L5,6 L8,6 L10,3 Z M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8" Fill="#34383D" Width="19" Height="19" Stretch="Uniform" FillRule="EvenOdd"/></Button>
+     <Button Style="{StaticResource SidebarIconButton}" ToolTip="Логи" Click="NavigateLogs_Click"><Path Data="M5,6 L19,6 M5,12 L19,12 M5,18 L19,18" Stroke="#34383D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="19" Height="19" Stretch="Uniform"/></Button>
     </StackPanel>
    </Border>
   <Border Grid.Column="1" Grid.Row="0" Background="#FFFEFC" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0" Padding="0">
@@ -156,7 +177,7 @@
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
-      <Border CornerRadius="6" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12"><ProgressBar x:Name="OperationProgress" Height="9" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0"/></Border>
+      <Border CornerRadius="8" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12" Height="10"><ProgressBar x:Name="OperationProgress" Height="10" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0" ClipToBounds="True"/></Border>
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
@@ -216,9 +237,9 @@
     <TabItem Header="ЛОГИ" Cursor="Hand"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
      <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать log" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
      <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
-      <Grid>
-       <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
-       <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="1">
+       <Grid>
+        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
+        <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="0">
          <Line X1="64" Y1="54" X2="186" Y2="136" Stroke="#30383D44" StrokeThickness="1"/>
          <Line X1="186" Y1="136" X2="327" Y2="77" Stroke="#30383D44" StrokeThickness="1"/>
          <Line X1="327" Y1="77" X2="463" Y2="198" Stroke="#30383D44" StrokeThickness="1"/>
@@ -269,9 +290,11 @@
         <Ellipse Width="25" Height="25" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1140" Canvas.Top="60"/>
         <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="220" Canvas.Top="250"/>
        </Canvas>
-       <TextBox x:Name="LogTextBox" Panel.ZIndex="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" Background="Transparent" Foreground="#222222" BorderThickness="0" Padding="16" VerticalContentAlignment="Top" />
-      </Grid>
-     </Border>
+        <ScrollViewer x:Name="LogScrollViewer" Panel.ZIndex="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+         <TextBlock x:Name="LogTextBlock" TextWrapping="Wrap" TextAlignment="Left" VerticalAlignment="Top" HorizontalAlignment="Stretch" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222"/>
+        </ScrollViewer>
+       </Grid>
+      </Border>
     </Grid></TabItem>
    </TabControl>
   </Border>
