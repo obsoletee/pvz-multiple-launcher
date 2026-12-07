@@ -131,9 +131,13 @@ public partial class MainWindow : Window
 
         bool isOn = toggle.IsChecked == true;
         var trackBrush = new System.Windows.Media.SolidColorBrush(
-            isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White);
+            animate
+                ? (isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black)
+                : (isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White));
         var thumbBrush = new System.Windows.Media.SolidColorBrush(
-            isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black);
+            animate
+                ? (isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White)
+                : (isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black));
 
         track.Background = trackBrush;
         track.BorderBrush = new System.Windows.Media.SolidColorBrush(isOn
