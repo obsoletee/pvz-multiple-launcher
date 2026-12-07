@@ -84,7 +84,7 @@
    <Setter Property="Cursor" Value="Arrow"/><Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
     <Border x:Name="TextFieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" UseLayoutRounding="True">
-     <ScrollViewer x:Name="PART_ContentHost" Margin="2,1" Padding="{TemplateBinding Padding}" Background="Transparent" Focusable="False" VerticalAlignment="Center"/>
+     <ScrollViewer x:Name="PART_ContentHost" Margin="2,1" Padding="{TemplateBinding Padding}" Background="Transparent" Focusable="False" VerticalAlignment="Stretch" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
     </Border>
     <ControlTemplate.Triggers>
      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TextFieldBorder" Property="BorderThickness" Value="1.5"/></Trigger>
@@ -210,9 +210,11 @@
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
-      <Border CornerRadius="5" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12" Height="10" SnapsToDevicePixels="True">
-       <ProgressBar x:Name="OperationProgress" Height="10" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0" ClipToBounds="True"/>
-      </Border>
+      <Grid x:Name="OperationProgressTrack" Height="10" Margin="0,18,0,12" ClipToBounds="True" SizeChanged="OperationProgressTrack_SizeChanged">
+       <Border Background="#E8E8E8" CornerRadius="5"/>
+       <Border x:Name="OperationProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="5" ClipToBounds="True"/>
+       <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Visibility="Collapsed"/>
+      </Grid>
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
@@ -273,7 +275,7 @@
      <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать log" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
      <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
        <Grid>
-        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
+        <Rectangle x:Name="LogPaperBackground" Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
         <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="0">
          <Line X1="64" Y1="54" X2="186" Y2="136" Stroke="#30383D44" StrokeThickness="1"/>
          <Line X1="186" Y1="136" X2="327" Y2="77" Stroke="#30383D44" StrokeThickness="1"/>
@@ -325,7 +327,7 @@
         <Ellipse Width="25" Height="25" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1140" Canvas.Top="60"/>
         <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="220" Canvas.Top="250"/>
        </Canvas>
-        <TextBox x:Name="LogTextBlock" Panel.ZIndex="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
+        <TextBox x:Name="LogTextBlock" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
        </Grid>
       </Border>
     </Grid></TabItem>
