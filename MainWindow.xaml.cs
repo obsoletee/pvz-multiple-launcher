@@ -23,6 +23,11 @@ public partial class MainWindow : Window
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
     private bool _isOperationRunning;
+    private bool _isChangingTabProgrammatically;
+    private bool _isBypassingUnsavedCheck;
+    private int _currentTabIndex;
+    private int _pendingTabIndex = -1;
+    private string _lastSavedSettingsSnapshot = string.Empty;
     private string _lastLogMessage = "Ожидание действий.";
 
     public MainWindow()
@@ -90,7 +95,33 @@ public partial class MainWindow : Window
         finally
         {
             _isLoadingSettings = false;
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
         }
+    }
+
+    private string CaptureSettingsSnapshot()
+    {
+        return string.Join("\u001F", new[]
+        {
+            SandboxiePathTextBox.Text,
+            SandboxRootTextBox.Text,
+            GamePathTextBox.Text,
+            GameInstancesTextBox.Text,
+            LaunchDelayTextBox.Text,
+            CheatsEnabledToggle.IsChecked?.ToString() ?? string.Empty,
+            CheatsPathTextBox.Text,
+            ObsEnabledToggle.IsChecked?.ToString() ?? string.Empty,
+            ObsPathTextBox.Text,
+            ObsPortTextBox.Text,
+            ObsPasswordTextBox.Text,
+            ObsBatchSizeTextBox.Text,
+            RecordingPathTextBox.Text
+        });
+    }
+
+    private bool HasUnsavedSettings()
+    {
+        return !string.Equals(CaptureSettingsSnapshot(), _lastSavedSettingsSnapshot, StringComparison.Ordinal);
     }
 
     private void TextBox_GotKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
@@ -358,6 +389,7 @@ public partial class MainWindow : Window
         try
         {
             _configService.Save(_config);
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
             AddLog("Настройки сохранены вручную.");
             ShowToast("Настройки сохранены успешно.", success: true);
             return true;
@@ -551,12 +583,25 @@ public partial class MainWindow : Window
 
     private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!ReferenceEquals(e.Source, MainTabs)) return;
+        if (!ReferenceEquals(e.Source, MainTabs) || _isChangingTabProgrammatically)
+            return;
 
-        StartNavButton.Tag = MainTabs.SelectedIndex == 0 ? "Active" : null;
-        SettingsNavButton.Tag = MainTabs.SelectedIndex == 1 ? "Active" : null;
-        LogsNavButton.Tag = MainTabs.SelectedIndex == 2 ? "Active" : null;
-        HelpNavButton.Tag = MainTabs.SelectedIndex == 3 ? "Active" : null;
+        int selectedIndex = MainTabs.SelectedIndex;
+        if (!_isBypassingUnsavedCheck && _currentTabIndex == 1 && selectedIndex != 1 && HasUnsavedSettings())
+        {
+            _pendingTabIndex = selectedIndex;
+            _isChangingTabProgrammatically = true;
+            MainTabs.SelectedIndex = 1;
+            _isChangingTabProgrammatically = false;
+            ShowUnsavedChangesDialog();
+            return;
+        }
+
+        _currentTabIndex = selectedIndex;
+        StartNavButton.Tag = selectedIndex == 0 ? "Active" : null;
+        SettingsNavButton.Tag = selectedIndex == 1 ? "Active" : null;
+        LogsNavButton.Tag = selectedIndex == 2 ? "Active" : null;
+        HelpNavButton.Tag = selectedIndex == 3 ? "Active" : null;
 
         MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
         MainTabs.Opacity = 0;
@@ -566,6 +611,68 @@ public partial class MainWindow : Window
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         transform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(210))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private void ShowUnsavedChangesDialog()
+    {
+        UnsavedChangesOverlay.Visibility = Visibility.Visible;
+        UnsavedChangesOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        UnsavedChangesOverlay.Opacity = 0;
+        UnsavedChangesOverlay.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        UnsavedDialogCard.RenderTransform = new System.Windows.Media.ScaleTransform(0.96, 0.96);
+        if (UnsavedDialogCard.RenderTransform is System.Windows.Media.ScaleTransform scale)
+        {
+            scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+    }
+
+    private void HideUnsavedChangesDialog(Action? completed = null)
+    {
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
+        fade.Completed += (_, _) =>
+        {
+            UnsavedChangesOverlay.Visibility = Visibility.Collapsed;
+            completed?.Invoke();
+        };
+        UnsavedChangesOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    private void UnsavedSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SaveSettingsFromUi())
+        {
+            _pendingTabIndex = -1;
+            HideUnsavedChangesDialog();
+            return;
+        }
+
+        int destination = _pendingTabIndex;
+        _pendingTabIndex = -1;
+        HideUnsavedChangesDialog(() => NavigateAfterSettingsDecision(destination));
+    }
+
+    private void UnsavedDiscard_Click(object sender, RoutedEventArgs e)
+    {
+        int destination = _pendingTabIndex;
+        _pendingTabIndex = -1;
+        LoadSettings();
+        HideUnsavedChangesDialog(() => NavigateAfterSettingsDecision(destination));
+    }
+
+    private void NavigateAfterSettingsDecision(int destination)
+    {
+        if (destination < 0) return;
+        _isBypassingUnsavedCheck = true;
+        MainTabs.SelectedIndex = destination;
+        _isBypassingUnsavedCheck = false;
     }
 
     private void DownloadLogs_Click(object sender, RoutedEventArgs e)
