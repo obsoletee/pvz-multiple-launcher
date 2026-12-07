@@ -96,6 +96,7 @@ public partial class MainWindow : Window
         {
             _isLoadingSettings = false;
             _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+            UpdateSaveButtonState();
         }
     }
 
@@ -122,6 +123,30 @@ public partial class MainWindow : Window
     private bool HasUnsavedSettings()
     {
         return !string.Equals(CaptureSettingsSnapshot(), _lastSavedSettingsSnapshot, StringComparison.Ordinal);
+    }
+
+    private void UpdateSaveButtonState()
+    {
+        if (!_isUiInitialized || SaveSettingsButton is null)
+            return;
+
+        bool hasChanges = HasUnsavedSettings();
+        SaveSettingsButton.IsEnabled = hasChanges;
+        SaveSettingsButton.Cursor = hasChanges
+            ? System.Windows.Input.Cursors.Hand
+            : System.Windows.Input.Cursors.Arrow;
+        SaveSettingsButton.Background = new System.Windows.Media.SolidColorBrush(
+            hasChanges
+                ? System.Windows.Media.Color.FromRgb(17, 17, 17)
+                : System.Windows.Media.Color.FromRgb(220, 220, 220));
+        SaveSettingsButton.BorderBrush = new System.Windows.Media.SolidColorBrush(
+            hasChanges
+                ? System.Windows.Media.Color.FromRgb(17, 17, 17)
+                : System.Windows.Media.Color.FromRgb(220, 220, 220));
+        SaveSettingsButton.Foreground = new System.Windows.Media.SolidColorBrush(
+            hasChanges
+                ? System.Windows.Media.Colors.White
+                : System.Windows.Media.Color.FromRgb(120, 120, 120));
     }
 
     private void TextBox_GotKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
@@ -158,6 +183,8 @@ public partial class MainWindow : Window
             case nameof(ObsPortTextBox): ObsPortError.Text = string.Empty; break;
             case nameof(ObsBatchSizeTextBox): ObsBatchSizeError.Text = string.Empty; break;
         }
+
+        UpdateSaveButtonState();
     }
 
     private void SettingsToggle_Loaded(object sender, RoutedEventArgs e)
@@ -301,6 +328,7 @@ public partial class MainWindow : Window
             AnimateSettingsToggle(CheatsEnabledToggle, animate: !_isLoadingSettings);
             SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
             ClearValidationErrors();
+            UpdateSaveButtonState();
         }
         catch (Exception exception)
         {
@@ -318,6 +346,7 @@ public partial class MainWindow : Window
             AnimateSettingsToggle(ObsEnabledToggle, animate: !_isLoadingSettings);
             SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
             ClearValidationErrors();
+            UpdateSaveButtonState();
         }
         catch (Exception exception)
         {
@@ -390,6 +419,7 @@ public partial class MainWindow : Window
         {
             _configService.Save(_config);
             _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+            UpdateSaveButtonState();
             AddLog("Настройки сохранены вручную.");
             ShowToast("Настройки сохранены успешно.", success: true);
             return true;
