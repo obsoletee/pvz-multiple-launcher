@@ -80,6 +80,7 @@
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="TextBox">
+   <EventSetter Event="GotKeyboardFocus" Handler="TextBox_GotKeyboardFocus"/>
    <Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
     <Border x:Name="TextFieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" UseLayoutRounding="True">
@@ -96,8 +97,8 @@
    <Setter Property="Background" Value="Transparent"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
     <Grid Background="Transparent" Width="7">
-     <Track x:Name="PART_Track" IsDirectionReversed="True" Cursor="Hand">
-      <Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb">
+     <Track x:Name="PART_Track" IsDirectionReversed="True">
+      <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
        <Border x:Name="ThumbBody" Background="#B8B5AE" CornerRadius="4" Margin="1"/>
        <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbBody" Property="Background" Value="#77736D"/></Trigger>
@@ -195,37 +196,22 @@
      
      <UniformGrid Columns="2" Rows="2" Margin="0,0,0,28">
       <Button x:Name="StartProcessButton" Click="StartProcess_Click" Margin="0,0,8,8">
-       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M5,3 L15,9 L5,15 Z" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Запустить процесс" VerticalAlignment="Center"/></StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M5,3 L15,9 L5,15 Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Запустить процесс" VerticalAlignment="Center"/></StackPanel>
       </Button>
       <Button x:Name="StopRecordingButton" Click="StopRecording_Click" Margin="8,0,0,8">
-       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M4,4 L14,4 L14,14 L4,14 Z" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Прервать записи" VerticalAlignment="Center"/></StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M4,4 L14,4 L14,14 L4,14 Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" Fill="Transparent" Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Прервать записи" VerticalAlignment="Center"/></StackPanel>
       </Button>
       <Button x:Name="StartRecordingButton" Click="StartRecording_Click" Margin="0,8,8,0">
-       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse Width="13" Height="13" Fill="White" Margin="0,0,10,0"/><TextBlock Text="Начать запись" VerticalAlignment="Center"/></StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Grid Width="16" Height="16" Margin="0,0,10,0"><Ellipse Width="13" Height="13" Stroke="White" StrokeThickness="1.5"/><Ellipse Width="4" Height="4" Fill="White"/></Grid><TextBlock Text="Начать запись" VerticalAlignment="Center"/></StackPanel>
       </Button>
       <Button x:Name="ShutdownButton" Click="Shutdown_Click" Margin="8,8,0,0">
-       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M3,5 L13,5 L13,13 L3,13 Z M8,1 L8,5" Stroke="White" StrokeThickness="1.8" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Завершить работу" VerticalAlignment="Center"/></StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M8,1 L8,8 M4,4 A7,7 0 1 0 12,4" Stroke="White" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="17" Height="17" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Завершить работу" VerticalAlignment="Center"/></StackPanel>
       </Button>
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
       <Border CornerRadius="5" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12" Height="10" SnapsToDevicePixels="True">
-       <ProgressBar x:Name="OperationProgress" Height="10" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0" ClipToBounds="True">
-        <ProgressBar.Template>
-         <ControlTemplate TargetType="ProgressBar">
-          <Grid ClipToBounds="True">
-           <Border Background="{TemplateBinding Background}" CornerRadius="5"/>
-           <Track x:Name="PART_Track" IsDirectionReversed="False">
-            <Track.Thumb>
-             <Thumb Background="{TemplateBinding Foreground}">
-              <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{TemplateBinding Background}" CornerRadius="5"/></ControlTemplate></Thumb.Template>
-             </Thumb>
-            </Track.Thumb>
-           </Track>
-          </Grid>
-         </ControlTemplate>
-        </ProgressBar.Template>
-       </ProgressBar>
+       <ProgressBar x:Name="OperationProgress" Height="10" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0" ClipToBounds="True"/>
       </Border>
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
@@ -237,7 +223,7 @@
      <StackPanel Margin="0,0,0,24">
        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <TextBlock x:Name="LaunchDelayLabel" Text="Задержка между запусками (сек.)" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/>
-        <Border Width="18" Height="18" CornerRadius="9" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Cursor="Hand" Background="#FFFEFC" ToolTip="Допускаются значения от 0 до 60 секунд. Значение по умолчанию — 3 секунды." ToolTipService.IsEnabled="True" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="30000" ToolTipService.Placement="Mouse" IsHitTestVisible="True">
+        <Border Width="18" Height="18" CornerRadius="9" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Background="#FFFEFC" ToolTip="Допускаются значения от 0 до 60 секунд. Значение по умолчанию — 3 секунды." ToolTipService.IsEnabled="True" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="30000" ToolTipService.Placement="Mouse" IsHitTestVisible="True">
          <TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
        </StackPanel>
@@ -339,9 +325,7 @@
         <Ellipse Width="25" Height="25" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1140" Canvas.Top="60"/>
         <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="220" Canvas.Top="250"/>
        </Canvas>
-        <ScrollViewer x:Name="LogScrollViewer" Panel.ZIndex="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-         <TextBlock x:Name="LogTextBlock" TextWrapping="Wrap" TextAlignment="Left" VerticalAlignment="Top" HorizontalAlignment="Stretch" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222"/>
-        </ScrollViewer>
+        <TextBox x:Name="LogTextBlock" Panel.ZIndex="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
        </Grid>
       </Border>
     </Grid></TabItem>
