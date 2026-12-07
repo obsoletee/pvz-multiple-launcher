@@ -39,9 +39,14 @@ public partial class App : Application
             WriteText($"[{DateTime.Now:O}] AppDomain unhandled exception: {e.ExceptionObject}");
     }
 
-    private static void WriteException(string title, Exception exception)
+    internal static void WriteDiagnosticException(string title, Exception exception)
     {
         WriteText($"[{DateTime.Now:O}] {title}{Environment.NewLine}{exception}");
+    }
+
+    private static void WriteException(string title, Exception exception)
+    {
+        WriteDiagnosticException(title, exception);
     }
 
     private static void WriteText(string message)
