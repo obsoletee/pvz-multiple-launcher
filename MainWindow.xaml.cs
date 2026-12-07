@@ -165,14 +165,25 @@ public partial class MainWindow : Window
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
 
-        trackBrush.BeginAnimation(
-            System.Windows.Media.SolidColorBrush.ColorProperty,
-            new ColorAnimation(isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White,
-                TimeSpan.FromMilliseconds(180)));
-        thumbBrush.BeginAnimation(
-            System.Windows.Media.SolidColorBrush.ColorProperty,
-            new ColorAnimation(isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black,
-                TimeSpan.FromMilliseconds(180)));
+        trackBrush.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty,
+            new ColorAnimation(isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White, TimeSpan.FromMilliseconds(220)));
+        thumbBrush.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty,
+            new ColorAnimation(isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black, TimeSpan.FromMilliseconds(220)));
+
+        if (toggle.Template.FindName("SwitchGloss", toggle) is Border gloss &&
+            gloss.RenderTransform is System.Windows.Media.TranslateTransform glossTransform)
+        {
+            gloss.BeginAnimation(UIElement.OpacityProperty, null);
+            glossTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+            gloss.Opacity = 0;
+            glossTransform.X = -46;
+            gloss.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 0.88, TimeSpan.FromMilliseconds(110)));
+            glossTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+                new DoubleAnimation(-46, 46, TimeSpan.FromMilliseconds(520))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
+            var fadeGloss = new DoubleAnimation(0.88, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = TimeSpan.FromMilliseconds(180) };
+            gloss.BeginAnimation(UIElement.OpacityProperty, fadeGloss);
+        }
     }
 
     private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
@@ -180,8 +191,19 @@ public partial class MainWindow : Window
         if (sender is not Canvas canvas)
             return;
 
-        var durations = new[] { 11.0, 13.0, 15.0, 17.0, 19.0 };
-        var distances = new[] { (x: 42.0, y: 28.0), (x: -55.0, y: -32.0), (x: 36.0, y: 48.0), (x: -44.0, y: 38.0), (x: 62.0, y: -42.0) };
+        if (canvas.RenderTransform is not System.Windows.Media.TranslateTransform canvasDrift)
+        {
+            canvasDrift = new System.Windows.Media.TranslateTransform();
+            canvas.RenderTransform = canvasDrift;
+        }
+
+        canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+            new DoubleAnimation(-7, 7, TimeSpan.FromSeconds(52)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+        canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            new DoubleAnimation(5, -5, TimeSpan.FromSeconds(67)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+
+        var durations = new[] { 31.0, 37.0, 43.0, 49.0, 55.0 };
+        var distances = new[] { (x: 10.0, y: 7.0), (x: -12.0, y: -8.0), (x: 9.0, y: 11.0), (x: -10.0, y: 8.0), (x: 13.0, y: -9.0) };
 
         for (int i = 0; i < canvas.Children.Count; i++)
         {
@@ -240,11 +262,13 @@ public partial class MainWindow : Window
 
     private static void SetSettingsPanelVisibility(Border panel, bool isVisible, bool animate)
     {
+        panel.BeginAnimation(FrameworkElement.HeightProperty, null);
         panel.BeginAnimation(UIElement.OpacityProperty, null);
 
         if (!animate)
         {
             panel.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+            panel.ClearValue(FrameworkElement.HeightProperty);
             panel.Opacity = isVisible ? 1 : 0;
             return;
         }
@@ -252,26 +276,33 @@ public partial class MainWindow : Window
         if (isVisible)
         {
             panel.Visibility = Visibility.Visible;
+            panel.Measure(new Size(Math.Max(panel.ActualWidth, 1), double.PositiveInfinity));
+            double targetHeight = panel.DesiredSize.Height;
+            panel.Height = 0;
             panel.Opacity = 0;
-            panel.BeginAnimation(
-                UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                });
+            panel.BeginAnimation(FrameworkElement.HeightProperty,
+                new DoubleAnimation(0, targetHeight, TimeSpan.FromMilliseconds(360))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
+            panel.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            panel.Dispatcher.BeginInvoke(new Action(() => panel.ClearValue(FrameworkElement.HeightProperty)),
+                System.Windows.Threading.DispatcherPriority.Loaded);
         }
         else
         {
-            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(120))
-            {
-                FillBehavior = FillBehavior.Stop
-            };
-            fadeOut.Completed += (_, _) =>
+            double currentHeight = panel.ActualHeight;
+            panel.Height = currentHeight;
+            var collapse = new DoubleAnimation(currentHeight, 0, TimeSpan.FromMilliseconds(320))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop };
+            collapse.Completed += (_, _) =>
             {
                 panel.Visibility = Visibility.Collapsed;
+                panel.Height = double.NaN;
                 panel.Opacity = 0;
             };
-            panel.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+            panel.BeginAnimation(FrameworkElement.HeightProperty, collapse);
+            panel.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(220)));
         }
     }
 
@@ -573,6 +604,10 @@ public partial class MainWindow : Window
         StopRecordingButton.IsEnabled = !running;
         StartRecordingButton.IsEnabled = !running;
         ShutdownButton.IsEnabled = !running;
+        StartProcessButton.Opacity = running ? 0.52 : 1;
+        StopRecordingButton.Opacity = running ? 0.52 : 1;
+        StartRecordingButton.Opacity = running ? 0.52 : 1;
+        ShutdownButton.Opacity = running ? 0.52 : 1;
     }
 
     private static bool ContainsOnlyDigits(string value) =>
