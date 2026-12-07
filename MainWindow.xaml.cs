@@ -527,29 +527,42 @@ public partial class MainWindow : Window
             GradientStops = new System.Windows.Media.GradientStopCollection
             {
                 new(System.Windows.Media.Colors.Black, 0.0),
-                new(System.Windows.Media.Colors.White, 0.32),
-                new(System.Windows.Media.Colors.Black, 0.68),
-                new(System.Windows.Media.Colors.White, 1.0)
+                new(System.Windows.Media.Colors.Black, 0.43),
+                new(System.Windows.Media.Color.FromArgb(150, 255, 255, 255), 0.50),
+                new(System.Windows.Media.Colors.Black, 0.57),
+                new(System.Windows.Media.Colors.Black, 1.0)
             },
             RelativeTransform = new System.Windows.Media.TranslateTransform(-1, 0)
         };
         OperationProgress.Foreground = brush;
-        if (brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
-        {
-            transform.BeginAnimation(
-                System.Windows.Media.TranslateTransform.XProperty,
-                new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(2.2))
-                {
-                    AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever
-                });
-        }
     }
 
     private void SetOperationRunning(bool running)
     {
         _isOperationRunning = running;
         ProgressStageText.Text = running ? _lastLogMessage : string.Empty;
+
+        if (OperationProgress.Foreground is System.Windows.Media.LinearGradientBrush brush &&
+            brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
+        {
+            transform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+            if (running)
+            {
+                transform.X = -1;
+                transform.BeginAnimation(
+                    System.Windows.Media.TranslateTransform.XProperty,
+                    new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(3.8))
+                    {
+                        AutoReverse = true,
+                        RepeatBehavior = RepeatBehavior.Forever
+                    });
+            }
+            else
+            {
+                transform.X = -1;
+            }
+        }
+
         StartProcessButton.IsEnabled = !running;
         StopRecordingButton.IsEnabled = !running;
         StartRecordingButton.IsEnabled = !running;
