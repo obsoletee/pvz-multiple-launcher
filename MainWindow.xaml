@@ -291,56 +291,29 @@
        <Grid>
         <Rectangle x:Name="LogPaperBackground" Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
         <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="0">
-         <Line X1="64" Y1="54" X2="186" Y2="136" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="186" Y1="136" X2="327" Y2="77" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="327" Y1="77" X2="463" Y2="198" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="463" Y1="198" X2="620" Y2="90" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="620" Y1="90" X2="776" Y2="156" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="776" Y1="156" X2="941" Y2="66" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="941" Y1="66" X2="1108" Y2="188" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="128" Y1="319" X2="286" Y2="431" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="286" Y1="431" X2="436" Y2="338" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="436" Y1="338" X2="599" Y2="479" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="599" Y1="479" X2="757" Y2="361" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="757" Y1="361" X2="897" Y2="448" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="897" Y1="448" X2="1050" Y2="330" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="1050" Y1="330" X2="1176" Y2="506" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="357" Y1="238" X2="697" Y2="258" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="697" Y1="258" X2="988" Y2="228" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="988" Y1="228" X2="1150" Y2="73" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="64" Y1="54" X2="128" Y2="319" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="186" Y1="136" X2="286" Y2="431" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="327" Y1="77" X2="436" Y2="338" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="463" Y1="198" X2="599" Y2="479" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="620" Y1="90" X2="697" Y2="258" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="776" Y1="156" X2="757" Y2="361" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="941" Y1="66" X2="988" Y2="228" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="1108" Y1="188" X2="1050" Y2="330" Stroke="#30383D44" StrokeThickness="1"/>
-        <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="55" Canvas.Top="45"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="180" Canvas.Top="130"/>
-        <Ellipse Width="24" Height="24" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="315" Canvas.Top="65"/>
-        <Ellipse Width="16" Height="16" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="455" Canvas.Top="190"/>
-        <Ellipse Width="20" Height="20" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="610" Canvas.Top="80"/>
-        <Ellipse Width="13" Height="13" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="770" Canvas.Top="150"/>
-        <Ellipse Width="22" Height="22" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="930" Canvas.Top="55"/>
-        <Ellipse Width="17" Height="17" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1100" Canvas.Top="180"/>
-        <Ellipse Width="14" Height="14" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="120" Canvas.Top="310"/>
-        <Ellipse Width="22" Height="22" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="275" Canvas.Top="420"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="430" Canvas.Top="330"/>
-        <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="590" Canvas.Top="470"/>
-        <Ellipse Width="24" Height="24" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="745" Canvas.Top="350"/>
-        <Ellipse Width="14" Height="14" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="890" Canvas.Top="440"/>
-        <Ellipse Width="20" Height="20" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1040" Canvas.Top="320"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1170" Canvas.Top="500"/>
-        <Ellipse Width="15" Height="15" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="350" Canvas.Top="230"/>
-        <Ellipse Width="11" Height="11" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="690" Canvas.Top="250"/>
-        <Ellipse Width="16" Height="16" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="980" Canvas.Top="220"/>
-        <Ellipse Width="13" Height="13" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="520" Canvas.Top="540"/>
-        <Ellipse Width="20" Height="20" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="80" Canvas.Top="520"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="830" Canvas.Top="30"/>
-        <Ellipse Width="25" Height="25" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1140" Canvas.Top="60"/>
-        <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="220" Canvas.Top="250"/>
-       </Canvas>
+         <!-- Тонкие wireframe-объекты: спокойная геометрия вместо хаотичной сетки -->
+         <Canvas x:Name="WireframeLeft" Width="170" Height="150" Canvas.Left="85" Canvas.Top="70" RenderTransformOrigin="0.5,0.5" Opacity="0.14">
+          <Path Data="M 30,40 L 100,40 L 100,110 L 30,110 Z M 65,15 L 135,15 L 135,85 L 65,85 Z M 30,40 L 65,15 M 100,40 L 135,15 M 100,110 L 135,85 M 30,110 L 65,85 M 65,15 L 65,85 M 65,85 L 135,85" Stroke="#526B8794" StrokeThickness="1.1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="25" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="95" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="130" Canvas.Top="10" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+         </Canvas>
+         <Canvas x:Name="WireframeCenter" Width="190" Height="170" Canvas.Left="570" Canvas.Top="250" RenderTransformOrigin="0.5,0.5" Opacity="0.11">
+          <Path Data="M 35,45 L 105,45 L 105,115 L 35,115 Z M 70,20 L 140,20 L 140,90 L 70,90 Z M 35,45 L 70,20 M 105,45 L 140,20 M 105,115 L 140,90 M 35,115 L 70,90 M 70,20 L 70,90 M 70,90 L 140,90 M 35,80 L 70,55 L 105,80 L 140,55" Stroke="#526B8794" StrokeThickness="1.1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="30" Canvas.Top="40" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="100" Canvas.Top="40" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="135" Canvas.Top="15" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+         </Canvas>
+         <Canvas x:Name="WireframeRight" Width="160" Height="145" Canvas.Left="1030" Canvas.Top="55" RenderTransformOrigin="0.5,0.5" Opacity="0.13">
+          <Path Data="M 25,40 L 85,40 L 85,100 L 25,100 Z M 55,18 L 115,18 L 115,78 L 55,78 Z M 25,40 L 55,18 M 85,40 L 115,18 M 85,100 L 115,78 M 25,100 L 55,78 M 55,18 L 55,78 M 55,78 L 115,78" Stroke="#526B8794" StrokeThickness="1.1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="20" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="80" Canvas.Top="35" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+          <Ellipse Canvas.Left="110" Canvas.Top="13" Width="10" Height="10" Stroke="#526B8794" StrokeThickness="1" Fill="#08FFFFFF"/>
+         </Canvas>
+         <Canvas x:Name="WireframeBottom" Width="140" Height="125" Canvas.Left="260" Canvas.Top="390" RenderTransformOrigin="0.5,0.5" Opacity="0.10">
+          <Path Data="M 25,35 L 80,35 L 80,90 L 25,90 Z M 52,15 L 107,15 L 107,70 L 52,70 Z M 25,35 L 52,15 M 80,35 L 107,15 M 80,90 L 107,70 M 25,90 L 52,70 M 52,15 L 52,70 M 52,70 L 107,70" Stroke="#526B8794" StrokeThickness="1" Fill="Transparent"/>
+         </Canvas>
+        </Canvas>
         <TextBox x:Name="LogTextBlock" Style="{StaticResource LogTextBoxStyle}" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="False" Focusable="True" IsTabStop="False" IsHitTestVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
        </Grid>
       </Border>
