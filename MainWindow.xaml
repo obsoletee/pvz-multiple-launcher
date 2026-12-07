@@ -113,7 +113,6 @@
         <Setter TargetName="SwitchTrack" Property="Background" Value="#111111"/>
         <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="#111111"/>
         <Setter TargetName="SwitchThumb" Property="Fill" Value="#FFFFFF"/>
-        <Setter TargetName="SwitchThumb" Property="Margin" Value="24,3,3,3"/>
        </Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
