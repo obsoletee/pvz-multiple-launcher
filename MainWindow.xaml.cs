@@ -276,7 +276,10 @@ public partial class MainWindow : Window
         if (isVisible)
         {
             panel.Visibility = Visibility.Visible;
-            panel.Measure(new Size(Math.Max(panel.ActualWidth, 1), double.PositiveInfinity));
+            double availableWidth = panel.Parent is FrameworkElement parent ? parent.ActualWidth : panel.ActualWidth;
+            if (availableWidth < 100)
+                availableWidth = 900;
+            panel.Measure(new Size(availableWidth, double.PositiveInfinity));
             double targetHeight = panel.DesiredSize.Height;
             panel.Height = 0;
             panel.Opacity = 0;
