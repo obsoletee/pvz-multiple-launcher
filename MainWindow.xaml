@@ -196,6 +196,7 @@
      <Button x:Name="StartNavButton" Tag="Active" Style="{StaticResource SidebarIconButton}" ToolTip="Старт" Click="NavigateStart_Click"><Path Data="M8,5 L19,12 L8,19 Z" Fill="#34383D" Width="18" Height="18" Stretch="Uniform"/></Button>
      <Button x:Name="SettingsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Настройки" Click="NavigateSettings_Click"><Path Data="M12,2 L14,4 L17,3 L19,6 L18,9 L20,12 L18,15 L19,18 L16,20 L13,19 L10,21 L8,18 L5,18 L4,15 L5,12 L3,9 L5,6 L8,6 L10,3 Z M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8" Fill="#34383D" Width="19" Height="19" Stretch="Uniform"/></Button>
      <Button x:Name="LogsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Логи" Click="NavigateLogs_Click"><Path Data="M5,6 L19,6 M5,12 L19,12 M5,18 L19,18" Stroke="#34383D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="19" Height="19" Stretch="Uniform"/></Button>
+     <Button x:Name="HelpNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Помощь" Click="NavigateHelp_Click"><TextBlock Text="?" FontSize="21" FontWeight="SemiBold" Foreground="#34383D" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
     </StackPanel>
    </Border>
   <Border Grid.Column="1" Grid.Row="0" Background="#FFFEFC" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0" Padding="0">
@@ -310,6 +311,172 @@
        </Grid>
       </Border>
     </Grid></TabItem>
+    <TabItem Header="ПОМОЩЬ">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+      <StackPanel Margin="20,22" MaxWidth="1040" HorizontalAlignment="Left">
+       <TextBlock Text="Руководство по настройке" FontSize="25" FontWeight="Bold" Margin="0,0,0,8"/>
+       <TextBlock Text="PvZ Multiple Launcher — пошаговая инструкция по подготовке Windows, установке необходимых программ и первому запуску нескольких копий Plants vs. Zombies." FontSize="13" Foreground="#66635D" TextWrapping="Wrap" Margin="0,0,0,22"/>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,22">
+        <StackPanel>
+         <TextBlock Text="КРАТКО О ПРИНЦИПЕ РАБОТЫ" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,0,0,8"/>
+         <TextBlock Text="Лаунчер использует Sandboxie Plus: каждая копия игры запускается в отдельной песочнице PvZ_1, PvZ_2 и так далее. По желанию в этих же песочницах запускаются PvZ Toolkit и отдельные экземпляры OBS Studio. Лаунчер создаёт недостающие песочницы и настраивает OBS автоматически — вручную создавать сцены и источники захвата не требуется." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+        </StackPanel>
+       </Border>
+
+       <TextBlock Text="01  •  ЧТО НУЖНО УСТАНОВИТЬ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Обязательные компоненты" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
+         <TextBlock Text="• Windows 10 или Windows 11.\n• Sandboxie Plus — изолирует копии игры друг от друга.\n• Plants vs. Zombies для Windows — папка с установленной игрой и файлом PlantsVsZombies.exe.\n• PvZ Multiple Launcher — само приложение." FontSize="13" TextWrapping="Wrap" LineHeight="21"/>
+         <TextBlock Text="Дополнительные компоненты" FontSize="15" FontWeight="Bold" Margin="0,16,0,8"/>
+         <TextBlock Text="• OBS Studio — нужна только для автоматической записи каждой копии игры.\n• PvZ Toolkit — нужен только если вы хотите запускать инструменты/читы вместе с игрой." FontSize="13" TextWrapping="Wrap" LineHeight="21"/>
+         <TextBlock Text="Скачивайте установщики только со страниц разработчиков. Для Sandboxie выбирайте Sandboxie Plus, а не архив исходного кода и не Sandboxie Classic." FontSize="12" Foreground="#77736D" TextWrapping="Wrap" Margin="0,14,0,0"/>
+        </StackPanel>
+       </Border>
+       <StackPanel Margin="0,0,0,22">
+        <Button Content="Скачать Sandboxie Plus — официальный GitHub" Tag="https://github.com/sandboxie-plus/Sandboxie/releases/latest" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Скачать OBS Studio — официальный сайт" Tag="https://obsproject.com/download" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Скачать Plants vs. Zombies для Windows" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10"/>
+       </StackPanel>
+
+       <TextBlock Text="02  •  УСТАНОВКА SANDBOXIE PLUS" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Шаг 1. Скачайте и установите Sandboxie Plus" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
+         <TextBlock Text="На странице релизов откройте версию, помеченную Latest, и скачайте установщик Sandboxie-Plus для архитектуры вашего компьютера. Для большинства обычных ПК на процессорах Intel или AMD нужен x64. ARM64 выбирайте только для Windows on ARM. Не скачивайте Source code (zip) — это исходники, а не установщик. Запустите установщик и подтвердите запрос Windows на установку системного драйвера." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <Border Background="#F5F4F0" CornerRadius="8" Padding="14" Margin="0,12,0,0">
+          <TextBlock Text="ВИЗУАЛЬНАЯ ПОДСКАЗКА  •  В релизе нужен файл установщика Sandboxie-Plus-x64-...exe. Архивы Source code не подходят." FontSize="12" Foreground="#55514B" TextWrapping="Wrap"/>
+         </Border>
+         <TextBlock Text="Шаг 2. Завершите установку и запустите Sandboxie Plus" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Оставьте стандартную папку установки, если нет особой причины менять её: C:\\Program Files\\Sandboxie-Plus. После установки откройте Sandboxie Plus (SandMan) и убедитесь, что программа запускается без ошибок, а служба/драйвер Sandboxie доступны. Для установки драйвера могут потребоваться права администратора и перезагрузка Windows." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 3. Проверьте папку песочниц" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Стандартный корневой каталог Sandboxie — C:\\Sandbox. В настройках лаунчера он указывается отдельно. Если вы меняли расположение песочниц в Sandboxie, укажите фактический путь. Не удаляйте вручную папки PvZ_1, PvZ_2 и другие во время работы игры или записи." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Важно: вручную создавать песочницы PvZ_1, PvZ_2 и т. д. не нужно. При нажатии «Запустить процесс» лаунчер проверит их наличие и создаст недостающие." FontSize="12" FontWeight="SemiBold" Foreground="#55514B" TextWrapping="Wrap" Margin="0,14,0,0"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,22">
+        <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 01  •  Окно Sandboxie Plus после установки: главное окно SandMan и расположение списка песочниц. Здесь будет показано, как убедиться, что Sandboxie запущен." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+
+       <TextBlock Text="03  •  УСТАНОВКА PLANTS VS. ZOMBIES" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Шаг 1. Скачайте и распакуйте/установите игру" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
+         <TextBlock Text="Откройте страницу игры по кнопке выше и скачайте Windows-версию. Следуйте инструкциям на странице загрузки. Если игра распространяется архивом, распакуйте его в постоянную папку, например C:\\Games\\Plants vs. Zombies. Не запускайте игру прямо из временной папки Downloads или из архива." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 2. Проверьте обычный запуск" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Откройте папку игры и запустите PlantsVsZombies.exe обычным способом. Убедитесь, что игра доходит до главного меню. Закройте её перед настройкой лаунчера. Это проверяет, что сама игра исправна и путь к исполняемому файлу выбран верно." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 3. Запомните путь к EXE" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="В настройках лаунчера нужен именно файл PlantsVsZombies.exe, а не папка игры, ярлык или установщик. Пример: C:\\Games\\Plants vs. Zombies\\PlantsVsZombies.exe. Фактический путь у вас может отличаться." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,22">
+        <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 02  •  Проводник Windows с открытой папкой игры и выделенным PlantsVsZombies.exe." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+
+       <TextBlock Text="04  •  УСТАНОВКА PVZ TOOLKIT (НЕОБЯЗАТЕЛЬНО)" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Шаг 1. Скачайте релиз v1.22.0" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
+         <TextBlock Text="Откройте релиз PvZ Toolkit v1.22.0 на GitHub. В разделе Assets выберите готовый архив/исполняемый файл для Windows, если он опубликован в этом релизе. Не скачивайте Source code, если в Assets есть готовая сборка. Распакуйте архив в постоянную папку, например C:\\Games\\PvZ Toolkit." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 2. Найдите исполняемый файл" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="В настройках лаунчера включите переключатель «Читы (PvZ Toolkit / PvZ Tools)» и укажите путь к EXE-файлу инструмента. Название EXE зависит от содержимого конкретного релиза — выбирайте фактический исполняемый файл из распакованной папки. Если Toolkit вам не нужен, оставьте переключатель выключенным и пропустите этот раздел." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 3. Не запускайте Toolkit отдельно перед лаунчером" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="При подготовке процесса лаунчер запускает указанный EXE через Sandboxie отдельно для каждой созданной песочницы. Поэтому вручную открывать один экземпляр Toolkit заранее не требуется." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,22">
+        <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 03  •  Содержимое Assets релиза Toolkit и окно выбора EXE-файла в настройках лаунчера." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+
+       <TextBlock Text="05  •  УСТАНОВКА И ПОДГОТОВКА OBS STUDIO" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Шаг 1. Установите OBS Studio" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
+         <TextBlock Text="Скачайте OBS Studio с официального сайта и установите его. Для современных версий OBS (28 и новее) obs-websocket уже входит в состав программы — отдельный плагин скачивать не нужно. Один раз запустите OBS вручную, чтобы завершить первоначальную настройку, затем закройте его." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 2. Найдите OBS.exe" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Обычно файл находится здесь: C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe. В лаунчере нужно указать путь к фактическому файлу OBS, который установлен на вашем компьютере." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 3. Не создавайте сцены вручную" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Во время «Запустить процесс» приложение запускает отдельный OBS в каждой песочнице и подключается к нему по WebSocket. Оно автоматически создаёт сцену PvZ_Recording_PvZ_N, источник захвата окна Plants vs. Zombies, задаёт разрешение 1440×1080, 60 FPS и папку записи для каждой песочницы. Кодировщик выбирается автоматически: QSV, если найден соответствующий модуль OBS, иначе x264." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 4. Подготовьте пароль и порт WebSocket" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="В настройках лаунчера задаются базовый порт (по умолчанию 4455) и пароль. Для каждой песочницы используется свой порт: 4455 для PvZ_1, 4456 для PvZ_2 и далее. Пароль также формируется отдельно для каждого экземпляра на основе указанного значения. Не используйте этот пароль где-либо ещё и не публикуйте config.json." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,22">
+        <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 04  •  Установленный OBS Studio и окно «Tools → WebSocket Server Settings». Показать, что obs-websocket встроен в актуальную версию OBS." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+
+       <TextBlock Text="06  •  НАСТРОЙКА PVZ MULTIPLE LAUNCHER" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Откройте вкладку «Настройки» и заполните поля сверху вниз." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="ОБЩИЕ" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,0,0,5"/>
+         <TextBlock Text="• Задержка между запусками — пауза в секундах между последовательными запусками. Допустимо от 0 до 60; стандартное значение — 3 секунды." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="SANDBOXIE PLUS" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="• Папка установки Sandboxie Plus — каталог, в котором находятся Start.exe и SbieIni.exe. Обычно C:\\Program Files\\Sandboxie-Plus.\n• Корневая папка песочниц — каталог хранения песочниц. Обычно C:\\Sandbox." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="ИГРА" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="• Путь к .exe файлу игры — полный путь к PlantsVsZombies.exe.\n• Количество копий — от 1 до 20. Для первого теста установите 2, а после проверки увеличьте количество.\n• Задержка между запусками — интервал между стартом копий." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="ЧИТЫ (PVZ TOOLKIT / PVZ TOOLS)" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="Оставьте выключенным, если Toolkit не нужен. Если включили — укажите путь к EXE-файлу. Путь обязателен только при включённом переключателе." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="OBS STUDIO" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="• Переключатель OBS — включите, если нужна запись.\n• Путь к .exe файлу OBS Studio — полный путь к obs64.exe.\n• Базовый порт WebSocket — оставьте 4455, если не используете этот диапазон портов в других программах. Для N копий будут задействованы порты от 4455 до 4455 + N − 1.\n• Размер пакета запуска — сколько экземпляров OBS подготавливать одновременно. Если возникают проблемы с нагрузкой, оставьте 1.\n• Пароль WebSocket — пароль для подключения лаунчера к OBS; значение генерируется автоматически при первом запуске.\n• Папка сохранения записей — каталог для видео. По умолчанию ./rec рядом с лаунчером; для каждой песочницы создаётся отдельная подпапка." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="После заполнения нажмите «Сохранить настройки». Лаунчер проверит обязательные поля и покажет ошибки рядом с теми значениями, которые нужно исправить." FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,16,0,0"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,22">
+        <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 05  •  Вкладка «Настройки» лаунчера с примером заполненных путей, количеством копий и включёнными/выключенными дополнительными компонентами. Перед публикацией скрыть личные пути и пароль." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+
+       <TextBlock Text="07  •  ПЕРВЫЙ ЗАПУСК" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="1. Для первого теста установите количество копий 2." FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="2. Закройте вручную запущенные экземпляры Plants vs. Zombies, PvZ Toolkit и OBS, чтобы не перепутать их с экземплярами, которые создаст лаунчер." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="3. Перейдите на вкладку «Старт» и нажмите «Запустить процесс»." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="4. Дождитесь завершения операции. Лаунчер проверит Sandboxie, создаст/проверит песочницы PvZ_1 и PvZ_2, запустит игру, затем при включённых опциях запустит Toolkit и подготовит экземпляры OBS. Подготовка OBS не начинает запись автоматически." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="5. Убедитесь, что появились две независимые копии игры. При включённом OBS должны открыться два отдельных окна OBS." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="6. Если всё работает, вернитесь в настройки и постепенно увеличивайте количество копий. Одновременный запуск большого числа экземпляров зависит от производительности компьютера." FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,22">
+        <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 06  •  Главная вкладка после успешной подготовки: прогресс 100%, две копии игры и логи без ошибок." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+
+       <TextBlock Text="08  •  УПРАВЛЕНИЕ ЗАПИСЬЮ И ЗАВЕРШЕНИЕ РАБОТЫ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Начать запись" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="После успешной подготовки нажмите «Начать запись». Лаунчер подключится к каждому подготовленному OBS и отправит команду StartRecord. Запись запускается отдельно от подготовки." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Прервать записи" FontSize="14" FontWeight="Bold" Margin="0,14,0,5"/>
+         <TextBlock Text="Кнопка «Прервать записи» останавливает активные записи OBS, ждёт подтверждения остановки и собирает видео в папку, указанную в настройках. Для каждого экземпляра используется своя подпапка PvZ_N." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Завершить работу" FontSize="14" FontWeight="Bold" Margin="0,14,0,5"/>
+         <TextBlock Text="Кнопка «Завершить работу» сначала пытается корректно остановить активные записи и сохранить файлы, затем отправляет Sandboxie команду завершения процессов в песочницах PvZ_1 ... PvZ_N. Если запись не удалось гарантированно сохранить, песочницы не завершаются, чтобы не потерять видео." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Не завершайте работу через принудительное закрытие OBS или удаление папок песочниц, пока идёт запись." FontSize="12" FontWeight="SemiBold" Foreground="#8A4B21" TextWrapping="Wrap" Margin="0,14,0,0"/>
+        </StackPanel>
+       </Border>
+
+       <TextBlock Text="09  •  ЕСЛИ ЧТО-ТО НЕ РАБОТАЕТ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="«Не найден Start.exe» или «Не найден SbieIni.exe»" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Проверьте поле «Папка установки Sandboxie Plus». В ней должны находиться Start.exe и SbieIni.exe. Если Sandboxie установлен в другое место, выберите правильный каталог." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="«Plants vs. Zombies не найден»" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Укажите полный путь именно к PlantsVsZombies.exe. Проверьте, что файл существует и игра запускается напрямую." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="OBS не подключается по WebSocket" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Проверьте путь к obs64.exe, пароль и базовый порт. Убедитесь, что выбранный диапазон портов не занят другой программой. Для N копий требуется N последовательных портов." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="Запись не сохраняется или папка пуста" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Нажмите «Прервать записи» и дождитесь завершения операции. Проверьте путь сохранения и права доступа к каталогу. Не удаляйте содержимое песочниц до сбора файлов." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="Нужна дополнительная информация для диагностики" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Откройте вкладку «Логи», нажмите «Скачать логи» и приложите полученный файл к сообщению об ошибке. Перед отправкой проверьте, не содержатся ли в логах личные пути или другие данные, которыми вы не хотите делиться." FontSize="12" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Border>
+
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,24">
+        <TextBlock Text="ПРИМЕЧАНИЕ О СКРИНШОТАХ  •  Сейчас в руководстве размещены визуальные места для иллюстраций. Их заменим реальными скриншотами установщика Sandboxie, папки игры, релиза Toolkit, OBS и заполненной вкладки настроек после того, как будут доступны снимки экранов с вашей рабочей конфигурации." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+      </StackPanel>
+     </ScrollViewer>
+    </TabItem>
    </TabControl>
   </Border>
   </Grid>
