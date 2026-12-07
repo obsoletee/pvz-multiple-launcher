@@ -65,9 +65,9 @@
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="TextBox">
-   <Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="9,5"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
-    <Border x:Name="TextFieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
+    <Border x:Name="TextFieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" SnapsToDevicePixels="True" ClipToBounds="True">
      <ScrollViewer x:Name="PART_ContentHost" Margin="0" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" Focusable="True"/>
     </Border>
     <ControlTemplate.Triggers>
@@ -130,19 +130,19 @@
  <Grid Margin="0" Background="#FFFEFC">
   <Grid x:Name="RootSurface" RenderTransformOrigin="0.5,0.5" Opacity="0">
    <Grid.RenderTransform><TranslateTransform Y="10"/></Grid.RenderTransform>
-   <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#F4F3EF" BorderBrush="#E2DFD8" BorderThickness="0,0,1,0">
-    <StackPanel VerticalAlignment="Top" Margin="10,24,10,0">
-     <Button Content="▶" FontSize="20" Padding="0" Height="48" Margin="0,0,0,12" ToolTip="Старт" Click="NavigateStart_Click"/>
-     <Button Content="⚙" FontSize="20" Padding="0" Height="48" Margin="0,0,0,12" ToolTip="Настройки" Click="NavigateSettings_Click"/>
-     <Button Content="▤" FontSize="20" Padding="0" Height="48" Margin="0" ToolTip="Логи" Click="NavigateLogs_Click"/>
+    <StackPanel VerticalAlignment="Top" Margin="5,22,5,0">
+     <Button Content="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#333333" Background="Transparent" BorderThickness="0" Padding="0" Width="42" Height="42" Margin="0,0,0,10" ToolTip="Старт" Click="NavigateStart_Click"/>
+     <Button Content="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#333333" Background="Transparent" BorderThickness="0" Padding="0" Width="42" Height="42" Margin="0,0,0,10" ToolTip="Настройки" Click="NavigateSettings_Click"/>
+     <Button Content="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#333333" Background="Transparent" BorderThickness="0" Padding="0" Width="42" Height="42" Margin="0" ToolTip="Логи" Click="NavigateLogs_Click"/>
     </StackPanel>
    </Border>
   <Border Grid.Column="1" Grid.Row="0" Background="#FFFEFC" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0" Padding="0">
-   <TabControl x:Name="MainTabs" Background="#FFFEFC" BorderThickness="0" Padding="24,0,24,20" SnapsToDevicePixels="True" SelectionChanged="MainTabs_SelectionChanged">
+   <TabControl x:Name="MainTabs" SelectedIndex="0" Background="#FFFEFC" BorderThickness="0" Padding="20" SnapsToDevicePixels="True" SelectionChanged="MainTabs_SelectionChanged">
      <TabControl.Template>
       <ControlTemplate TargetType="TabControl">
-       <Grid ClipToBounds="True"><ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0"/></Grid>
+       <Grid ClipToBounds="True"><ContentPresenter x:Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" Margin="0"/></Grid>
       </ControlTemplate>
      </TabControl.Template>
      <TabItem Header="СТАРТ" Cursor="Hand"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
@@ -214,7 +214,7 @@
      </Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="ЛОГИ" Cursor="Hand"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать .txt" Click="DownloadLogs_Click" Padding="14,9"/></Grid>
+     <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать log" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
      <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
       <Grid>
        <Rectangle Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
