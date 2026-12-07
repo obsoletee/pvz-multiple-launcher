@@ -477,7 +477,7 @@ public partial class MainWindow : Window
         };
         if (dialog.ShowDialog() == true)
         {
-            try { File.WriteAllText(dialog.FileName, LogTextBox.Text); ShowToast("Логи успешно сохранены в .txt.", true); }
+            try { File.WriteAllText(dialog.FileName, LogTextBlock.Text); ShowToast("Логи успешно сохранены в .txt.", true); }
             catch (Exception exception) { ShowToast($"Не удалось сохранить логи: {exception.Message}", false); }
         }
     }
@@ -486,9 +486,8 @@ public partial class MainWindow : Window
     {
         _lastLogMessage = message;
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
-        LogTextBox.AppendText(line + Environment.NewLine);
-        LogTextBox.CaretIndex = 0;
-        LogTextBox.ScrollToHome();
+        LogTextBlock.Text += line + Environment.NewLine;
+        LogScrollViewer.ScrollToTop();
         if (_isOperationRunning) ProgressStageText.Text = message;
     }
 
@@ -540,7 +539,9 @@ public partial class MainWindow : Window
     private void SetOperationRunning(bool running)
     {
         _isOperationRunning = running;
-        ProgressStageText.Text = running ? _lastLogMessage : string.Empty;
+        ProgressStageText.Text = running
+            ? _lastLogMessage
+            : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
 
         if (OperationProgress.Foreground is System.Windows.Media.LinearGradientBrush brush &&
             brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
@@ -869,16 +870,6 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
             return;
 
-        var result = MessageBox.Show(
-            "Будут остановлены записи OBS, сохранены видео и завершены все процессы внутри песочниц PvZ_1, PvZ_2 и т. д. Сами песочницы и их файлы останутся на месте. Продолжить?",
-            "Полное завершение работы",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning
-        );
-
-        if (result != MessageBoxResult.Yes)
-            return;
-
         if (!ApplySettingsFromUi())
         {
             AddLog("Завершение отменено: сначала исправьте настройки.");
@@ -927,22 +918,12 @@ public partial class MainWindow : Window
             SetProgress(100);
             SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
             AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
-
-            MessageBox.Show(
-                "Все записи обработаны, процессы внутри PvZ-песочниц завершены. Сами песочницы и их файлы сохранены.",
-                "Завершение работы",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
         }
         catch (Exception exception)
         {
             AddLog($"Ошибка завершения работы: {exception.Message}");
-            SetStatus("Завершено с ошибкой", "Проверьте журнал событий");
-            MessageBox.Show(
-                exception.Message,
-                "Ошибка завершения работы",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            SetStatus("Завершено с ошибкой", "Проверьте логи");
+            SetProgress(0);
         }
         finally
         {
