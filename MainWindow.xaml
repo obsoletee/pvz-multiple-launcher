@@ -463,7 +463,7 @@
      <Border x:Name="UnsavedDialogCard" Width="440" Padding="28" CornerRadius="16" Background="#FFFEFC" BorderBrush="#DDDAD3" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
       <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
       <StackPanel>
-       <TextBlock Text="Несохранённые изменения" FontSize="18" FontWeight="Bold" Foreground="#171715" Margin="0,0,0,12"/>
+       <TextBlock Text="Вы не сохранили изменения" FontSize="18" FontWeight="Bold" Foreground="#171715" Margin="0,0,0,12"/>
        <TextBlock Text="У Вас есть не сохраненные изменения. Хотите ли Вы сохранить их?" FontSize="13" Foreground="#55514B" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,24"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Content="Сбросить" Style="{StaticResource SecondaryDialogButton}" Click="UnsavedDiscard_Click" Margin="0,0,10,0" MinWidth="112"/>
