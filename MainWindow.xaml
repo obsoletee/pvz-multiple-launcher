@@ -266,7 +266,7 @@
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
-     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" Padding="18,11" Margin="16,0,0,0"/></Grid>
+     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button x:Name="SaveSettingsButton" Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" IsEnabled="False" Background="#DCDCDC" BorderBrush="#DCDCDC" Foreground="#787878" Padding="18,11" Margin="16,0,0,0"/></Grid>
      
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
      <StackPanel Margin="0,0,0,24">
