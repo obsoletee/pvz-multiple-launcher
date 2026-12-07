@@ -56,21 +56,24 @@
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Background" Value="#111111"/><Setter Property="BorderBrush" Value="#111111"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="18,13"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5" ClipToBounds="True"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><Grid ClipToBounds="True"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/><Border x:Name="ButtonGloss" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Opacity="0" IsHitTestVisible="False">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5" ClipToBounds="True"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><Grid ClipToBounds="True">
+      <Border x:Name="ButtonGloss" IsHitTestVisible="False" Opacity="0" CornerRadius="8">
        <Border.Background>
-        <LinearGradientBrush x:Name="MetallicSweep" MappingMode="RelativeToBoundingBox" StartPoint="-1.2,0" EndPoint="-0.2,1">
+        <LinearGradientBrush x:Name="MetallicSweep" MappingMode="RelativeToBoundingBox" StartPoint="-1.4,0" EndPoint="-0.4,1">
          <GradientStop Color="#00FFFFFF" Offset="0"/>
-         <GradientStop Color="#18FFFFFF" Offset="0.34"/>
-         <GradientStop Color="#A8FFFFFF" Offset="0.47"/>
-         <GradientStop Color="#E6FFFFFF" Offset="0.5"/>
-         <GradientStop Color="#72FFFFFF" Offset="0.53"/>
-         <GradientStop Color="#12FFFFFF" Offset="0.66"/>
+         <GradientStop Color="#22FFFFFF" Offset="0.28"/>
+         <GradientStop Color="#78FFFFFF" Offset="0.43"/>
+         <GradientStop Color="#F2FFFFFF" Offset="0.5"/>
+         <GradientStop Color="#78FFFFFF" Offset="0.57"/>
+         <GradientStop Color="#22FFFFFF" Offset="0.72"/>
          <GradientStop Color="#00FFFFFF" Offset="1"/>
         </LinearGradientBrush>
        </Border.Background>
-      </Border></Grid></Border>
+      </Border>
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Grid></Border>
     <ControlTemplate.Triggers>
-     <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.24"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.12"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="StartPoint" From="-1.2,0" To="1.2,0" Duration="0:0:0.82"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="EndPoint" From="-0.2,1" To="2.2,1" Duration="0:0:0.82"/></Storyboard></BeginStoryboard></EventTrigger>
+     <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.24"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.12"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="StartPoint" From="-1.4,0" To="1.4,0" Duration="0:0:1.05"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="EndPoint" From="-0.4,1" To="2.4,1" Duration="0:0:1.05"/></Storyboard></BeginStoryboard></EventTrigger>
      <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.28"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></EventTrigger>
      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.4"/></Trigger>
     </ControlTemplate.Triggers>
@@ -116,9 +119,17 @@
       <Grid MinHeight="34">
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
-       <Border x:Name="SwitchTrack" Grid.Column="1" Width="46" Height="26" CornerRadius="13" Background="#FFFFFF" BorderBrush="#BDBDBD" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+       <Border x:Name="SwitchTrack" Grid.Column="1" Width="46" Height="26" CornerRadius="13" Background="#FFFFFF" BorderBrush="#BDBDBD" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Center" ClipToBounds="True">
+        <Grid ClipToBounds="True">
+         <Border x:Name="SwitchGloss" CornerRadius="13" Opacity="0" IsHitTestVisible="False">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+           <GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop Color="#BFFFFFFF" Offset="0.48"/><GradientStop Color="#00FFFFFF" Offset="1"/>
+          </LinearGradientBrush></Border.Background>
+          <Border.RenderTransform><TranslateTransform X="-46"/></Border.RenderTransform>
+         </Border>
          <Ellipse x:Name="SwitchThumb" Width="18" Height="18" Fill="#111111" HorizontalAlignment="Left" Margin="3"/>
-        </Border>
+        </Grid>
+       </Border>
       </Grid>
       <ControlTemplate.Triggers>
        <Trigger Property="IsChecked" Value="True">
@@ -183,14 +194,36 @@
      <TextBlock Text="PvZ ML" FontSize="25" FontWeight="Bold" Margin="0,0,0,30"/>
      
      <UniformGrid Columns="2" Rows="2" Margin="0,0,0,28">
-      <Button x:Name="StartProcessButton" Content="▶   Запустить процесс" Click="StartProcess_Click" Margin="0,0,8,8"/>
-      <Button x:Name="StopRecordingButton" Content="Ⅱ   Прервать записи" Click="StopRecording_Click" Margin="8,0,0,8"/>
-      <Button x:Name="StartRecordingButton" Content="●   Начать запись" Click="StartRecording_Click" Margin="0,8,8,0"/>
-      <Button x:Name="ShutdownButton" Content="■   Завершить работу" Click="Shutdown_Click" Margin="8,8,0,0"/>
+      <Button x:Name="StartProcessButton" Click="StartProcess_Click" Margin="0,0,8,8">
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M5,3 L15,9 L5,15 Z" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Запустить процесс" VerticalAlignment="Center"/></StackPanel>
+      </Button>
+      <Button x:Name="StopRecordingButton" Click="StopRecording_Click" Margin="8,0,0,8">
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M4,4 L14,4 L14,14 L4,14 Z" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Прервать записи" VerticalAlignment="Center"/></StackPanel>
+      </Button>
+      <Button x:Name="StartRecordingButton" Click="StartRecording_Click" Margin="0,8,8,0">
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse Width="13" Height="13" Fill="White" Margin="0,0,10,0"/><TextBlock Text="Начать запись" VerticalAlignment="Center"/></StackPanel>
+      </Button>
+      <Button x:Name="ShutdownButton" Click="Shutdown_Click" Margin="8,8,0,0">
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Path Data="M3,5 L13,5 L13,13 L3,13 Z M8,1 L8,5" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/><TextBlock Text="Завершить работу" VerticalAlignment="Center"/></StackPanel>
+      </Button>
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
-      <Border CornerRadius="7" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12" Height="10" SnapsToDevicePixels="True"><ProgressBar x:Name="OperationProgress" Height="10" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0" ClipToBounds="True"/></Border>
+      <Border CornerRadius="5" Background="#E8E8E8" ClipToBounds="True" Margin="0,18,0,12" Height="10" SnapsToDevicePixels="True">
+       <ProgressBar x:Name="OperationProgress" Height="10" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Foreground="#111111" Background="Transparent" BorderThickness="0" ClipToBounds="True">
+        <ProgressBar.Template>
+         <ControlTemplate TargetType="ProgressBar">
+          <Grid x:Name="PART_Track" ClipToBounds="True">
+           <Border Background="{TemplateBinding Background}" CornerRadius="5"/>
+           <Track x:Name="PART_TrackCore" IsDirectionReversed="False">
+            <Track.Thumb><Thumb Visibility="Collapsed"/></Track.Thumb>
+            <Track.Indicator><Border Background="{TemplateBinding Foreground}" CornerRadius="5"/></Track.Indicator>
+           </Track>
+          </Grid>
+         </ControlTemplate>
+        </ProgressBar.Template>
+       </ProgressBar>
+      </Border>
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
