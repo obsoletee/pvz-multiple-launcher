@@ -202,6 +202,20 @@ public partial class MainWindow : Window
         if (sender is not Canvas canvas)
             return;
 
+        if (LogPaperBackground is not null)
+        {
+            var movingPaper = ((System.Windows.Media.DrawingBrush)FindResource("PaperTexture")).Clone();
+            var paperTransform = new System.Windows.Media.TranslateTransform();
+            movingPaper.Transform = paperTransform;
+            LogPaperBackground.Fill = movingPaper;
+            paperTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+                new DoubleAnimation(0, 24, TimeSpan.FromSeconds(18))
+                { RepeatBehavior = RepeatBehavior.Forever });
+            paperTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+                new DoubleAnimation(0, 24, TimeSpan.FromSeconds(18))
+                { RepeatBehavior = RepeatBehavior.Forever });
+        }
+
         if (canvas.RenderTransform is not System.Windows.Media.TranslateTransform canvasDrift)
         {
             canvasDrift = new System.Windows.Media.TranslateTransform();
@@ -580,6 +594,16 @@ public partial class MainWindow : Window
                 FillBehavior = FillBehavior.Stop
             });
         OperationProgress.Value = value;
+        double targetWidth = OperationProgressTrack.ActualWidth * value / 100.0;
+        OperationProgressFill.BeginAnimation(FrameworkElement.WidthProperty, null);
+        OperationProgressFill.BeginAnimation(
+            FrameworkElement.WidthProperty,
+            new DoubleAnimation(OperationProgressFill.ActualWidth, targetWidth, TimeSpan.FromMilliseconds(320))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
+        OperationProgressFill.Width = targetWidth;
     }
 
     private void OperationProgress_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -599,15 +623,32 @@ public partial class MainWindow : Window
             MappingMode = System.Windows.Media.BrushMappingMode.RelativeToBoundingBox,
             GradientStops = new System.Windows.Media.GradientStopCollection
             {
-                new(System.Windows.Media.Colors.Black, 0.0),
-                new(System.Windows.Media.Colors.Black, 0.43),
-                new(System.Windows.Media.Color.FromArgb(150, 255, 255, 255), 0.50),
-                new(System.Windows.Media.Colors.Black, 0.57),
-                new(System.Windows.Media.Colors.Black, 1.0)
+                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.0),
+                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.36),
+                new(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.47),
+                new(System.Windows.Media.Color.FromArgb(220, 255, 255, 255), 0.50),
+                new(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.53),
+                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.64),
+                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 1.0)
             },
             RelativeTransform = new System.Windows.Media.TranslateTransform(-1, 0)
         };
-        OperationProgress.Foreground = brush;
+        OperationProgressFill.Background = brush;
+        UpdateProgressFillWidth();
+    }
+
+    private void OperationProgressTrack_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateProgressFillWidth();
+    }
+
+    private void UpdateProgressFillWidth()
+    {
+        if (OperationProgressTrack is null || OperationProgressFill is null || OperationProgress is null)
+            return;
+
+        OperationProgressFill.Width = OperationProgressTrack.ActualWidth *
+            Math.Clamp(OperationProgress.Value / 100.0, 0, 1);
     }
 
     private void SetOperationRunning(bool running)
@@ -617,7 +658,7 @@ public partial class MainWindow : Window
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
 
-        if (OperationProgress.Foreground is System.Windows.Media.LinearGradientBrush brush &&
+        if (OperationProgressFill.Background is System.Windows.Media.LinearGradientBrush brush &&
             brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
         {
             transform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
