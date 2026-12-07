@@ -61,11 +61,11 @@
        <Border.Background>
         <LinearGradientBrush x:Name="MetallicSweep" MappingMode="RelativeToBoundingBox" StartPoint="-1.4,0" EndPoint="-0.4,1">
          <GradientStop Color="#00FFFFFF" Offset="0"/>
-         <GradientStop Color="#22FFFFFF" Offset="0.28"/>
-         <GradientStop Color="#78FFFFFF" Offset="0.43"/>
-         <GradientStop Color="#F2FFFFFF" Offset="0.5"/>
-         <GradientStop Color="#78FFFFFF" Offset="0.57"/>
-         <GradientStop Color="#22FFFFFF" Offset="0.72"/>
+         <GradientStop Color="#18FFFFFF" Offset="0.28"/>
+         <GradientStop Color="#58FFFFFF" Offset="0.43"/>
+         <GradientStop Color="#A8FFFFFF" Offset="0.5"/>
+         <GradientStop Color="#58FFFFFF" Offset="0.57"/>
+         <GradientStop Color="#18FFFFFF" Offset="0.72"/>
          <GradientStop Color="#00FFFFFF" Offset="1"/>
         </LinearGradientBrush>
        </Border.Background>
