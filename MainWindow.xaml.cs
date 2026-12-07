@@ -240,24 +240,38 @@ public partial class MainWindow : Window
 
     private void CheatsEnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
-        // Checked/Unchecked may fire before the following panel is created by InitializeComponent.
-        if (CheatsSettingsPanel is null)
+        if (CheatsSettingsPanel is null || CheatsEnabledToggle is null)
             return;
 
-        AnimateSettingsToggle(CheatsEnabledToggle, animate: !_isLoadingSettings);
-        SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
-        ClearValidationErrors();
+        try
+        {
+            AnimateSettingsToggle(CheatsEnabledToggle, animate: !_isLoadingSettings);
+            SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
+            ClearValidationErrors();
+        }
+        catch (Exception exception)
+        {
+            App.WriteDiagnosticException("Переключатель читов", exception);
+            ShowToast("Ошибка переключателя. Подробности записаны в startup-error.log.", success: false);
+        }
     }
 
     private void ObsEnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
-        // Checked/Unchecked may fire before the following panel is created by InitializeComponent.
-        if (ObsSettingsPanel is null)
+        if (ObsSettingsPanel is null || ObsEnabledToggle is null)
             return;
 
-        AnimateSettingsToggle(ObsEnabledToggle, animate: !_isLoadingSettings);
-        SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
-        ClearValidationErrors();
+        try
+        {
+            AnimateSettingsToggle(ObsEnabledToggle, animate: !_isLoadingSettings);
+            SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
+            ClearValidationErrors();
+        }
+        catch (Exception exception)
+        {
+            App.WriteDiagnosticException("Переключатель OBS", exception);
+            ShowToast("Ошибка переключателя. Подробности записаны в startup-error.log.", success: false);
+        }
     }
 
     private static void SetSettingsPanelVisibility(Border panel, bool isVisible, bool animate)
