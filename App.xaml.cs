@@ -6,50 +6,57 @@ namespace PvzMultipleLauncher;
 
 public partial class App : Application
 {
-    private static readonly string ErrorLogPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "PvzMultipleLauncher",
-        "startup-error.log");
+    internal static string ErrorLogPath { get; } = Path.Combine(
+        AppContext.BaseDirectory,
+        "Logs",
+        "runtime-errors.log");
 
     public App()
     {
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        WriteException("WPF dispatcher exception", e.Exception);
+        WriteDiagnosticException("WPF dispatcher exception", e.Exception);
+        if (Current?.MainWindow is MainWindow window)
+            window.ReportRuntimeException("Необработанная ошибка интерфейса", e.Exception);
+        else
+            MessageBox.Show(
+                $"Произошла ошибка. Подробности записаны в файл:\\n{ErrorLogPath}\\n\\n{e.Exception.Message}",
+                "Ошибка приложения",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
 
-        MessageBox.Show(
-            $"Приложение не смогло запуститься. Подробности записаны в файл:\n{ErrorLogPath}\n\n{e.Exception}",
-            "Критическая ошибка запуска",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
-
+        // Показываем ошибку пользователю и сохраняем приложение запущенным.
         e.Handled = true;
-        Shutdown(1);
     }
 
     private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         if (e.ExceptionObject is Exception exception)
-            WriteException("AppDomain unhandled exception", exception);
+            WriteDiagnosticException("Fatal AppDomain exception", exception);
         else
-            WriteText($"[{DateTime.Now:O}] AppDomain unhandled exception: {e.ExceptionObject}");
+            WriteDiagnosticText($"[{DateTime.Now:O}] Fatal AppDomain exception: {e.ExceptionObject}");
+    }
+
+    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        WriteDiagnosticException("Unobserved task exception", e.Exception);
+        e.SetObserved();
+        if (Current?.MainWindow is MainWindow window)
+            Current.Dispatcher.BeginInvoke(new Action(() =>
+                window.ReportRuntimeException("Ошибка фоновой задачи", e.Exception)));
     }
 
     internal static void WriteDiagnosticException(string title, Exception exception)
     {
-        WriteText($"[{DateTime.Now:O}] {title}{Environment.NewLine}{exception}");
+        WriteDiagnosticText($"[{DateTime.Now:O}] {title}{Environment.NewLine}{exception}");
     }
 
-    private static void WriteException(string title, Exception exception)
-    {
-        WriteDiagnosticException(title, exception);
-    }
-
-    private static void WriteText(string message)
+    private static void WriteDiagnosticText(string message)
     {
         try
         {
@@ -61,7 +68,7 @@ public partial class App : Application
         }
         catch
         {
-            // Diagnostics must not cause another startup failure.
+            // Logging must never cause another application failure.
         }
     }
 }
