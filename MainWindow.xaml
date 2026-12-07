@@ -92,6 +92,20 @@
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <Style x:Key="LogTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TextBox">
+      <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" UseLayoutRounding="True">
+       <ScrollViewer x:Name="PART_ContentHost" Margin="2,1" Padding="{TemplateBinding Padding}" Background="Transparent" Focusable="False" VerticalAlignment="Stretch" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style TargetType="ScrollBar">
    <Setter Property="Width" Value="7"/>
    <Setter Property="Background" Value="Transparent"/>
@@ -191,7 +205,7 @@
        <Grid ClipToBounds="True"><ContentPresenter x:Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" Margin="0"/></Grid>
       </ControlTemplate>
      </TabControl.Template>
-     <TabItem Header="СТАРТ" Cursor="Hand"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
+     <TabItem Header="СТАРТ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
      <TextBlock Text="PvZ ML" FontSize="25" FontWeight="Bold" Margin="0,0,0,30"/>
      
      <UniformGrid Columns="2" Rows="2" Margin="0,0,0,28">
@@ -218,7 +232,7 @@
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
-    <TabItem Header="НАСТРОЙКИ" Cursor="Hand"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
+    <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
      <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" Padding="18,11" Margin="16,0,0,0"/></Grid>
      
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
@@ -271,63 +285,28 @@
       </StackPanel>
      </Border>
     </StackPanel></ScrollViewer></TabItem>
-    <TabItem Header="ЛОГИ" Cursor="Hand"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Скачать log" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
-     <Border Grid.Row="1" CornerRadius="12" BorderBrush="#DAD7D0" BorderThickness="1" ClipToBounds="True" Background="#FFFEFC">
-       <Grid>
-        <Rectangle x:Name="LogPaperBackground" Fill="{StaticResource PaperTexture}" Opacity="0.85"/>
+    <TabItem Header="ЛОГИ"><Grid Margin="20,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <Grid Margin="0,0,0,16" Cursor="Arrow"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Логи" FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Cursor="Arrow"/><Button Grid.Column="1" Content="Скачать логи" Click="DownloadLogs_Click" Padding="14,9" VerticalAlignment="Center"/></Grid>
+     <Border Grid.Row="1" Cursor="Arrow" CornerRadius="12" BorderBrush="#B8B5AC" BorderThickness="1" Background="#FFFFFF" SnapsToDevicePixels="True" UseLayoutRounding="True">
+       <Grid Background="Transparent" Cursor="Arrow">
+        <Rectangle x:Name="LogPaperBackground" Fill="{StaticResource PaperTexture}" Opacity="0.55" RadiusX="11" RadiusY="11" Margin="1"/>
         <Canvas x:Name="LogParticleCanvas" IsHitTestVisible="False" ClipToBounds="True" Loaded="LogParticleCanvas_Loaded" Panel.ZIndex="0">
-         <Line X1="64" Y1="54" X2="186" Y2="136" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="186" Y1="136" X2="327" Y2="77" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="327" Y1="77" X2="463" Y2="198" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="463" Y1="198" X2="620" Y2="90" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="620" Y1="90" X2="776" Y2="156" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="776" Y1="156" X2="941" Y2="66" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="941" Y1="66" X2="1108" Y2="188" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="128" Y1="319" X2="286" Y2="431" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="286" Y1="431" X2="436" Y2="338" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="436" Y1="338" X2="599" Y2="479" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="599" Y1="479" X2="757" Y2="361" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="757" Y1="361" X2="897" Y2="448" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="897" Y1="448" X2="1050" Y2="330" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="1050" Y1="330" X2="1176" Y2="506" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="357" Y1="238" X2="697" Y2="258" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="697" Y1="258" X2="988" Y2="228" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="988" Y1="228" X2="1150" Y2="73" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="64" Y1="54" X2="128" Y2="319" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="186" Y1="136" X2="286" Y2="431" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="327" Y1="77" X2="436" Y2="338" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="463" Y1="198" X2="599" Y2="479" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="620" Y1="90" X2="697" Y2="258" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="776" Y1="156" X2="757" Y2="361" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="941" Y1="66" X2="988" Y2="228" Stroke="#30383D44" StrokeThickness="1"/>
-         <Line X1="1108" Y1="188" X2="1050" Y2="330" Stroke="#30383D44" StrokeThickness="1"/>
-        <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="55" Canvas.Top="45"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="180" Canvas.Top="130"/>
-        <Ellipse Width="24" Height="24" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="315" Canvas.Top="65"/>
-        <Ellipse Width="16" Height="16" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="455" Canvas.Top="190"/>
-        <Ellipse Width="20" Height="20" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="610" Canvas.Top="80"/>
-        <Ellipse Width="13" Height="13" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="770" Canvas.Top="150"/>
-        <Ellipse Width="22" Height="22" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="930" Canvas.Top="55"/>
-        <Ellipse Width="17" Height="17" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1100" Canvas.Top="180"/>
-        <Ellipse Width="14" Height="14" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="120" Canvas.Top="310"/>
-        <Ellipse Width="22" Height="22" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="275" Canvas.Top="420"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="430" Canvas.Top="330"/>
-        <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="590" Canvas.Top="470"/>
-        <Ellipse Width="24" Height="24" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="745" Canvas.Top="350"/>
-        <Ellipse Width="14" Height="14" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="890" Canvas.Top="440"/>
-        <Ellipse Width="20" Height="20" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1040" Canvas.Top="320"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1170" Canvas.Top="500"/>
-        <Ellipse Width="15" Height="15" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="350" Canvas.Top="230"/>
-        <Ellipse Width="11" Height="11" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="690" Canvas.Top="250"/>
-        <Ellipse Width="16" Height="16" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="980" Canvas.Top="220"/>
-        <Ellipse Width="13" Height="13" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="520" Canvas.Top="540"/>
-        <Ellipse Width="20" Height="20" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="80" Canvas.Top="520"/>
-        <Ellipse Width="12" Height="12" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="830" Canvas.Top="30"/>
-        <Ellipse Width="25" Height="25" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="1140" Canvas.Top="60"/>
-        <Ellipse Width="18" Height="18" Fill="#0B21262B" Stroke="#22383D44" StrokeThickness="1" Opacity="0.42" Canvas.Left="220" Canvas.Top="250"/>
-       </Canvas>
-        <TextBox x:Name="LogTextBlock" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
+         <Canvas x:Name="WireframeMain" Width="1200" Height="600" Canvas.Left="0" Canvas.Top="0" RenderTransformOrigin="0.5,0.5" Opacity="0.32">
+          <Path Data="M 28,115 L 155,42 L 310,78 L 430,24 L 565,92 L 720,38 L 875,105 L 1035,45 L 1170,130 L 1120,275 L 1175,430 L 1030,555 L 865,500 L 710,575 L 555,510 L 395,570 L 245,500 L 75,555 L 30,390 L 90,245 Z M 28,115 L 245,220 L 430,24 M 155,42 L 245,220 L 310,78 M 310,78 L 395,260 L 565,92 M 430,24 L 545,245 L 720,38 M 565,92 L 710,265 L 875,105 M 720,38 L 855,250 L 1035,45 M 875,105 L 1030,275 L 1170,130 M 1035,45 L 1030,275 L 1120,275 M 1170,130 L 1030,275 L 1175,430 M 1120,275 L 855,250 L 1030,275 M 1030,275 L 865,500 L 1175,430 M 1175,430 L 1030,555 L 865,500 M 865,500 L 710,575 L 710,265 M 710,575 L 555,510 L 545,245 M 555,510 L 395,570 L 395,260 M 395,570 L 245,500 L 245,220 M 245,500 L 75,555 L 90,245 M 75,555 L 30,390 L 245,220 M 30,390 L 90,245 L 28,115 M 90,245 L 245,220 L 395,260 L 545,245 L 710,265 L 855,250 L 1030,275 M 245,220 L 310,78 M 395,260 L 430,24 M 545,245 L 565,92 M 710,265 L 720,38 M 855,250 L 875,105 M 90,245 L 395,260 M 245,220 L 545,245 M 395,260 L 710,265 M 545,245 L 855,250 M 710,265 L 1030,275 M 155,42 L 75,555 M 430,24 L 395,570 M 720,38 L 710,575 M 1035,45 L 1030,555" Stroke="#805D7894" StrokeThickness="1.25" StrokeLineJoin="Round" Fill="Transparent"/>
+          <Ellipse Canvas.Left="22" Canvas.Top="109" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="149" Canvas.Top="36" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="304" Canvas.Top="72" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="424" Canvas.Top="18" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="559" Canvas.Top="86" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="704" Canvas.Top="259" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="1024" Canvas.Top="269" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="1169" Canvas.Top="424" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="859" Canvas.Top="494" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="389" Canvas.Top="564" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+          <Ellipse Canvas.Left="69" Canvas.Top="549" Width="12" Height="12" Stroke="#805D7894" StrokeThickness="1.2" Fill="#10FFFFFF"/>
+         </Canvas>
+        </Canvas>
+        <TextBox x:Name="LogTextBlock" Style="{StaticResource LogTextBoxStyle}" Panel.ZIndex="2" Height="Auto" MinHeight="0" VerticalContentAlignment="Stretch" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="False" Focusable="True" IsTabStop="False" IsHitTestVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent" Padding="16" FontFamily="Consolas" FontSize="12" Foreground="#222222" Cursor="Arrow" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
        </Grid>
       </Border>
     </Grid></TabItem>

@@ -199,72 +199,65 @@ public partial class MainWindow : Window
 
     private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
     {
-        if (sender is not Canvas canvas)
+        if (sender is not Canvas)
             return;
 
-        if (LogPaperBackground is not null)
-        {
-            var movingPaper = ((System.Windows.Media.DrawingBrush)FindResource("PaperTexture")).Clone();
-            var paperTransform = new System.Windows.Media.TranslateTransform();
-            movingPaper.Transform = paperTransform;
-            LogPaperBackground.Fill = movingPaper;
-            paperTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
-                new DoubleAnimation(0, 24, TimeSpan.FromSeconds(18))
-                { RepeatBehavior = RepeatBehavior.Forever });
-            paperTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
-                new DoubleAnimation(0, 24, TimeSpan.FromSeconds(18))
-                { RepeatBehavior = RepeatBehavior.Forever });
-        }
+        AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
+    }
 
-        if (canvas.RenderTransform is not System.Windows.Media.TranslateTransform canvasDrift)
-        {
-            canvasDrift = new System.Windows.Media.TranslateTransform();
-            canvas.RenderTransform = canvasDrift;
-        }
+    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels)
+    {
+        shape.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
 
-        canvasDrift.X = 0;
-        canvasDrift.Y = 0;
-        canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
-            new DoubleAnimation(0, 34, TimeSpan.FromSeconds(42))
-            { RepeatBehavior = RepeatBehavior.Forever });
-        canvasDrift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
-            new DoubleAnimation(0, 34, TimeSpan.FromSeconds(42))
-            { RepeatBehavior = RepeatBehavior.Forever });
+        var rotation = new System.Windows.Media.RotateTransform();
+        var perspective = new System.Windows.Media.ScaleTransform();
+        var horizontalDrift = new System.Windows.Media.TranslateTransform();
+        var verticalDrift = new System.Windows.Media.TranslateTransform();
+        var transform = new System.Windows.Media.TransformGroup();
+        transform.Children.Add(rotation);
+        transform.Children.Add(perspective);
+        transform.Children.Add(horizontalDrift);
+        transform.Children.Add(verticalDrift);
+        shape.RenderTransform = transform;
 
-        var durations = new[] { 31.0, 37.0, 43.0, 49.0, 55.0 };
-        var distances = new[] { (x: 10.0, y: 7.0), (x: -12.0, y: -8.0), (x: 9.0, y: 11.0), (x: -10.0, y: 8.0), (x: 13.0, y: -9.0) };
+        rotation.BeginAnimation(
+            System.Windows.Media.RotateTransform.AngleProperty,
+            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(rotationSeconds))
+            {
+                RepeatBehavior = RepeatBehavior.Forever
+            });
 
-        for (int i = 0; i < canvas.Children.Count; i++)
-        {
-            if (canvas.Children[i] is not System.Windows.Shapes.Ellipse particle)
-                continue;
+        perspective.BeginAnimation(
+            System.Windows.Media.ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.82, 1.0, TimeSpan.FromSeconds(rotationSeconds * 0.45))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            });
 
-            var drift = new System.Windows.Media.TranslateTransform();
-            particle.RenderTransform = drift;
-            particle.Opacity = 0.34;
-            var distance = distances[i % distances.Length];
-            var duration = durations[i % durations.Length];
-            drift.BeginAnimation(
-                System.Windows.Media.TranslateTransform.XProperty,
-                new DoubleAnimation(-distance.x, distance.x, TimeSpan.FromSeconds(duration))
-                {
-                    AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever
-                });
-            drift.BeginAnimation(
-                System.Windows.Media.TranslateTransform.YProperty,
-                new DoubleAnimation(-distance.y, distance.y, TimeSpan.FromSeconds(duration * 0.8))
-                {
-                    AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever
-                });
-            particle.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0.16, 0.46, TimeSpan.FromSeconds(duration * 0.7))
-                {
-                    AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever
-                });
-        }
+        verticalDrift.BeginAnimation(
+            System.Windows.Media.TranslateTransform.YProperty,
+            new DoubleAnimation(-driftPixels, driftPixels, TimeSpan.FromSeconds(88))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+
+        horizontalDrift.BeginAnimation(
+            System.Windows.Media.TranslateTransform.XProperty,
+            new DoubleAnimation(-driftPixels * 1.5, driftPixels * 1.5, TimeSpan.FromSeconds(116))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+
+        shape.BeginAnimation(
+            UIElement.OpacityProperty,
+            new DoubleAnimation(0.25, 0.39, TimeSpan.FromSeconds(rotationSeconds * 0.18))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            });
     }
 
     private void CheatsEnabledToggle_Changed(object sender, RoutedEventArgs e)
