@@ -526,6 +526,29 @@ public partial class MainWindow : Window
 
     private void NavigateLogs_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 2;
 
+    private void NavigateHelp_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 3;
+
+    private void HelpLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string address } ||
+            !Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            return;
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = uri.AbsoluteUri,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception exception)
+        {
+            ShowToast($"Не удалось открыть ссылку: {exception.Message}", success: false);
+        }
+    }
+
     private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(e.Source, MainTabs)) return;
@@ -533,6 +556,7 @@ public partial class MainWindow : Window
         StartNavButton.Tag = MainTabs.SelectedIndex == 0 ? "Active" : null;
         SettingsNavButton.Tag = MainTabs.SelectedIndex == 1 ? "Active" : null;
         LogsNavButton.Tag = MainTabs.SelectedIndex == 2 ? "Active" : null;
+        HelpNavButton.Tag = MainTabs.SelectedIndex == 3 ? "Active" : null;
 
         MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
         MainTabs.Opacity = 0;
