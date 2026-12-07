@@ -202,7 +202,7 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(WireframeMain, rotationSeconds: 240, driftPixels: 3);
+        AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
     }
 
     private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels)
@@ -211,11 +211,13 @@ public partial class MainWindow : Window
 
         var rotation = new System.Windows.Media.RotateTransform();
         var perspective = new System.Windows.Media.ScaleTransform();
-        var drift = new System.Windows.Media.TranslateTransform();
+        var horizontalDrift = new System.Windows.Media.TranslateTransform();
+        var verticalDrift = new System.Windows.Media.TranslateTransform();
         var transform = new System.Windows.Media.TransformGroup();
         transform.Children.Add(rotation);
         transform.Children.Add(perspective);
-        transform.Children.Add(drift);
+        transform.Children.Add(horizontalDrift);
+        transform.Children.Add(verticalDrift);
         shape.RenderTransform = transform;
 
         rotation.BeginAnimation(
@@ -233,9 +235,17 @@ public partial class MainWindow : Window
                 RepeatBehavior = RepeatBehavior.Forever
             });
 
-        drift.BeginAnimation(
+        verticalDrift.BeginAnimation(
             System.Windows.Media.TranslateTransform.YProperty,
-            new DoubleAnimation(-driftPixels, driftPixels, TimeSpan.FromSeconds(rotationSeconds * 0.32))
+            new DoubleAnimation(-driftPixels, driftPixels, TimeSpan.FromSeconds(88))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+
+        horizontalDrift.BeginAnimation(
+            System.Windows.Media.TranslateTransform.XProperty,
+            new DoubleAnimation(-driftPixels * 1.5, driftPixels * 1.5, TimeSpan.FromSeconds(116))
             {
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever
