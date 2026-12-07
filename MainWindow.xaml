@@ -337,6 +337,7 @@
         <Button Content="Скачать Sandboxie Plus — официальный GitHub" Tag="https://github.com/sandboxie-plus/Sandboxie/releases/latest" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Скачать OBS Studio — официальный сайт" Tag="https://obsproject.com/download" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Скачать архив PvZ_Toolkit_v1.22.0.zip" Tag="https://github.com/lmintlcx/pvztoolkit/releases/download/v1.22.0/PvZ_Toolkit_v1.22.0.zip" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Скачать Plants vs. Zombies для Windows" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10"/>
        </StackPanel>
 
@@ -378,9 +379,9 @@
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
         <StackPanel>
          <TextBlock Text="Шаг 1. Скачайте релиз v1.22.0" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
-         <TextBlock Text="Откройте релиз PvZ Toolkit v1.22.0 на GitHub. В разделе Assets выберите готовый архив/исполняемый файл для Windows, если он опубликован в этом релизе. Не скачивайте Source code, если в Assets есть готовая сборка. Распакуйте архив в постоянную папку, например C:\Games\PvZ Toolkit." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Откройте релиз PvZ Toolkit v1.22.0 и скачайте PvZ_Toolkit_v1.22.0.zip из Assets. Это готовая сборка; Source code скачивать не нужно. Распакуйте архив в постоянную папку, например C:\Games\PvZ Toolkit." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
          <TextBlock Text="Шаг 2. Найдите исполняемый файл" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
-         <TextBlock Text="В настройках лаунчера включите переключатель «Читы (PvZ Toolkit / PvZ Tools)» и укажите путь к EXE-файлу инструмента. Название EXE зависит от содержимого конкретного релиза — выбирайте фактический исполняемый файл из распакованной папки. Если Toolkit вам не нужен, оставьте переключатель выключенным и пропустите этот раздел." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="В настройках лаунчера включите переключатель «Читы (PvZ Toolkit / PvZ Tools)» и укажите путь к EXE-файлу инструмента. В архиве v1.22.0 исполняемый файл называется pvztoolkit.exe. Укажите путь именно к нему. Если Toolkit вам не нужен, оставьте переключатель выключенным и пропустите этот раздел." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
          <TextBlock Text="Шаг 3. Не запускайте Toolkit отдельно перед лаунчером" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
          <TextBlock Text="При подготовке процесса лаунчер запускает указанный EXE через Sandboxie отдельно для каждой созданной песочницы. Поэтому вручную открывать один экземпляр Toolkit заранее не требуется." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
         </StackPanel>
@@ -406,7 +407,16 @@
         <TextBlock Text="МЕСТО ДЛЯ СКРИНШОТА 04  •  Установленный OBS Studio и окно «Tools → WebSocket Server Settings». Показать, что obs-websocket встроен в актуальную версию OBS." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
        </Border>
 
-       <TextBlock Text="06  •  НАСТРОЙКА PVZ MULTIPLE LAUNCHER" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <TextBlock Text="06  •  РАСПАКОВКА ЛАУНЧЕРА" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,22">
+        <StackPanel>
+         <TextBlock Text="Если вы получили приложение в ZIP-архиве, распакуйте архив целиком в постоянную папку, например C:\\Games\\PvZ Multiple Launcher. Не запускайте EXE прямо из архива и не копируйте отдельно только один EXE-файл: рядом с ним могут находиться необходимые файлы сборки." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Запустите PvzMultipleLauncher.exe. При первом запуске приложение автоматически создаст config.json рядом с исполняемым файлом. В этом файле хранятся пути, количество копий и параметры OBS. Не удаляйте его, если хотите сохранить настройки. Если переносите лаунчер в другую папку, переносите всю папку целиком вместе с config.json." FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,12,0,0"/>
+         <TextBlock Text="Если Windows показывает предупреждение SmartScreen, сначала убедитесь, что архив получен из доверенного источника. Не отключайте защиту Windows только ради запуска неизвестного файла." FontSize="12" Foreground="#77736D" TextWrapping="Wrap" Margin="0,12,0,0"/>
+        </StackPanel>
+       </Border>
+
+       <TextBlock Text="07  •  НАСТРОЙКА PVZ MULTIPLE LAUNCHER" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
         <StackPanel>
          <TextBlock Text="Откройте вкладку «Настройки» и заполните поля сверху вниз." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
