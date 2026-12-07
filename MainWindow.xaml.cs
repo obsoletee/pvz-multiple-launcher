@@ -131,16 +131,14 @@ public partial class MainWindow : Window
 
         bool isOn = toggle.IsChecked == true;
         var trackBrush = new System.Windows.Media.SolidColorBrush(
-            animate
-                ? (isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White)
-                : (isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black));
+            isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White);
         var thumbBrush = new System.Windows.Media.SolidColorBrush(
-            animate
-                ? (isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black)
-                : (isOn ? System.Windows.Media.Colors.Black : System.Windows.Media.Colors.White));
+            isOn ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black);
 
         track.Background = trackBrush;
-        track.BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Black);
+        track.BorderBrush = new System.Windows.Media.SolidColorBrush(isOn
+            ? System.Windows.Media.Colors.Black
+            : System.Windows.Media.Color.FromRgb(189, 189, 189));
         thumb.Fill = thumbBrush;
 
         if (thumb.RenderTransform is not System.Windows.Media.TranslateTransform transform)
@@ -188,7 +186,7 @@ public partial class MainWindow : Window
 
             var drift = new System.Windows.Media.TranslateTransform();
             particle.RenderTransform = drift;
-            particle.Opacity = 0.72;
+            particle.Opacity = 0.34;
             var distance = distances[i % distances.Length];
             var duration = durations[i % durations.Length];
             drift.BeginAnimation(
@@ -206,7 +204,7 @@ public partial class MainWindow : Window
                     RepeatBehavior = RepeatBehavior.Forever
                 });
             particle.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0.32, 0.82, TimeSpan.FromSeconds(duration * 0.7))
+                new DoubleAnimation(0.16, 0.46, TimeSpan.FromSeconds(duration * 0.7))
                 {
                     AutoReverse = true,
                     RepeatBehavior = RepeatBehavior.Forever
@@ -443,6 +441,12 @@ public partial class MainWindow : Window
         fade.Completed += (_, _) => ToastBorder.Visibility = Visibility.Collapsed;
         ToastBorder.BeginAnimation(UIElement.OpacityProperty, fade);
     }
+
+    private void NavigateStart_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 0;
+
+    private void NavigateSettings_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 1;
+
+    private void NavigateLogs_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 2;
 
     private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
