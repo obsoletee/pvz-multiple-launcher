@@ -237,7 +237,7 @@ public partial class MainWindow : Window
 
         shape.BeginAnimation(
             UIElement.OpacityProperty,
-            new DoubleAnimation(0.08, 0.17, TimeSpan.FromSeconds(rotationSeconds * 0.18))
+            new DoubleAnimation(0.34, 0.52, TimeSpan.FromSeconds(rotationSeconds * 0.18))
             {
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
