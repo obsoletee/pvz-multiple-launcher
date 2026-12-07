@@ -56,7 +56,7 @@
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Background" Value="#111111"/><Setter Property="BorderBrush" Value="#111111"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="18,13"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5" ClipToBounds="True"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><Grid ClipToBounds="True">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="0" RenderTransformOrigin="0.5,0.5" ClipToBounds="True"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><Grid ClipToBounds="True">
       <Border x:Name="ButtonGloss" IsHitTestVisible="False" Opacity="0" CornerRadius="8">
        <Border.Background>
         <LinearGradientBrush x:Name="MetallicSweep" MappingMode="RelativeToBoundingBox" StartPoint="-1.4,0" EndPoint="-0.4,1">
@@ -70,7 +70,7 @@
         </LinearGradientBrush>
        </Border.Background>
       </Border>
-      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
      </Grid></Border>
     <ControlTemplate.Triggers>
      <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.24"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.12"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="StartPoint" From="-1.4,0" To="1.4,0" Duration="0:0:1.05"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="EndPoint" From="-0.4,1" To="2.4,1" Duration="0:0:1.05"/></Storyboard></BeginStoryboard></EventTrigger>
@@ -216,8 +216,11 @@
           <Grid x:Name="PART_Track" ClipToBounds="True">
            <Border Background="{TemplateBinding Background}" CornerRadius="5"/>
            <Track x:Name="PART_TrackCore" IsDirectionReversed="False">
-            <Track.Thumb><Thumb Visibility="Collapsed"/></Track.Thumb>
-            <Track.Indicator><Border Background="{TemplateBinding Foreground}" CornerRadius="5"/></Track.Indicator>
+            <Track.Thumb>
+             <Thumb Background="{TemplateBinding Foreground}">
+              <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{TemplateBinding Background}" CornerRadius="5"/></ControlTemplate></Thumb.Template>
+             </Thumb>
+            </Track.Thumb>
            </Track>
           </Grid>
          </ControlTemplate>
