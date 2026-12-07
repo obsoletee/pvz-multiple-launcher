@@ -2,6 +2,7 @@ namespace PvzMultipleLauncher.Models;
 
 public class LauncherConfig
 {
+    public double LaunchDelay { get; set; } = 3.0;
     public SandboxieSettings Sandboxie { get; set; } = new();
     public GameSettings Game { get; set; } = new();
     public CheatsSettings Cheats { get; set; } = new();
@@ -18,24 +19,24 @@ public class GameSettings
 {
     public string Executable { get; set; } = "";
     public int Instances { get; set; } = 10;
-    public int LaunchDelay { get; set; } = 1000;
+    public double LaunchDelay { get; set; } = 3.0;
 }
 
 public class CheatsSettings
 {
     public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
-    public int LaunchDelay { get; set; } = 3000;
+    public double LaunchDelay { get; set; } = 3.0;
 }
 
 public class ObsSettings
 {
     public bool Enabled { get; set; } = false;
     public string Executable { get; set; } = "";
-    public int LaunchDelay { get; set; } = 3000;
-    public int BatchSize { get; set; } = 3;
+    public double LaunchDelay { get; set; } = 3.0;
+    public int BatchSize { get; set; } = 1;
     public int BasePort { get; set; } = 4455;
-    public string Password { get; set; } = "";
+    public string Password { get; set; } = System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 100_000_000).ToString("D8", System.Globalization.CultureInfo.InvariantCulture);
     public string RecordingPath { get; set; } = "./rec";
     public string Format { get; set; } = "hybrid_mp4";
     public int Width { get; set; } = 1440;

@@ -71,7 +71,7 @@ public sealed class GameService
             onInstanceCompleted?.Invoke(result);
 
             if (index < sandboxNames.Count - 1 && _gameSettings.LaunchDelay > 0)
-                await Task.Delay(_gameSettings.LaunchDelay, cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(_gameSettings.LaunchDelay), cancellationToken);
         }
 
         return results;
