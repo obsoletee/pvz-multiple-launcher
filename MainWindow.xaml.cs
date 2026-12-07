@@ -36,6 +36,7 @@ public partial class MainWindow : Window
 
         LoadSettings();
         AddLog("Приложение запущено.");
+        AddLog($"Файл runtime-ошибок: {App.ErrorLogPath}");
     }
 
     private void LoadSettings()
@@ -251,8 +252,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            App.WriteDiagnosticException("Переключатель читов", exception);
-            ShowToast("Ошибка переключателя. Подробности записаны в startup-error.log.", success: false);
+            ReportRuntimeException("Ошибка переключателя читов", exception);
         }
     }
 
@@ -269,8 +269,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            App.WriteDiagnosticException("Переключатель OBS", exception);
-            ShowToast("Ошибка переключателя. Подробности записаны в startup-error.log.", success: false);
+            ReportRuntimeException("Ошибка переключателя OBS", exception);
         }
     }
 
@@ -470,6 +469,13 @@ public partial class MainWindow : Window
         SandboxiePathError.Text = SandboxRootError.Text = GamePathError.Text = CheatsPathError.Text = ObsPathError.Text = RecordingPathError.Text = GameInstancesError.Text = LaunchDelayError.Text = ObsPortError.Text = ObsBatchSizeError.Text = string.Empty;
     }
 
+    internal void ReportRuntimeException(string title, Exception exception)
+    {
+        App.WriteDiagnosticException(title, exception);
+        AddLog($"ОШИБКА: {title}{Environment.NewLine}{exception}");
+        ShowToast($"{title}: {exception.Message}", success: false);
+    }
+
     private void ShowToast(string message, bool success)
     {
         _toastTimer.Stop();
@@ -539,7 +545,7 @@ public partial class MainWindow : Window
         _lastLogMessage = message;
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         LogTextBlock.Text += line + Environment.NewLine;
-        LogScrollViewer.ScrollToTop();
+        LogScrollViewer.ScrollToBottom();
         if (_isOperationRunning) ProgressStageText.Text = message;
     }
 
