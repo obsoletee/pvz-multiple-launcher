@@ -410,7 +410,7 @@
        <TextBlock Text="06  •  РАСПАКОВКА ЛАУНЧЕРА" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,22">
         <StackPanel>
-         <TextBlock Text="Если вы получили приложение в ZIP-архиве, распакуйте архив целиком в постоянную папку, например C:\\Games\\PvZ Multiple Launcher. Не запускайте EXE прямо из архива и не копируйте отдельно только один EXE-файл: рядом с ним могут находиться необходимые файлы сборки." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Если вы получили приложение в ZIP-архиве, распакуйте архив целиком в постоянную папку, например C:\Games\PvZ Multiple Launcher. Не запускайте EXE прямо из архива и не копируйте отдельно только один EXE-файл: рядом с ним могут находиться необходимые файлы сборки." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
          <TextBlock Text="Запустите PvzMultipleLauncher.exe. При первом запуске приложение автоматически создаст config.json рядом с исполняемым файлом. В этом файле хранятся пути, количество копий и параметры OBS. Не удаляйте его, если хотите сохранить настройки. Если переносите лаунчер в другую папку, переносите всю папку целиком вместе с config.json." FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,12,0,0"/>
          <TextBlock Text="Если Windows показывает предупреждение SmartScreen, сначала убедитесь, что архив получен из доверенного источника. Не отключайте защиту Windows только ради запуска неизвестного файла." FontSize="12" Foreground="#77736D" TextWrapping="Wrap" Margin="0,12,0,0"/>
         </StackPanel>
