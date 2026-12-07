@@ -202,7 +202,7 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(WireframeMain, rotationSeconds: 180, driftPixels: 4);
+        AnimateLogWireframe(WireframeMain, rotationSeconds: 240, driftPixels: 3);
     }
 
     private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels)
@@ -210,9 +210,11 @@ public partial class MainWindow : Window
         shape.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
 
         var rotation = new System.Windows.Media.RotateTransform();
+        var perspective = new System.Windows.Media.ScaleTransform();
         var drift = new System.Windows.Media.TranslateTransform();
         var transform = new System.Windows.Media.TransformGroup();
         transform.Children.Add(rotation);
+        transform.Children.Add(perspective);
         transform.Children.Add(drift);
         shape.RenderTransform = transform;
 
@@ -220,6 +222,14 @@ public partial class MainWindow : Window
             System.Windows.Media.RotateTransform.AngleProperty,
             new DoubleAnimation(0, 360, TimeSpan.FromSeconds(rotationSeconds))
             {
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+
+        perspective.BeginAnimation(
+            System.Windows.Media.ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.82, 1.0, TimeSpan.FromSeconds(rotationSeconds * 0.45))
+            {
+                AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever
             });
 
