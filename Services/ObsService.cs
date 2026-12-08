@@ -136,7 +136,7 @@ public sealed class ObsService
                     await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
                     log?.Invoke($"OBS {name}: команда StartRecord отправлена.");
                 }
-                catch (Exception qsvError)
+                catch (Exception qsvError) when (qsvError is not OperationCanceledException)
                 {
                     var encoder = await client.CallAsync("GetProfileParameter", new
                     {
@@ -339,9 +339,20 @@ public sealed class ObsService
         query.ArgumentList.Add(box);
         query.ArgumentList.Add("OpenFilePath");
         using var process = Process.Start(query) ?? throw new InvalidOperationException("Не удалось проверить OpenFilePath Sandboxie.");
-        string output = await process.StandardOutput.ReadToEndAsync(token);
-        string error = await process.StandardError.ReadToEndAsync(token);
-        await process.WaitForExitAsync(token);
+        string output;
+        string error;
+        try
+        {
+            output = await process.StandardOutput.ReadToEndAsync(token);
+            error = await process.StandardError.ReadToEndAsync(token);
+            await process.WaitForExitAsync(token);
+        }
+        catch (OperationCanceledException)
+        {
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch { /* Процесс мог завершиться одновременно с отменой. */ }
+            throw;
+        }
         if (process.ExitCode != 0) throw new InvalidOperationException($"SbieIni query завершился с кодом {process.ExitCode}: {error}");
         string Normalize(string value) => value.Trim().Replace("/", "\\").TrimEnd('\\').ToLowerInvariant();
         if (output.Split(["\\r\\n", "\\n"], StringSplitOptions.RemoveEmptyEntries)
@@ -357,7 +368,16 @@ public sealed class ObsService
         foreach (string arg in new[] { "append", box, "OpenFilePath", rule })
             append.ArgumentList.Add(arg);
         using var appendProcess = Process.Start(append) ?? throw new InvalidOperationException("Не удалось добавить OpenFilePath Sandboxie.");
-        await appendProcess.WaitForExitAsync(token);
+        try
+        {
+            await appendProcess.WaitForExitAsync(token);
+        }
+        catch (OperationCanceledException)
+        {
+            try { if (!appendProcess.HasExited) appendProcess.Kill(entireProcessTree: true); }
+            catch { /* Процесс мог завершиться одновременно с отменой. */ }
+            throw;
+        }
         if (appendProcess.ExitCode != 0)
             throw new InvalidOperationException($"Не удалось разрешить OBS доступ к папке записей для {box}. {error}");
     }
