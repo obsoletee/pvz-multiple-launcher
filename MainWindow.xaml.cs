@@ -1243,7 +1243,7 @@ public partial class MainWindow : Window
 
             SetStatus("Завершение", "Остановка игры, читов и OBS");
             var sandboxieService = new SandboxieService(_config.Sandboxie);
-            await sandboxieService.CheckInstallationAsync();
+            await sandboxieService.CheckInstallationAsync(token);
             await sandboxieService.StopProcessesAsync(names, AddLog, token);
 
             SetProgress(100);
