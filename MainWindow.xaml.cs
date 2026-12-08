@@ -837,8 +837,7 @@ public partial class MainWindow : Window
     private void StartTile_MouseLeave(object sender, MouseEventArgs e)
     {
         if (sender is not Button tile ||
-            tile.Template.FindName("TileFrame", tile) is not Border frame ||
-            frame.RenderTransform is not System.Windows.Media.SkewTransform skew)
+            GetStartTileSkewTransform(tile) is not System.Windows.Media.SkewTransform skew)
             return;
 
         AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleXProperty, 0);
@@ -848,8 +847,7 @@ public partial class MainWindow : Window
     private static void UpdateStartTileTilt(Button tile, Point point)
     {
         if (tile.ActualWidth <= 0 || tile.ActualHeight <= 0 ||
-            tile.Template.FindName("TileFrame", tile) is not Border frame ||
-            frame.RenderTransform is not System.Windows.Media.SkewTransform skew)
+            GetStartTileSkewTransform(tile) is not System.Windows.Media.SkewTransform skew)
             return;
 
         double horizontal = (point.X / tile.ActualWidth - 0.5) * 2;
@@ -857,6 +855,23 @@ public partial class MainWindow : Window
 
         AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleXProperty, -vertical * 2.2);
         AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleYProperty, horizontal * 2.2);
+    }
+
+    private static System.Windows.Media.SkewTransform? GetStartTileSkewTransform(Button tile)
+    {
+        if (tile.Template.FindName("TileFrame", tile) is not Border frame ||
+            frame.RenderTransform is not System.Windows.Media.SkewTransform skew)
+            return null;
+
+        // WPF may freeze Freezable objects created by a control template.
+        // Replace the template instance with a mutable transform before animating it.
+        if (skew.IsFrozen)
+        {
+            skew = new System.Windows.Media.SkewTransform(skew.AngleX, skew.AngleY);
+            frame.RenderTransform = skew;
+        }
+
+        return skew;
     }
 
     private static void AnimateTileTransform(System.Windows.Media.SkewTransform transform,
