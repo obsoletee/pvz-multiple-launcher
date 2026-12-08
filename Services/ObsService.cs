@@ -77,6 +77,10 @@ public sealed class ObsService
                     log?.Invoke($"OBS {name}: полностью подготовлен; запись пока не запускалась.");
                     return new ObsInstanceResult(name, true, null);
                 }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     log?.Invoke($"OBS {name}: ошибка подготовки — {ex.Message}");
@@ -168,6 +172,10 @@ public sealed class ObsService
 
                 throw new TimeoutException("OBS не подтвердил запуск записи за 30 секунд.");
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 log?.Invoke($"OBS {name}: не удалось запустить запись — {ex.Message}");
@@ -241,6 +249,10 @@ public sealed class ObsService
                 log?.Invoke($"{name}: видео сохранено — {target} ({file.Length / 1024d / 1024d:F2} MB)");
                 return new ObsInstanceResult(name, true, null, target);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 log?.Invoke($"OBS {name}: ошибка остановки/сохранения — {ex.Message}");
@@ -295,7 +307,13 @@ public sealed class ObsService
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
         try { await process.WaitForExitAsync(timeout.Token); }
-        catch (OperationCanceledException) when (!token.IsCancellationRequested)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch { /* Процесс мог завершиться одновременно с отменой. */ }
+            throw;
+        }
+        catch (OperationCanceledException)
         {
             throw new TimeoutException($"Start.exe для OBS {box} не завершился за 30 секунд. Процесс не принудительно завершаем, чтобы не закрыть сам OBS.");
         }
