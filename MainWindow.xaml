@@ -257,10 +257,10 @@
      <TabItem Header="СТАРТ">
      <Grid Margin="0" ClipToBounds="True">
       <Grid x:Name="StartNormalView" Opacity="1">
-       <Grid Margin="24" MaxWidth="1500" MaxHeight="900" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+       <Grid Margin="42" MaxWidth="1380" MaxHeight="820" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="10" Click="StartProcess_Click">
+         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="18" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            
            <Border Opacity="0.22" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF101419" Offset="0"/><GradientStop Color="#FF68727D" Offset="0.52"/><GradientStop Color="#FF171C22" Offset="1"/></LinearGradientBrush></Border.Background></Border>
@@ -275,7 +275,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#292D32" BorderBrush="#92979D" Margin="10" Click="StopRecording_Click">
+         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#292D32" BorderBrush="#92979D" Margin="18" Click="StopRecording_Click">
           <Grid ClipToBounds="True">
            
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -290,7 +290,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#25292D" BorderBrush="#858D94" Margin="10" Click="StartRecording_Click">
+         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#25292D" BorderBrush="#858D94" Margin="18" Click="StartRecording_Click">
           <Grid ClipToBounds="True">
            
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -305,7 +305,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#24282D" BorderBrush="#777F87" Margin="10" Click="Shutdown_Click">
+         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#24282D" BorderBrush="#777F87" Margin="18" Click="Shutdown_Click">
           <Grid ClipToBounds="True">
            
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -358,7 +358,7 @@
       </Grid>
       <Grid Visibility="Collapsed" Width="1" Height="1">
        <Grid x:Name="OperationProgressTrack" Width="1" Height="1" SizeChanged="OperationProgressTrack_SizeChanged">
-        <Border Background="#E8E8E8" CornerRadius="5"/>
+        <Border Background="Transparent" CornerRadius="5"/>
         <Border x:Name="OperationProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="5" ClipToBounds="True"/>
        </Grid>
        <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged"/>
