@@ -281,8 +281,8 @@
              <Ellipse Stroke="#90DCE2E8" StrokeThickness="2" StrokeDashArray="2 7" Margin="0"><Ellipse.RenderTransform><RotateTransform x:Name="StartTileOrbitTransform" CenterX="77" CenterY="77"/></Ellipse.RenderTransform></Ellipse>
              <Path Data="M48,28 L48,126 L130,77 Z" Fill="#E6EAEE" Stroke="#FFFFFF" StrokeThickness="2" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
-            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="22" FontWeight="Bold" CharacterSpacing="180" HorizontalAlignment="Center"/>
-            <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#AEB7C0" Margin="0,12,0,0" CharacterSpacing="150" HorizontalAlignment="Center"/>
+            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#AEB7C0" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -299,8 +299,8 @@
              <Ellipse Width="82" Height="82" Stroke="#E8ECEF" StrokeThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
              <Rectangle Width="34" Height="34" RadiusX="4" RadiusY="4" Fill="#E8ECEF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
-            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="22" FontWeight="Bold" CharacterSpacing="180" HorizontalAlignment="Center"/>
-            <TextBlock Text="STOP  /  SAVE  /  COLLECT" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" CharacterSpacing="150" HorizontalAlignment="Center"/>
+            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="STOP  /  SAVE  /  COLLECT" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -317,8 +317,8 @@
              <Ellipse Width="76" Height="76" Fill="#DCE1E5" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="RecordPulseTransform" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
              <Ellipse Width="24" Height="24" Fill="#737D87" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
-            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="22" FontWeight="Bold" CharacterSpacing="180" HorizontalAlignment="Center"/>
-            <TextBlock Text="OBS STUDIO  /  REC" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" CharacterSpacing="150" HorizontalAlignment="Center"/>
+            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="OBS STUDIO  /  REC" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -334,8 +334,8 @@
              <Ellipse Width="112" Height="112" Stroke="#A8DDE1E5" StrokeThickness="2" StrokeDashArray="2 9" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.RenderTransform><RotateTransform x:Name="ShutdownTileOrbitTransform" CenterX="77" CenterY="77"/></Ellipse.RenderTransform></Ellipse>
              <Path Data="M77,25 L77,77 M43,48 A48,48 0 1 0 111,48" Stroke="#E6EAED" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="154" Height="154"/>
             </Grid>
-            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="22" FontWeight="Bold" CharacterSpacing="180" HorizontalAlignment="Center"/>
-            <TextBlock Text="STOP ALL  /  SANDBOXIE" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" CharacterSpacing="150" HorizontalAlignment="Center"/>
+            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="STOP ALL  /  SANDBOXIE" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -365,9 +365,9 @@
            </Path>
            <Ellipse Width="14" Height="14" Fill="#E8ECEF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Grid>
-          <TextBlock Text="ОБРАБОТКА" FontSize="11" FontWeight="SemiBold" CharacterSpacing="220" Foreground="#7B838B" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="43" FontWeight="Bold" CharacterSpacing="90" HorizontalAlignment="Center" Margin="0,5,0,0">
-           <TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#343A40" Offset="0"/><GradientStop Color="#F8FAFB" Offset="0.46"/><GradientStop Color="#737D87" Offset="0.62"/><GradientStop Color="#242A30" Offset="1"/><LinearGradientBrush.RelativeTransform><TranslateTransform x:Name="LoadingPercentShineTransform" X="-1"/></LinearGradientBrush.RelativeTransform></LinearGradientBrush></TextBlock.Foreground>
+          <TextBlock Text="ОБРАБОТКА" FontSize="11" FontWeight="SemiBold" Foreground="#7B838B" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="43" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,5,0,0">
+           <TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#343A40" Offset="0"/><GradientStop Color="#F8FAFB" Offset="0.46"/><GradientStop Color="#737D87" Offset="0.62"/><GradientStop Color="#242A30" Offset="1"/><LinearGradientBrush.RelativeTransform><TranslateTransform X="-1"/></LinearGradientBrush.RelativeTransform></LinearGradientBrush></TextBlock.Foreground>
           </TextBlock>
          </StackPanel>
         </Grid>
