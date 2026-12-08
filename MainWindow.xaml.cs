@@ -13,6 +13,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Media3D;
+using System.Windows.Shapes;
+using System.Collections.Generic;
 using System.Windows.Threading;
 
 namespace PvzMultipleLauncher;
@@ -32,6 +35,8 @@ public partial class MainWindow : Window
     private int _pendingTabIndex = -1;
     private string _lastSavedSettingsSnapshot = string.Empty;
     private string _lastLogMessage = "Ожидание действий.";
+    private readonly Dictionary<Button, TileMotionState> _tileMotion = new();
+    private bool _tileRenderingSubscribed;
 
     public MainWindow()
     {
@@ -819,6 +824,15 @@ public partial class MainWindow : Window
     }
 
 
+    private sealed class TileMotionState
+    {
+        public Matrix3DProjection Projection { get; init; } = new();
+        public double CurrentX { get; set; }
+        public double CurrentY { get; set; }
+        public double TargetX { get; set; }
+        public double TargetY { get; set; }
+    }
+
     private void StartTile_MouseEnter(object sender, MouseEventArgs e)
     {
         if (sender is not Button tile)
@@ -836,77 +850,132 @@ public partial class MainWindow : Window
 
     private void StartTile_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (sender is not Button tile ||
-            GetStartTileSkewTransform(tile) is not System.Windows.Media.SkewTransform skew)
-            return;
-
-        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleXProperty, 0);
-        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleYProperty, 0);
-    }
-
-    private static void UpdateStartTileTilt(Button tile, Point point)
-    {
-        if (tile.ActualWidth <= 0 || tile.ActualHeight <= 0 ||
-            GetStartTileSkewTransform(tile) is not System.Windows.Media.SkewTransform skew)
-            return;
-
-        double horizontal = (point.X / tile.ActualWidth - 0.5) * 2;
-        double vertical = (point.Y / tile.ActualHeight - 0.5) * 2;
-
-        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleXProperty, -vertical * 2.2);
-        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleYProperty, horizontal * 2.2);
-    }
-
-    private static System.Windows.Media.SkewTransform? GetStartTileSkewTransform(Button tile)
-    {
-        if (tile.Template.FindName("TileFrame", tile) is not Border frame ||
-            frame.RenderTransform is not System.Windows.Media.SkewTransform skew)
-            return null;
-
-        // WPF may freeze Freezable objects created by a control template.
-        // Replace the template instance with a mutable transform before animating it.
-        if (skew.IsFrozen)
+        if (sender is Button tile && _tileMotion.TryGetValue(tile, out var motion))
         {
-            skew = new System.Windows.Media.SkewTransform(skew.AngleX, skew.AngleY);
-            frame.RenderTransform = skew;
+            motion.TargetX = 0;
+            motion.TargetY = 0;
+        }
+    }
+
+    private void UpdateStartTileTilt(Button tile, Point point)
+    {
+        if (tile.ActualWidth <= 0 || tile.ActualHeight <= 0)
+            return;
+
+        if (!_tileMotion.TryGetValue(tile, out var motion))
+        {
+            motion = new TileMotionState();
+            _tileMotion[tile] = motion;
+
+            if (tile.Template.FindName("TileFrame", tile) is Border frame)
+                frame.Projection = motion.Projection;
+            else
+                return;
         }
 
-        return skew;
+        double horizontal = Math.Clamp((point.X / tile.ActualWidth - 0.5) * 2, -1, 1);
+        double vertical = Math.Clamp((point.Y / tile.ActualHeight - 0.5) * 2, -1, 1);
+        motion.TargetX = -vertical * 5.0;
+        motion.TargetY = horizontal * 5.0;
+
+        if (!_tileRenderingSubscribed)
+        {
+            CompositionTarget.Rendering += UpdateStartTileMotion;
+            _tileRenderingSubscribed = true;
+        }
     }
 
-    private static void AnimateTileTransform(System.Windows.Media.SkewTransform transform,
-        System.Windows.DependencyProperty property, double target)
+    private void UpdateStartTileMotion(object? sender, EventArgs e)
     {
-        transform.BeginAnimation(property, new DoubleAnimation(target, TimeSpan.FromMilliseconds(110))
+        const double smoothing = 0.18;
+        foreach (var pair in _tileMotion.ToArray())
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        });
+            Button tile = pair.Key;
+            TileMotionState motion = pair.Value;
+            motion.CurrentX += (motion.TargetX - motion.CurrentX) * smoothing;
+            motion.CurrentY += (motion.TargetY - motion.CurrentY) * smoothing;
+
+            if (Math.Abs(motion.TargetX - motion.CurrentX) < 0.015 &&
+                Math.Abs(motion.TargetY - motion.CurrentY) < 0.015)
+            {
+                motion.CurrentX = motion.TargetX;
+                motion.CurrentY = motion.TargetY;
+            }
+
+            if (Math.Abs(motion.CurrentX) < 0.015 && Math.Abs(motion.CurrentY) < 0.015 &&
+                motion.TargetX == 0 && motion.TargetY == 0)
+            {
+                _tileMotion.Remove(tile);
+                continue;
+            }
+
+            double width = tile.ActualWidth;
+            double height = tile.ActualHeight;
+            if (width <= 0 || height <= 0)
+                continue;
+
+            var matrix = Matrix3D.Identity;
+            var center = new Point3D(width / 2, height / 2, 0);
+            matrix.RotateAt(new Quaternion(new Vector3D(1, 0, 0), motion.CurrentX), center);
+            matrix.RotateAt(new Quaternion(new Vector3D(0, 1, 0), motion.CurrentY), center);
+            matrix.M34 = -0.0012;
+            motion.Projection.Matrix = matrix;
+        }
+
+        if (_tileMotion.Count == 0 && _tileRenderingSubscribed)
+        {
+            CompositionTarget.Rendering -= UpdateStartTileMotion;
+            _tileRenderingSubscribed = false;
+        }
     }
 
     private static void StartStartTileRipple(Button tile, Point point)
     {
-        if (tile.Content is not Grid content ||
-            content.Children.OfType<System.Windows.Shapes.Ellipse>().FirstOrDefault(
-                ellipse => Equals(ellipse.Tag, "TileRipple")) is not System.Windows.Shapes.Ellipse ripple)
+        if (tile.Content is not Grid content)
             return;
 
-        const double rippleSize = 28;
-        ripple.Margin = new Thickness(point.X - rippleSize / 2, point.Y - rippleSize / 2, 0, 0);
-        ripple.RenderTransform = new System.Windows.Media.ScaleTransform(0.08, 0.08);
-        ripple.BeginAnimation(UIElement.OpacityProperty, null);
-        ripple.Opacity = 0.82;
+        const double rippleSize = 24;
+        var overlay = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
+        Panel.SetZIndex(overlay, 1);
 
-        double scale = Math.Max(tile.ActualWidth, tile.ActualHeight) / rippleSize * 1.25;
-        var scaleTransform = (System.Windows.Media.ScaleTransform)ripple.RenderTransform;
-        var duration = TimeSpan.FromMilliseconds(1050);
+        var ripple = new Ellipse
+        {
+            Width = rippleSize,
+            Height = rippleSize,
+            StrokeThickness = 1.15,
+            Fill = System.Windows.Media.Brushes.Transparent,
+            Stroke = new LinearGradientBrush(
+                new GradientStopCollection
+                {
+                    new(Color.FromArgb(150, 255, 255, 255), 0),
+                    new(Color.FromArgb(90, 190, 205, 218), 0.32),
+                    new(Color.FromArgb(210, 245, 248, 250), 0.5),
+                    new(Color.FromArgb(85, 130, 145, 160), 0.7),
+                    new(Color.FromArgb(0, 255, 255, 255), 1)
+                }, 35),
+            RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = new ScaleTransform(0.06, 0.06),
+            Opacity = 0.78
+        };
+
+        Canvas.SetLeft(ripple, point.X - rippleSize / 2);
+        Canvas.SetTop(ripple, point.Y - rippleSize / 2);
+        overlay.Children.Add(ripple);
+        content.Children.Add(overlay);
+
+        double scale = Math.Sqrt(tile.ActualWidth * tile.ActualWidth +
+                                 tile.ActualHeight * tile.ActualHeight) / rippleSize * 1.05;
+        var duration = TimeSpan.FromMilliseconds(1450);
         var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var scaleTransform = (ScaleTransform)ripple.RenderTransform;
+        scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.06, scale, duration) { EasingFunction = easing });
+        scaleTransform.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.06, scale, duration) { EasingFunction = easing });
 
-        scaleTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(0.08, scale, duration) { EasingFunction = easing });
-        scaleTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(0.08, scale, duration) { EasingFunction = easing });
-        ripple.BeginAnimation(UIElement.OpacityProperty,
-            new DoubleAnimation(0.82, 0, duration) { EasingFunction = easing });
+        var fade = new DoubleAnimation(0.78, 0, duration) { EasingFunction = easing };
+        fade.Completed += (_, _) => content.Children.Remove(overlay);
+        ripple.BeginAnimation(UIElement.OpacityProperty, fade);
     }
 
     private void StartTileAnimations()
