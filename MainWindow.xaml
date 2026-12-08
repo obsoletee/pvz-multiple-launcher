@@ -79,6 +79,38 @@
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <Style x:Key="SecondaryDialogButton" TargetType="Button">
+   <Setter Property="Foreground" Value="#171715"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="18,12"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+     <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+     <Grid ClipToBounds="True">
+      <Border x:Name="ButtonGloss" IsHitTestVisible="False" Opacity="0" CornerRadius="8">
+       <Border.Background><LinearGradientBrush x:Name="SecondarySweep" MappingMode="RelativeToBoundingBox" StartPoint="-1.4,0" EndPoint="-0.4,1">
+        <GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#18000000" Offset="0.28"/><GradientStop Color="#40000000" Offset="0.5"/><GradientStop Color="#18000000" Offset="0.72"/><GradientStop Color="#00000000" Offset="1"/>
+       </LinearGradientBrush></Border.Background>
+      </Border>
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+     </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+     <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/>
+      <DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+      <PointAnimation Storyboard.TargetName="SecondarySweep" Storyboard.TargetProperty="StartPoint" From="-1.4,0" To="1.4,0" Duration="0:0:0.85"/>
+      <PointAnimation Storyboard.TargetName="SecondarySweep" Storyboard.TargetProperty="EndPoint" From="-0.4,1" To="2.4,1" Duration="0:0:0.85"/>
+     </Storyboard></BeginStoryboard></EventTrigger>
+     <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/>
+      <DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/>
+      <DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+     </Storyboard></BeginStoryboard></EventTrigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style TargetType="TextBox">
    <EventSetter Event="GotKeyboardFocus" Handler="TextBox_GotKeyboardFocus"/>
    <Setter Property="Cursor" Value="Arrow"/><Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -196,6 +228,7 @@
      <Button x:Name="StartNavButton" Tag="Active" Style="{StaticResource SidebarIconButton}" ToolTip="Старт" Click="NavigateStart_Click"><Path Data="M8,5 L19,12 L8,19 Z" Fill="#34383D" Width="18" Height="18" Stretch="Uniform"/></Button>
      <Button x:Name="SettingsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Настройки" Click="NavigateSettings_Click"><Path Data="M12,2 L14,4 L17,3 L19,6 L18,9 L20,12 L18,15 L19,18 L16,20 L13,19 L10,21 L8,18 L5,18 L4,15 L5,12 L3,9 L5,6 L8,6 L10,3 Z M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8" Fill="#34383D" Width="19" Height="19" Stretch="Uniform"/></Button>
      <Button x:Name="LogsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Логи" Click="NavigateLogs_Click"><Path Data="M5,6 L19,6 M5,12 L19,12 M5,18 L19,18" Stroke="#34383D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="19" Height="19" Stretch="Uniform"/></Button>
+     <Button x:Name="HelpNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Помощь" Click="NavigateHelp_Click"><TextBlock Text="?" FontSize="21" FontWeight="SemiBold" Foreground="#34383D" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
     </StackPanel>
    </Border>
   <Border Grid.Column="1" Grid.Row="0" Background="#FFFEFC" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0" Padding="0">
@@ -224,16 +257,20 @@
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
-      <Grid x:Name="OperationProgressTrack" Height="10" Margin="0,18,0,12" ClipToBounds="True" SizeChanged="OperationProgressTrack_SizeChanged">
-       <Border Background="#E8E8E8" CornerRadius="5"/>
-       <Border x:Name="OperationProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="5" ClipToBounds="True"/>
-       <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Visibility="Collapsed"/>
+      <Grid Margin="0,18,0,12">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <Grid x:Name="OperationProgressTrack" Grid.Column="0" Height="10" Margin="0,0,14,0" VerticalAlignment="Center" ClipToBounds="True" SizeChanged="OperationProgressTrack_SizeChanged">
+        <Border Background="#E8E8E8" CornerRadius="5"/>
+        <Border x:Name="OperationProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="5" ClipToBounds="True"/>
+        <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Visibility="Collapsed"/>
+       </Grid>
+       <Button x:Name="CancelOperationButton" Grid.Column="1" Content="Прервать процесс" Click="CancelOperation_Click" Style="{StaticResource SecondaryDialogButton}" Foreground="#B3261E" BorderBrush="#D8B8B5" Padding="14,8" Visibility="Collapsed" IsEnabled="False"/>
       </Grid>
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
     </StackPanel></ScrollViewer></TabItem>
     <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
-     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" Padding="18,11" Margin="16,0,0,0"/></Grid>
+     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button x:Name="SaveSettingsButton" Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" IsEnabled="False" Background="#DCDCDC" BorderBrush="#DCDCDC" Foreground="#787878" Padding="18,11" Margin="16,0,0,0"/></Grid>
      
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
      <StackPanel Margin="0,0,0,24">
@@ -245,6 +282,10 @@
        </StackPanel>
        <TextBox x:Name="LaunchDelayTextBox" Text="3" Width="170" HorizontalAlignment="Left" PreviewTextInput="DelayTextBox_PreviewTextInput" LostFocus="DelayTextBox_LostFocus" DataObject.Pasting="DelayTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
        <TextBlock x:Name="LaunchDelayError" Foreground="#C62828" FontSize="11" Margin="0,5,0,0"/>
+      <StackPanel Margin="0,0,0,24">
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="GameInstancesLabel" Text="Количество копий *" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="18" Height="18" CornerRadius="9" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Background="#FFFEFC" ToolTip="Допускается от 1 до 20 копий." ToolTipService.IsEnabled="True" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="30000" ToolTipService.Placement="Mouse" IsHitTestVisible="True"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></StackPanel><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
+       <TextBlock x:Name="GameInstancesError" Foreground="#C62828" FontSize="11" Margin="0,5,0,0"/>
+      </StackPanel>
       </StackPanel>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="SANDBOXIE PLUS" Style="{StaticResource SectionTitle}"/>
@@ -259,8 +300,6 @@
      <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="GamePathLabel" Text="Путь к .exe файлу игры *" Style="{StaticResource FieldLabel}"/>
      <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="GamePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
-     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="GameInstancesLabel" Text="Количество копий *" Style="{StaticResource FieldLabel}" Margin="0,0,8,7"/><Border Width="18" Height="18" CornerRadius="9" BorderBrush="#888888" BorderThickness="1" Margin="0,0,0,7" Background="#FFFEFC" ToolTip="Допускается от 1 до 20 копий." ToolTipService.IsEnabled="True" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="30000" ToolTipService.Placement="Mouse" IsHitTestVisible="True"><TextBlock Text="?" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></StackPanel><TextBox x:Name="GameInstancesTextBox" Text="10" Width="150" HorizontalAlignment="Left" Margin="0,0,0,24" PreviewTextInput="IntegerTextBox_PreviewTextInput" LostFocus="GameInstancesTextBox_LostFocus" DataObject.Pasting="IntegerTextBox_Pasting" TextChanged="SettingsTextBox_TextChanged"/>
-     <TextBlock x:Name="GameInstancesError" Foreground="#C62828" FontSize="11" Margin="0,-18,0,18"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <Grid Height="42" Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions><TextBlock Text="Читы (PvZ Toolkit / PvZ Tools)" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/><ToggleButton x:Name="CheatsEnabledToggle" Grid.Column="1" Content="" Width="54" Height="34" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/></Grid>
       <Border x:Name="CheatsSettingsPanel" Visibility="Collapsed" Opacity="0" Margin="0,0,0,22" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0">
@@ -310,9 +349,136 @@
        </Grid>
       </Border>
     </Grid></TabItem>
+    <TabItem Header="ПОМОЩЬ">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+      <StackPanel Margin="20,22" MaxWidth="1040" HorizontalAlignment="Left">
+       <TextBlock Text="Помощь" FontSize="25" FontWeight="Bold" Margin="0,0,0,8"/>
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,22">
+        <StackPanel>
+         <TextBlock Text="Кратко о принципе работы" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,0,0,8"/>
+         <TextBlock Text="Лаунчер использует Sandboxie Plus для запуска нескольких копий игры, PvZ Toolkit и OBS Studio. Он сам создает песочницы и настраивает OBS — вручную ничего делать не требуется." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+        </StackPanel>
+       </Border>
+
+       <TextBlock Text="01 ПОДГОТОВКА" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Обязательные компоненты" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
+         <TextBlock Text="• Windows 10 или Windows 11.&#x0A;• Sandboxie Plus для создания песочниц.&#x0A;• .exe файл игры для запуска" FontSize="13" TextWrapping="Wrap" LineHeight="21"/>
+         <TextBlock Text="Дополнительные компоненты" FontSize="15" FontWeight="Bold" Margin="0,16,0,8"/>
+         <TextBlock Text="• OBS Studio&#x0A;• PvZ Toolkit / PvZ Tools" FontSize="13" TextWrapping="Wrap" LineHeight="21"/>
+         <TextBlock Text="Скачивайте установщики только с официальных страниц разработчиков." FontSize="12" Foreground="#77736D" TextWrapping="Wrap" Margin="0,14,0,0"/>
+        </StackPanel>
+       </Border>
+       <StackPanel Margin="0,0,0,22">
+        <Button Content="Скачать Sandboxie Plus — официальный GitHub" Tag="https://github.com/sandboxie-plus/Sandboxie/releases/latest" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Скачать OBS Studio — официальный сайт" Tag="https://obsproject.com/download" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Скачать PvZ O.G. Version (GAMEJOLT)" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10"/>
+       </StackPanel>
+
+       <TextBlock Text="02 УСТАНОВКА НЕОБХОДИМЫХ ПРИЛОЖЕНИЙ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Шаг 1. Скачайте и установите Sandboxie Plus" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
+         <TextBlock Text="На странице релизов откройте версию, помеченную Latest, и скачайте установщик Sandboxie-Plus." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <Border Background="#F5F4F0" CornerRadius="8" Padding="14" Margin="0,12,0,0">
+          <TextBlock Text="Не скачивайте Source code (zip) — это исходный код, а не установщик. Устанавливайте именно Sandboxie-Plus, а не Classic или прочие версии." FontSize="12" Foreground="#55514B" TextWrapping="Wrap"/>
+         </Border>
+         <TextBlock Text="Шаг 2. Скачайте и установите Plants vs. Zombies" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Установите удобную Вам версию игры и укажите в настройках путь к .exe файлу. Рекомендуется использовать O.G. версию игры 2009 года." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 3. Установите PvZ Toolkit / PvZ Tools" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="По умолчанию Plants vs. Zombies поддерживает игру только в активном окне. При сворачивании окна игра ставится на паузу. Чтобы избежать этого ограничение необходимо использовать читы, которые отключают паузу." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Шаг 4. Установите OBS Studio (опционально)" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
+         <TextBlock Text="Скачайте OBS Studio с официального сайта и установите его. Для современный версий OBS (28+) obs-websocket уже входит в состав программы — отдельный плагин скачивать не нужно. Один раз запустите вручную OBS, чтобы завершить первоначальную настройку, затем закройте его." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <Border Background="#F5F4F0" CornerRadius="8" Padding="14" Margin="0,12,0,0">
+          <TextBlock Text="• Каждая копия OBS запускается в отдельной песочнице, подключение выполняется с помощью WebSocket.&#x0A;• Сцена PvZ_Recording_PvZ_N, источник захвата окна, разрешение 1440×1080, 60 FPS и папка записи задаются автоматически.&#x0A;• Автоматически выбирается кодировщик QSV. Если он недоступен - x264. В настройках лаунчера задаются базовый порт (по умолчанию 4455 + N - 1) и пароль Websocket. Случайный пароль генерируется автоматически при каждом входе в приложение, не используйте этот пароль где-либо ещё и не публикуйте его." FontSize="13" TextWrapping="Wrap" LineHeight="21"/>
+         </Border>
+        </StackPanel>
+       </Border>
+       
+       <TextBlock Text="03 НАСТРОЙКИ PVZ MULTIPLE LAUNCHER" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Все настройки приложения находятся на странице «Настройки» в левом меню (шестеренка)" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="ОБЩИЕ" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,0,0,5"/>
+         <TextBlock Text="• Задержка между запусками — пауза в секундах между последовательными запусками каждого из приложений. Допустимо от 0 до 60; стандартное значение — 3 секунды. Установите значение выше, чтобы распределить нагрузку на ПК по времени." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="SANDBOXIE PLUS" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="• Папка установки Sandboxie Plus — каталог, в котором находятся Start.exe и SbieIni.exe. Обычно C:\Program Files\Sandboxie-Plus.&#x0A;• Корневая папка песочниц — каталог хранения песочниц. Обычно C:\Sandbox." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="ИГРА" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="• Путь к .exe файлу игры — полный путь к PlantsVsZombies.exe. Не рекомендуется использовать кириллические символы в пути&#x0A;• Количество копий — допускаются значения от 1 до 20, влияет на количество копий игры, читов и OBS одновременно." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="ЧИТЫ (PVZ TOOLKIT / PVZ TOOLS)" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="Можно выключить, если Toolkit не нужен. Когда включен должен быть заполнен путь к .exe файлу." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="OBS STUDIO" FontSize="11" FontWeight="Bold" Foreground="#77736D" Margin="0,14,0,5"/>
+         <TextBlock Text="• Можно выключить, если OBS не нужен.&#x0A;• Путь к .exe файлу OBS Studio — полный путь к файлу obs64.exe.&#x0A;• Базовый порт WebSocket — 4455. Не изменяйте значение, если не используете этот диапазон портов в других программах. Для N копий будут задействованы порты от 4455 до 4455 + N − 1.&#x0A;• Размер пакета запуска — сколько экземпляров OBS подготавливать одновременно. На более слабых ПК рекомендуется оставлять значение 1.&#x0A;• Пароль WebSocket — пароль для подключения лаунчера к OBS. Значение генерируется автоматически при каждом запуске.&#x0A;• Папка сохранения записей — каталог для видео. По умолчанию ./rec." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="После заполнения нажмите «Сохранить настройки», чтобы они применились." FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,16,0,0"/>
+        </StackPanel>
+       </Border>
+       <TextBlock Text="04 ЗАПУСК" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="1. Для первого теста установите количество копий 2." FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="2. Закройте вручную запущенные экземпляры Plants vs. Zombies, PvZ Toolkit и OBS, чтобы не перепутать их с экземплярами, которые создаст лаунчер." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="3. Перейдите на вкладку «Старт» и нажмите «Запустить процесс»." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="4. Дождитесь завершения операции. Лаунчер проверит Sandboxie, создаст/проверит песочницы PvZ_1 и PvZ_2, запустит игру, затем при включённых опциях запустит Toolkit и подготовит экземпляры OBS. Подготовка OBS не начинает запись автоматически." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="5. Убедитесь, что появились две независимые копии игры. При включённом OBS должны открыться два отдельных окна OBS." FontSize="13" TextWrapping="Wrap" Margin="0,0,0,7"/>
+         <TextBlock Text="6. Если всё работает, вернитесь в настройки и постепенно увеличивайте количество копий. Одновременный запуск большого числа экземпляров зависит от производительности компьютера." FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Border>
+
+       <TextBlock Text="09  •  УПРАВЛЕНИЕ ЗАПИСЬЮ И ЗАВЕРШЕНИЕ РАБОТЫ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="Начать запись" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="После успешной подготовки нажмите «Начать запись». Лаунчер подключится к каждому подготовленному OBS и отправит команду StartRecord. Запись запускается отдельно от подготовки." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Прервать записи" FontSize="14" FontWeight="Bold" Margin="0,14,0,5"/>
+         <TextBlock Text="Кнопка «Прервать записи» останавливает активные записи OBS, ждёт подтверждения остановки и собирает видео в папку, указанную в настройках. Для каждого экземпляра используется своя подпапка PvZ_N." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Завершить работу" FontSize="14" FontWeight="Bold" Margin="0,14,0,5"/>
+         <TextBlock Text="Кнопка «Завершить работу» сначала пытается корректно остановить активные записи и сохранить файлы, затем отправляет Sandboxie команду завершения процессов в песочницах PvZ_1 ... PvZ_N. Если запись не удалось гарантированно сохранить, песочницы не завершаются, чтобы не потерять видео." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Не завершайте работу через принудительное закрытие OBS или удаление папок песочниц, пока идёт запись." FontSize="12" FontWeight="SemiBold" Foreground="#8A4B21" TextWrapping="Wrap" Margin="0,14,0,0"/>
+        </StackPanel>
+       </Border>
+
+       <TextBlock Text="10  •  ЕСЛИ ЧТО-ТО НЕ РАБОТАЕТ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+       <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
+        <StackPanel>
+         <TextBlock Text="«Не найден Start.exe» или «Не найден SbieIni.exe»" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Проверьте поле «Папка установки Sandboxie Plus». В ней должны находиться Start.exe и SbieIni.exe. Если Sandboxie установлен в другое место, выберите правильный каталог." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="«Plants vs. Zombies не найден»" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Укажите полный путь именно к PlantsVsZombies.exe. Проверьте, что файл существует и игра запускается напрямую." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="OBS не подключается по WebSocket" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Проверьте путь к obs64.exe, пароль и базовый порт. Убедитесь, что выбранный диапазон портов не занят другой программой. Для N копий требуется N последовательных портов." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="Запись не сохраняется или папка пуста" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Нажмите «Прервать записи» и дождитесь завершения операции. Проверьте путь сохранения и права доступа к каталогу. Не удаляйте содержимое песочниц до сбора файлов." FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+         <TextBlock Text="Нужна дополнительная информация для диагностики" FontSize="13" FontWeight="Bold" Margin="0,0,0,5"/>
+         <TextBlock Text="Откройте вкладку «Логи», нажмите «Скачать логи» и приложите полученный файл к сообщению об ошибке. Перед отправкой проверьте, не содержатся ли в логах личные пути или другие данные, которыми вы не хотите делиться." FontSize="12" TextWrapping="Wrap"/>
+        </StackPanel>
+       </Border>
+
+       <Border Background="#F5F4F0" BorderBrush="#DDDAD3" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,24">
+        <TextBlock Text="ПРИМЕЧАНИЕ О СКРИНШОТАХ  •  Сейчас в руководстве размещены визуальные места для иллюстраций. Их заменим реальными скриншотами установщика Sandboxie, папки игры, релиза Toolkit, OBS и заполненной вкладки настроек после того, как будут доступны снимки экранов с вашей рабочей конфигурации." FontSize="12" Foreground="#77736D" TextWrapping="Wrap"/>
+       </Border>
+      </StackPanel>
+     </ScrollViewer>
+    </TabItem>
    </TabControl>
   </Border>
   </Grid>
+   <Border x:Name="UnsavedChangesOverlay" Panel.ZIndex="30" Background="#66000000" Visibility="Collapsed" Opacity="0">
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+     <Border x:Name="UnsavedDialogCard" Width="440" Padding="28" CornerRadius="16" Background="#FFFEFC" BorderBrush="#DDDAD3" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+      <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+      <StackPanel>
+       <TextBlock Text="Вы не сохранили изменения" FontSize="18" FontWeight="Bold" Foreground="#171715" Margin="0,0,0,12"/>
+       <TextBlock Text="У Вас есть не сохраненные изменения. Хотите ли Вы сохранить их?" FontSize="13" Foreground="#55514B" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,24"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Сбросить" Style="{StaticResource SecondaryDialogButton}" Click="UnsavedDiscard_Click" Margin="0,0,10,0" MinWidth="112"/>
+        <Button Content="Сохранить" Click="UnsavedSave_Click" MinWidth="112"/>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </Border>
    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,32,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
   </Grid>
   <Window.Triggers>

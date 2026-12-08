@@ -6,6 +6,7 @@ using PvzMultipleLauncher.Services;
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,6 +24,12 @@ public partial class MainWindow : Window
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
     private bool _isOperationRunning;
+    private CancellationTokenSource? _operationCts;
+    private bool _isChangingTabProgrammatically;
+    private bool _isBypassingUnsavedCheck;
+    private int _currentTabIndex;
+    private int _pendingTabIndex = -1;
+    private string _lastSavedSettingsSnapshot = string.Empty;
     private string _lastLogMessage = "Ожидание действий.";
 
     public MainWindow()
@@ -90,7 +97,58 @@ public partial class MainWindow : Window
         finally
         {
             _isLoadingSettings = false;
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+            UpdateSaveButtonState();
         }
+    }
+
+    private string CaptureSettingsSnapshot()
+    {
+        return string.Join("\u001F", new[]
+        {
+            SandboxiePathTextBox.Text,
+            SandboxRootTextBox.Text,
+            GamePathTextBox.Text,
+            GameInstancesTextBox.Text,
+            LaunchDelayTextBox.Text,
+            CheatsEnabledToggle.IsChecked?.ToString() ?? string.Empty,
+            CheatsPathTextBox.Text,
+            ObsEnabledToggle.IsChecked?.ToString() ?? string.Empty,
+            ObsPathTextBox.Text,
+            ObsPortTextBox.Text,
+            ObsPasswordTextBox.Text,
+            ObsBatchSizeTextBox.Text,
+            RecordingPathTextBox.Text
+        });
+    }
+
+    private bool HasUnsavedSettings()
+    {
+        return !string.Equals(CaptureSettingsSnapshot(), _lastSavedSettingsSnapshot, StringComparison.Ordinal);
+    }
+
+    private void UpdateSaveButtonState()
+    {
+        if (!_isUiInitialized || SaveSettingsButton is null)
+            return;
+
+        bool hasChanges = HasUnsavedSettings();
+        SaveSettingsButton.IsEnabled = hasChanges;
+        SaveSettingsButton.Cursor = hasChanges
+            ? System.Windows.Input.Cursors.Hand
+            : System.Windows.Input.Cursors.Arrow;
+        SaveSettingsButton.Background = new System.Windows.Media.SolidColorBrush(
+            hasChanges
+                ? System.Windows.Media.Color.FromRgb(17, 17, 17)
+                : System.Windows.Media.Color.FromRgb(220, 220, 220));
+        SaveSettingsButton.BorderBrush = new System.Windows.Media.SolidColorBrush(
+            hasChanges
+                ? System.Windows.Media.Color.FromRgb(17, 17, 17)
+                : System.Windows.Media.Color.FromRgb(220, 220, 220));
+        SaveSettingsButton.Foreground = new System.Windows.Media.SolidColorBrush(
+            hasChanges
+                ? System.Windows.Media.Colors.White
+                : System.Windows.Media.Color.FromRgb(120, 120, 120));
     }
 
     private void TextBox_GotKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
@@ -127,6 +185,8 @@ public partial class MainWindow : Window
             case nameof(ObsPortTextBox): ObsPortError.Text = string.Empty; break;
             case nameof(ObsBatchSizeTextBox): ObsBatchSizeError.Text = string.Empty; break;
         }
+
+        UpdateSaveButtonState();
     }
 
     private void SettingsToggle_Loaded(object sender, RoutedEventArgs e)
@@ -270,6 +330,7 @@ public partial class MainWindow : Window
             AnimateSettingsToggle(CheatsEnabledToggle, animate: !_isLoadingSettings);
             SetSettingsPanelVisibility(CheatsSettingsPanel, CheatsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
             ClearValidationErrors();
+            UpdateSaveButtonState();
         }
         catch (Exception exception)
         {
@@ -287,6 +348,7 @@ public partial class MainWindow : Window
             AnimateSettingsToggle(ObsEnabledToggle, animate: !_isLoadingSettings);
             SetSettingsPanelVisibility(ObsSettingsPanel, ObsEnabledToggle.IsChecked == true, animate: !_isLoadingSettings);
             ClearValidationErrors();
+            UpdateSaveButtonState();
         }
         catch (Exception exception)
         {
@@ -358,6 +420,8 @@ public partial class MainWindow : Window
         try
         {
             _configService.Save(_config);
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+            UpdateSaveButtonState();
             AddLog("Настройки сохранены вручную.");
             ShowToast("Настройки сохранены успешно.", success: true);
             return true;
@@ -526,13 +590,50 @@ public partial class MainWindow : Window
 
     private void NavigateLogs_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 2;
 
+    private void NavigateHelp_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 3;
+
+    private void HelpLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string address } ||
+            !Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            return;
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = uri.AbsoluteUri,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception exception)
+        {
+            ShowToast($"Не удалось открыть ссылку: {exception.Message}", success: false);
+        }
+    }
+
     private void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!ReferenceEquals(e.Source, MainTabs)) return;
+        if (!ReferenceEquals(e.Source, MainTabs) || _isChangingTabProgrammatically)
+            return;
 
-        StartNavButton.Tag = MainTabs.SelectedIndex == 0 ? "Active" : null;
-        SettingsNavButton.Tag = MainTabs.SelectedIndex == 1 ? "Active" : null;
-        LogsNavButton.Tag = MainTabs.SelectedIndex == 2 ? "Active" : null;
+        int selectedIndex = MainTabs.SelectedIndex;
+        if (!_isBypassingUnsavedCheck && _currentTabIndex == 1 && selectedIndex != 1 && HasUnsavedSettings())
+        {
+            _pendingTabIndex = selectedIndex;
+            _isChangingTabProgrammatically = true;
+            MainTabs.SelectedIndex = 1;
+            _isChangingTabProgrammatically = false;
+            ShowUnsavedChangesDialog();
+            return;
+        }
+
+        _currentTabIndex = selectedIndex;
+        StartNavButton.Tag = selectedIndex == 0 ? "Active" : null;
+        SettingsNavButton.Tag = selectedIndex == 1 ? "Active" : null;
+        LogsNavButton.Tag = selectedIndex == 2 ? "Active" : null;
+        HelpNavButton.Tag = selectedIndex == 3 ? "Active" : null;
 
         MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
         MainTabs.Opacity = 0;
@@ -542,6 +643,68 @@ public partial class MainWindow : Window
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         transform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(210))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private void ShowUnsavedChangesDialog()
+    {
+        UnsavedChangesOverlay.Visibility = Visibility.Visible;
+        UnsavedChangesOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        UnsavedChangesOverlay.Opacity = 0;
+        UnsavedChangesOverlay.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        UnsavedDialogCard.RenderTransform = new System.Windows.Media.ScaleTransform(0.96, 0.96);
+        if (UnsavedDialogCard.RenderTransform is System.Windows.Media.ScaleTransform scale)
+        {
+            scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+    }
+
+    private void HideUnsavedChangesDialog(Action? completed = null)
+    {
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
+        fade.Completed += (_, _) =>
+        {
+            UnsavedChangesOverlay.Visibility = Visibility.Collapsed;
+            completed?.Invoke();
+        };
+        UnsavedChangesOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    private void UnsavedSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SaveSettingsFromUi())
+        {
+            _pendingTabIndex = -1;
+            HideUnsavedChangesDialog();
+            return;
+        }
+
+        int destination = _pendingTabIndex;
+        _pendingTabIndex = -1;
+        HideUnsavedChangesDialog(() => NavigateAfterSettingsDecision(destination));
+    }
+
+    private void UnsavedDiscard_Click(object sender, RoutedEventArgs e)
+    {
+        int destination = _pendingTabIndex;
+        _pendingTabIndex = -1;
+        LoadSettings();
+        HideUnsavedChangesDialog(() => NavigateAfterSettingsDecision(destination));
+    }
+
+    private void NavigateAfterSettingsDecision(int destination)
+    {
+        if (destination < 0) return;
+        _isBypassingUnsavedCheck = true;
+        MainTabs.SelectedIndex = destination;
+        _isBypassingUnsavedCheck = false;
     }
 
     private void DownloadLogs_Click(object sender, RoutedEventArgs e)
@@ -647,6 +810,20 @@ public partial class MainWindow : Window
     private void SetOperationRunning(bool running)
     {
         _isOperationRunning = running;
+        if (running)
+        {
+            _operationCts?.Dispose();
+            _operationCts = new CancellationTokenSource();
+        }
+        else
+        {
+            _operationCts?.Dispose();
+            _operationCts = null;
+        }
+
+        CancelOperationButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        CancelOperationButton.IsEnabled = running;
+        CancelOperationButton.Content = "Прервать процесс";
         ProgressStageText.Text = running
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
@@ -676,10 +853,23 @@ public partial class MainWindow : Window
         StopRecordingButton.IsEnabled = !running;
         StartRecordingButton.IsEnabled = !running;
         ShutdownButton.IsEnabled = !running;
+        CancelOperationButton.IsEnabled = running && !(_operationCts?.IsCancellationRequested ?? true);
         StartProcessButton.Opacity = running ? 0.52 : 1;
         StopRecordingButton.Opacity = running ? 0.52 : 1;
         StartRecordingButton.Opacity = running ? 0.52 : 1;
         ShutdownButton.Opacity = running ? 0.52 : 1;
+    }
+
+    private void CancelOperation_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isOperationRunning || _operationCts is null || _operationCts.IsCancellationRequested)
+            return;
+
+        CancelOperationButton.IsEnabled = false;
+        CancelOperationButton.Content = "Остановка...";
+        AddLog("Получена команда пользователя на прерывание текущего процесса.");
+        SetStatus("Прерывание", "Ожидание остановки текущего шага");
+        _operationCts.Cancel();
     }
 
     private static bool ContainsOnlyDigits(string value) =>
@@ -748,6 +938,7 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        CancellationToken token = _operationCts!.Token;
         AddLog("Запрошена подготовка песочниц Sandboxie.");
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
         SetProgress(2);
@@ -758,7 +949,7 @@ public partial class MainWindow : Window
         {
             var sandboxieService = new SandboxieService(_config.Sandboxie);
             AddLog("Проверка установки Sandboxie Plus...");
-            await sandboxieService.CheckInstallationAsync();
+            await sandboxieService.CheckInstallationAsync(token);
             AddLog("Sandboxie отвечает. Проверяем службу и доступность API.");
             SetProgress(12);
             AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
@@ -766,7 +957,7 @@ public partial class MainWindow : Window
 
             AddLog("Отправлен запрос списка существующих песочниц.");
             SetProgress(20);
-            var existingBoxes = await sandboxieService.QueryBoxesAsync();
+            var existingBoxes = await sandboxieService.QueryBoxesAsync(token);
             AddLog(existingBoxes.Count == 0
                 ? "Существующие песочницы не обнаружены."
                 : $"Найдено песочниц: {existingBoxes.Count}. " + string.Join(", ", existingBoxes));
@@ -774,7 +965,7 @@ public partial class MainWindow : Window
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
             AddLog($"Проверяем и при необходимости создаём {_config.Game.Instances} песочниц.");
             SetProgress(22);
-            var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances);
+            var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances, token);
             AddLog("Список песочниц сформирован. Проверяем пути запуска.");
             SetProgress(30);
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
@@ -795,7 +986,8 @@ public partial class MainWindow : Window
                         : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
                     SetProgress(30 + (30.0 * (result.Index - 0.35) / sandboxes.Count));
-                }
+                },
+                token
             );
 
             int successful = results.Count(result => result.Success);
@@ -823,7 +1015,8 @@ public partial class MainWindow : Window
                             : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
                         SetProgress(60 + (20.0 * (result.Index - 0.35) / sandboxes.Count));
-                    }
+                    },
+                    token
                 );
 
                 int cheatsSuccessful = cheatResults.Count(result => result.Success);
@@ -847,7 +1040,7 @@ public partial class MainWindow : Window
                 SetProgress(80);
                 SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
                 AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
-                var obsResults = await obsService.PrepareAsync(sandboxes, AddLog);
+                var obsResults = await obsService.PrepareAsync(sandboxes, AddLog, token);
                 int obsReady = obsResults.Count(x => x.Success);
                 AddLog($"Подготовка OBS завершена: готово {obsReady} из {sandboxes.Count}.");
                 if (obsReady != sandboxes.Count)
@@ -863,6 +1056,11 @@ public partial class MainWindow : Window
                 failed == 0 ? "Готово" : "Завершено с ошибками",
                 $"Команды запуска успешно отправлены: {successful}; ошибок: {failed}"
             );
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
+            AddLog("Текущий процесс прерван пользователем.");
         }
         catch (Exception exception)
         {
@@ -895,6 +1093,7 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        CancellationToken token = _operationCts!.Token;
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
@@ -904,7 +1103,7 @@ public partial class MainWindow : Window
             SetStatus("Остановка записи", "Подключение к экземплярам OBS");
             AddLog("Подключаемся к OBS и останавливаем все активные записи...");
             SetProgress(0);
-            var results = await service.StopAndCollectAsync(names, AddLog);
+            var results = await service.StopAndCollectAsync(names, AddLog, token);
             SetProgress(100);
             int saved = results.Count(x => x.Success);
             int errors = results.Count - saved;
@@ -914,6 +1113,11 @@ public partial class MainWindow : Window
             MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {Path.GetFullPath(_config.Obs.RecordingPath)}",
                 "Остановка записей OBS", MessageBoxButton.OK,
                 errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
+            AddLog("Текущий процесс прерван пользователем.");
         }
         catch (Exception exception)
         {
@@ -945,6 +1149,7 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        CancellationToken token = _operationCts!.Token;
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
@@ -958,7 +1163,7 @@ public partial class MainWindow : Window
                 await service.StartRecordingAsync(names, message =>
                 {
                     Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
-                }));
+                }, token), token);
             int started = results.Where(x => x.Success)
                 .Select(x => x.Name)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -971,6 +1176,11 @@ public partial class MainWindow : Window
             MessageBox.Show($"Запись запущена: {started} из {names.Length}\nОшибок: {errors}",
                 "Запуск OBS", MessageBoxButton.OK,
                 errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
+            AddLog("Текущий процесс прерван пользователем.");
         }
         catch (Exception exception)
         {
@@ -997,6 +1207,7 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        CancellationToken token = _operationCts!.Token;
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
@@ -1011,7 +1222,7 @@ public partial class MainWindow : Window
             {
                 var obsService = new ObsService(_config.Obs, _config.Sandboxie);
                 AddLog("Проверяем записи OBS: активные записи будут остановлены, видео сохранены.");
-                var recordingResults = await obsService.StopActiveAndCollectAsync(names, AddLog);
+                var recordingResults = await obsService.StopActiveAndCollectAsync(names, AddLog, token);
                 var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
 
                 if (recordingErrors.Length > 0)
@@ -1032,12 +1243,17 @@ public partial class MainWindow : Window
 
             SetStatus("Завершение", "Остановка игры, читов и OBS");
             var sandboxieService = new SandboxieService(_config.Sandboxie);
-            await sandboxieService.CheckInstallationAsync();
-            await sandboxieService.StopProcessesAsync(names, AddLog);
+            await sandboxieService.CheckInstallationAsync(token);
+            await sandboxieService.StopProcessesAsync(names, AddLog, token);
 
             SetProgress(100);
             SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
             AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
+            AddLog("Текущий процесс прерван пользователем.");
         }
         catch (Exception exception)
         {
