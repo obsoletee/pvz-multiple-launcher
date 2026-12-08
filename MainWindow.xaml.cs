@@ -819,24 +819,9 @@ public partial class MainWindow : Window
 
     private void StartTileAnimations()
     {
-        AnimateFlow(StartTileFlowTransform, -560, 560, 7.2);
-        AnimateFlow(StopTileFlowTransform, 560, -560, 8.4);
-        AnimateFlow(RecordTileFlowTransform, -560, 560, 6.6);
-        AnimateFlow(ShutdownTileFlowTransform, 560, -560, 9.1);
-
-        AnimateRotation(StartTileOrbitTransform, 0, 360, 24);
-        AnimateRotation(StopTileOrbitTransform, 360, 0, 18);
-        AnimateRotation(ShutdownTileOrbitTransform, 0, 360, 30);
         AnimateRotation(LoadingOrbitTransform, 0, 360, 18);
         AnimateRotation(LoadingInnerOrbitTransform, 360, 0, 27);
         AnimateRotation(LoadingCoreTransform, 0, 360, 8);
-
-        RecordPulseTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(0.92, 1.08, TimeSpan.FromSeconds(1.8))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
-        RecordPulseTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(0.92, 1.08, TimeSpan.FromSeconds(1.8))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
 
         if (LoadingPercentText.Foreground is System.Windows.Media.LinearGradientBrush percentBrush)
         {
