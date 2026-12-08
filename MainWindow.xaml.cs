@@ -865,7 +865,7 @@ public partial class MainWindow : Window
     {
         transform.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
             new DoubleAnimation(from, to, TimeSpan.FromSeconds(seconds))
-            { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new LinearEase { EasingMode = EasingMode.EaseInOut } });
+            { RepeatBehavior = RepeatBehavior.Forever });
     }
 
     private void TransitionStartScreen(bool showLoading)
