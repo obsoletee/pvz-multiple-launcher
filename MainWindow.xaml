@@ -269,7 +269,7 @@
              <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF5F7F8" Offset="0"/><GradientStop Color="#FF8F9AA5" Offset="0.5"/><GradientStop Color="#FFDCE2E7" Offset="1"/></LinearGradientBrush></Ellipse.Stroke>
              <Ellipse.StrokeThickness>2</Ellipse.StrokeThickness>
             </Ellipse>
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2" Panel.ZIndex="2">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
                         
             <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#AEB7C0" Margin="0,12,0,0" HorizontalAlignment="Center"/>
