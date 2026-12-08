@@ -257,10 +257,14 @@
      </UniformGrid>
      <Border Style="{StaticResource PanelCard}" CornerRadius="12" BorderThickness="1.5" BorderBrush="#BDBDBD"><StackPanel>
       <TextBlock Text="Выполнение операции" FontSize="15" FontWeight="Bold"/>
-      <Grid x:Name="OperationProgressTrack" Height="10" Margin="0,18,0,12" ClipToBounds="True" SizeChanged="OperationProgressTrack_SizeChanged">
-       <Border Background="#E8E8E8" CornerRadius="5"/>
-       <Border x:Name="OperationProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="5" ClipToBounds="True"/>
-       <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Visibility="Collapsed"/>
+      <Grid Margin="0,18,0,12">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <Grid x:Name="OperationProgressTrack" Grid.Column="0" Height="10" Margin="0,0,14,0" VerticalAlignment="Center" ClipToBounds="True" SizeChanged="OperationProgressTrack_SizeChanged">
+        <Border Background="#E8E8E8" CornerRadius="5"/>
+        <Border x:Name="OperationProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="5" ClipToBounds="True"/>
+        <ProgressBar x:Name="OperationProgress" Minimum="0" Maximum="100" Value="0" ValueChanged="OperationProgress_ValueChanged" Visibility="Collapsed"/>
+       </Grid>
+       <Button x:Name="CancelOperationButton" Grid.Column="1" Content="Прервать процесс" Click="CancelOperation_Click" Style="{StaticResource SecondaryDialogButton}" Foreground="#B3261E" BorderBrush="#D8B8B5" Padding="14,8" Visibility="Collapsed" IsEnabled="False"/>
       </Grid>
       <Grid><TextBlock x:Name="ProgressText" Text="0%" FontSize="12" FontWeight="SemiBold"/><TextBlock x:Name="ProgressStageText" Text="" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" MaxWidth="760" TextTrimming="CharacterEllipsis"/></Grid>
      </StackPanel></Border>
