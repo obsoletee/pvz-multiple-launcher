@@ -838,9 +838,20 @@ public partial class MainWindow : Window
             new DoubleAnimation(0.92, 1.08, TimeSpan.FromSeconds(1.8))
             { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
 
-        LoadingPercentShineTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
-            new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(2.8))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+        if (LoadingPercentText.Foreground is System.Windows.Media.LinearGradientBrush percentBrush)
+        {
+            var shineTransform = percentBrush.RelativeTransform as System.Windows.Media.TranslateTransform
+                ?? new System.Windows.Media.TranslateTransform(-1, 0);
+            if (percentBrush.IsFrozen)
+            {
+                percentBrush = percentBrush.Clone();
+                LoadingPercentText.Foreground = percentBrush;
+            }
+            percentBrush.RelativeTransform = shineTransform;
+            shineTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+                new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(2.8))
+                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+        }
     }
 
     private static void AnimateFlow(System.Windows.Media.TranslateTransform transform, double from, double to, double seconds)
