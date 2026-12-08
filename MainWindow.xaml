@@ -274,7 +274,7 @@
             <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#003D536B" Offset="0"/><GradientStop Color="#B8AAB8C5" Offset="0.48"/><GradientStop Color="#003D536B" Offset="1"/></LinearGradientBrush></Border.Background>
             <Border.RenderTransform><TranslateTransform x:Name="StartTileFlowTransform" X="-560"/></Border.RenderTransform>
            </Border>
-           <Border Background="#252B32" Opacity="0.22" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF101419" Offset="0"/><GradientStop Color="#FF68727D" Offset="0.52"/><GradientStop Color="#FF171C22" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+           <Border Opacity="0.22" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF101419" Offset="0"/><GradientStop Color="#FF68727D" Offset="0.52"/><GradientStop Color="#FF171C22" Offset="1"/></LinearGradientBrush></Border.Background></Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
             <Grid Width="154" Height="154" Margin="0,0,0,34">
              <Ellipse Stroke="#36FFFFFF" StrokeThickness="1" Margin="8"/>
