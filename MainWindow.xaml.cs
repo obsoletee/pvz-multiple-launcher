@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
@@ -815,6 +816,82 @@ public partial class MainWindow : Window
 
         geometry.Freeze();
         LoadingRingProgress.Data = geometry;
+    }
+
+
+    private void StartTile_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (sender is not Button tile)
+            return;
+
+        UpdateStartTileTilt(tile, e.GetPosition(tile));
+        StartStartTileRipple(tile, e.GetPosition(tile));
+    }
+
+    private void StartTile_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (sender is Button tile)
+            UpdateStartTileTilt(tile, e.GetPosition(tile));
+    }
+
+    private void StartTile_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (sender is not Button tile ||
+            tile.Template.FindName("TileFrame", tile) is not Border frame ||
+            frame.RenderTransform is not System.Windows.Media.SkewTransform skew)
+            return;
+
+        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleXProperty, 0);
+        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleYProperty, 0);
+    }
+
+    private static void UpdateStartTileTilt(Button tile, Point point)
+    {
+        if (tile.ActualWidth <= 0 || tile.ActualHeight <= 0 ||
+            tile.Template.FindName("TileFrame", tile) is not Border frame ||
+            frame.RenderTransform is not System.Windows.Media.SkewTransform skew)
+            return;
+
+        double horizontal = (point.X / tile.ActualWidth - 0.5) * 2;
+        double vertical = (point.Y / tile.ActualHeight - 0.5) * 2;
+
+        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleXProperty, -vertical * 2.2);
+        AnimateTileTransform(skew, System.Windows.Media.SkewTransform.AngleYProperty, horizontal * 2.2);
+    }
+
+    private static void AnimateTileTransform(System.Windows.Media.SkewTransform transform,
+        System.Windows.DependencyProperty property, double target)
+    {
+        transform.BeginAnimation(property, new DoubleAnimation(target, TimeSpan.FromMilliseconds(110))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        });
+    }
+
+    private static void StartStartTileRipple(Button tile, Point point)
+    {
+        if (tile.Content is not Grid content ||
+            content.Children.OfType<System.Windows.Shapes.Ellipse>().FirstOrDefault(
+                ellipse => Equals(ellipse.Tag, "TileRipple")) is not System.Windows.Shapes.Ellipse ripple)
+            return;
+
+        const double rippleSize = 28;
+        ripple.Margin = new Thickness(point.X - rippleSize / 2, point.Y - rippleSize / 2, 0, 0);
+        ripple.RenderTransform = new System.Windows.Media.ScaleTransform(0.08, 0.08);
+        ripple.BeginAnimation(OpacityProperty, null);
+        ripple.Opacity = 0.82;
+
+        double scale = Math.Max(tile.ActualWidth, tile.ActualHeight) / rippleSize * 1.25;
+        var scaleTransform = (System.Windows.Media.ScaleTransform)ripple.RenderTransform;
+        var duration = TimeSpan.FromMilliseconds(1050);
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        scaleTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.08, scale, duration) { EasingFunction = easing });
+        scaleTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.08, scale, duration) { EasingFunction = easing });
+        ripple.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0.82, 0, duration) { EasingFunction = easing });
     }
 
     private void StartTileAnimations()
