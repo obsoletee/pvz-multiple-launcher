@@ -12,6 +12,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
@@ -1406,7 +1407,7 @@ public partial class MainWindow : Window
             AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
             SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
                 $"Видео сохранено: {saved}; ошибок: {errors}");
-            MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {Path.GetFullPath(_config.Obs.RecordingPath)}",
+            MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {System.IO.Path.GetFullPath(_config.Obs.RecordingPath)}",
                 "Остановка записей OBS", MessageBoxButton.OK,
                 errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
