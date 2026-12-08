@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _isUiInitialized = true;
         ConfigureProgressVisuals();
+        StartTileAnimations();
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _toastTimer.Tick += (_, _) => HideToast();
@@ -730,12 +731,20 @@ public partial class MainWindow : Window
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         LogTextBlock.Text += line + Environment.NewLine;
         LogTextBlock.ScrollToEnd();
-        if (_isOperationRunning) ProgressStageText.Text = message;
+        if (_isOperationRunning)
+        {
+            ProgressStageText.Text = message;
+            LoadingStageText.Text = message;
+        }
     }
 
     private void SetStatus(string status, string stage)
     {
-        if (_isOperationRunning) ProgressStageText.Text = _lastLogMessage;
+        if (_isOperationRunning)
+        {
+            ProgressStageText.Text = _lastLogMessage;
+            LoadingStageText.Text = _lastLogMessage;
+        }
     }
 
     private void SetProgress(double value)
@@ -766,8 +775,110 @@ public partial class MainWindow : Window
     {
         if (ProgressText is not null)
             ProgressText.Text = $"{e.NewValue:0}%";
+        if (LoadingPercentText is not null)
+        {
+            LoadingPercentText.Text = $"{e.NewValue:0}%";
+            UpdateLoadingRing(e.NewValue);
+        }
         if (!_isOperationRunning && ProgressStageText is not null && e.NewValue >= 99.9)
             ProgressStageText.Text = "Процесс завершен";
+    }
+
+    private void UpdateLoadingRing(double value)
+    {
+        if (LoadingRingProgress is null)
+            return;
+
+        const double fallbackSize = 390;
+        double width = LoadingRingProgress.ActualWidth > 0 ? LoadingRingProgress.ActualWidth : fallbackSize;
+        double height = LoadingRingProgress.ActualHeight > 0 ? LoadingRingProgress.ActualHeight : fallbackSize;
+        double centerX = width / 2;
+        double centerY = height / 2;
+        double radius = Math.Min(width, height) / 2 - 7;
+        double angle = Math.Clamp(value, 0, 100) / 100.0 * 360.0;
+
+        var geometry = new System.Windows.Media.StreamGeometry();
+        if (angle > 0.01)
+        {
+            double radians = -Math.PI / 2;
+            var start = new Point(centerX + radius * Math.Cos(radians), centerY + radius * Math.Sin(radians));
+            double endRadians = radians + Math.Min(angle, 359.99) * Math.PI / 180.0;
+            var end = new Point(centerX + radius * Math.Cos(endRadians), centerY + radius * Math.Sin(endRadians));
+
+            using (var context = geometry.Open())
+            {
+                context.BeginFigure(start, isFilled: false, isClosed: false);
+                context.ArcTo(end, new Size(radius, radius), 0, angle > 180,
+                    System.Windows.Media.SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
+            }
+        }
+
+        geometry.Freeze();
+        LoadingRingProgress.Data = geometry;
+    }
+
+    private void StartTileAnimations()
+    {
+        AnimateFlow(StartTileFlowTransform, -560, 560, 7.2);
+        AnimateFlow(StopTileFlowTransform, 560, -560, 8.4);
+        AnimateFlow(RecordTileFlowTransform, -560, 560, 6.6);
+        AnimateFlow(ShutdownTileFlowTransform, 560, -560, 9.1);
+
+        AnimateRotation(StartTileOrbitTransform, 0, 360, 24);
+        AnimateRotation(StopTileOrbitTransform, 360, 0, 18);
+        AnimateRotation(ShutdownTileOrbitTransform, 0, 360, 30);
+        AnimateRotation(LoadingOrbitTransform, 0, 360, 18);
+        AnimateRotation(LoadingInnerOrbitTransform, 360, 0, 27);
+        AnimateRotation(LoadingCoreTransform, 0, 360, 8);
+
+        RecordPulseTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.92, 1.08, TimeSpan.FromSeconds(1.8))
+            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+        RecordPulseTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.92, 1.08, TimeSpan.FromSeconds(1.8))
+            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+
+        LoadingPercentShineTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+            new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(2.8))
+            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+    }
+
+    private static void AnimateFlow(System.Windows.Media.TranslateTransform transform, double from, double to, double seconds)
+    {
+        transform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+            new DoubleAnimation(from, to, TimeSpan.FromSeconds(seconds))
+            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+    }
+
+    private static void AnimateRotation(System.Windows.Media.RotateTransform transform, double from, double to, double seconds)
+    {
+        transform.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
+            new DoubleAnimation(from, to, TimeSpan.FromSeconds(seconds))
+            { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new LinearEase { EasingMode = EasingMode.EaseInOut } });
+    }
+
+    private void TransitionStartScreen(bool showLoading)
+    {
+        var outgoing = showLoading ? StartNormalView : StartLoadingView;
+        var incoming = showLoading ? StartLoadingView : StartNormalView;
+
+        if (incoming.Visibility == Visibility.Visible && outgoing.Visibility == Visibility.Collapsed)
+            return;
+
+        incoming.BeginAnimation(UIElement.OpacityProperty, null);
+        incoming.Visibility = Visibility.Visible;
+        incoming.Opacity = 0;
+
+        var fadeOut = new DoubleAnimation(outgoing.Opacity, 0, TimeSpan.FromMilliseconds(280))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+        };
+        fadeOut.Completed += (_, _) => outgoing.Visibility = Visibility.Collapsed;
+        outgoing.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+
+        incoming.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
     private void ConfigureProgressVisuals()
@@ -827,6 +938,16 @@ public partial class MainWindow : Window
         ProgressStageText.Text = running
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
+        LoadingStageText.Text = running
+            ? _lastLogMessage
+            : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
+
+        if (running)
+        {
+            OperationProgress.BeginAnimation(RangeBase.ValueProperty, null);
+            OperationProgress.Value = 0;
+            UpdateLoadingRing(0);
+        }
 
         if (OperationProgressFill.Background is System.Windows.Media.LinearGradientBrush brush &&
             brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
@@ -858,6 +979,7 @@ public partial class MainWindow : Window
         StopRecordingButton.Opacity = running ? 0.52 : 1;
         StartRecordingButton.Opacity = running ? 0.52 : 1;
         ShutdownButton.Opacity = running ? 0.52 : 1;
+        TransitionStartScreen(running);
     }
 
     private void CancelOperation_Click(object sender, RoutedEventArgs e)
