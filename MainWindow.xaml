@@ -264,11 +264,10 @@
      <TabItem Header="СТАРТ">
      <Grid Margin="0" ClipToBounds="True">
       <Grid x:Name="StartNormalView" Opacity="1">
-       <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0">
-        <Grid Width="760" Height="760">
+       <Grid Margin="24" MaxWidth="1500" MaxHeight="900" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="7" Click="StartProcess_Click">
+         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="10" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            <Border Width="560" HorizontalAlignment="Left" Opacity="0.3" IsHitTestVisible="False">
             <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#003D536B" Offset="0"/><GradientStop Color="#B8AAB8C5" Offset="0.48"/><GradientStop Color="#003D536B" Offset="1"/></LinearGradientBrush></Border.Background>
@@ -286,7 +285,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#292D32" BorderBrush="#92979D" Margin="7" Click="StopRecording_Click">
+         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#292D32" BorderBrush="#92979D" Margin="10" Click="StopRecording_Click">
           <Grid ClipToBounds="True">
            <Border Width="560" HorizontalAlignment="Right" Opacity="0.26" IsHitTestVisible="False">
             <Border.Background><LinearGradientBrush StartPoint="1,0" EndPoint="0,1"><GradientStop Color="#001A1D21" Offset="0"/><GradientStop Color="#D4C2C7CC" Offset="0.5"/><GradientStop Color="#001A1D21" Offset="1"/></LinearGradientBrush></Border.Background>
@@ -304,7 +303,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#25292D" BorderBrush="#858D94" Margin="7" Click="StartRecording_Click">
+         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#25292D" BorderBrush="#858D94" Margin="10" Click="StartRecording_Click">
           <Grid ClipToBounds="True">
            <Border Width="560" HorizontalAlignment="Left" Opacity="0.27" IsHitTestVisible="False">
             <Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#001A2026" Offset="0"/><GradientStop Color="#BFC8D0D7" Offset="0.5"/><GradientStop Color="#001A2026" Offset="1"/></LinearGradientBrush></Border.Background>
@@ -322,7 +321,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#24282D" BorderBrush="#777F87" Margin="7" Click="Shutdown_Click">
+         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#24282D" BorderBrush="#777F87" Margin="10" Click="Shutdown_Click">
           <Grid ClipToBounds="True">
            <Border Width="560" HorizontalAlignment="Right" Opacity="0.28" IsHitTestVisible="False">
             <Border.Background><LinearGradientBrush StartPoint="1,1" EndPoint="0,0"><GradientStop Color="#001A2026" Offset="0"/><GradientStop Color="#B8BFC7CE" Offset="0.5"/><GradientStop Color="#001A2026" Offset="1"/></LinearGradientBrush></Border.Background>
@@ -339,8 +338,7 @@
            </StackPanel>
           </Grid>
          </Button>
-        </Grid>
-       </Viewbox>
+       </Grid>
       </Grid>
       <Grid x:Name="StartLoadingView" Visibility="Collapsed" Opacity="0" Background="#FFFEFC">
        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
