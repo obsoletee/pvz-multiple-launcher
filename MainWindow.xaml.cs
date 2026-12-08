@@ -888,6 +888,7 @@ public partial class MainWindow : Window
     private void UpdateStartTileMotion(object? sender, EventArgs e)
     {
         const double smoothing = 0.18;
+        bool isAnimating = false;
         foreach (var pair in _tileMotion.ToArray())
         {
             Button tile = pair.Key;
@@ -900,6 +901,10 @@ public partial class MainWindow : Window
             {
                 motion.CurrentX = motion.TargetX;
                 motion.CurrentY = motion.TargetY;
+            }
+            else
+            {
+                isAnimating = true;
             }
 
             if (Math.Abs(motion.CurrentX) < 0.015 && Math.Abs(motion.CurrentY) < 0.015 &&
@@ -922,7 +927,7 @@ public partial class MainWindow : Window
             motion.Projection.Matrix = matrix;
         }
 
-        if (_tileMotion.Count == 0 && _tileRenderingSubscribed)
+        if (!isAnimating && _tileRenderingSubscribed)
         {
             CompositionTarget.Rendering -= UpdateStartTileMotion;
             _tileRenderingSubscribed = false;
