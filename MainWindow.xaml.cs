@@ -826,7 +826,8 @@ public partial class MainWindow : Window
 
     private sealed class TileMotionState
     {
-        public Matrix3DProjection Projection { get; init; } = new();
+        public System.Windows.Media.SkewTransform Skew { get; } = new();
+        public System.Windows.Media.ScaleTransform Scale { get; } = new();
         public double CurrentX { get; set; }
         public double CurrentY { get; set; }
         public double TargetX { get; set; }
@@ -868,7 +869,13 @@ public partial class MainWindow : Window
             _tileMotion[tile] = motion;
 
             if (tile.Template.FindName("TileFrame", tile) is Border frame)
-                frame.Projection = motion.Projection;
+            {
+                var transform = new System.Windows.Media.TransformGroup();
+                transform.Children.Add(motion.Skew);
+                transform.Children.Add(motion.Scale);
+                frame.RenderTransformOrigin = new Point(0.5, 0.5);
+                frame.RenderTransform = transform;
+            }
             else
                 return;
         }
@@ -919,12 +926,12 @@ public partial class MainWindow : Window
             if (width <= 0 || height <= 0)
                 continue;
 
-            var matrix = Matrix3D.Identity;
-            var center = new Point3D(width / 2, height / 2, 0);
-            matrix.RotateAt(new Quaternion(new Vector3D(1, 0, 0), motion.CurrentX), center);
-            matrix.RotateAt(new Quaternion(new Vector3D(0, 1, 0), motion.CurrentY), center);
-            matrix.M34 = -0.0012;
-            motion.Projection.Matrix = matrix;
+            // WPF does not provide Matrix3DProjection for 2D controls.
+            // A smoothed skew + scale combination creates a lightweight 2.5D tilt.
+            motion.Skew.AngleX = motion.CurrentY * 0.55;
+            motion.Skew.AngleY = motion.CurrentX * 0.55;
+            motion.Scale.ScaleX = 1.0 - Math.Abs(motion.CurrentY) * 0.0015;
+            motion.Scale.ScaleY = 1.0 - Math.Abs(motion.CurrentX) * 0.0015;
         }
 
         if (!isAnimating && _tileRenderingSubscribed)
