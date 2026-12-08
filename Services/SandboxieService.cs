@@ -183,6 +183,8 @@ public sealed class SandboxieService
         }
         catch (OperationCanceledException)
         {
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch { /* Процесс мог завершиться одновременно с отменой. */ }
             throw;
         }
         catch (Exception exception) when (
