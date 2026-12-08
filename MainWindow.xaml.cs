@@ -842,7 +842,7 @@ public partial class MainWindow : Window
         {
             if (percentBrush.IsFrozen)
             {
-                percentBrush = percentBrush.Clone();
+                percentBrush = (System.Windows.Media.LinearGradientBrush)percentBrush.Clone();
                 LoadingPercentText.Foreground = percentBrush;
             }
 
