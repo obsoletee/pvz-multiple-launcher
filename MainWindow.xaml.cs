@@ -878,7 +878,7 @@ public partial class MainWindow : Window
         const double rippleSize = 28;
         ripple.Margin = new Thickness(point.X - rippleSize / 2, point.Y - rippleSize / 2, 0, 0);
         ripple.RenderTransform = new System.Windows.Media.ScaleTransform(0.08, 0.08);
-        ripple.BeginAnimation(OpacityProperty, null);
+        ripple.BeginAnimation(UIElement.OpacityProperty, null);
         ripple.Opacity = 0.82;
 
         double scale = Math.Max(tile.ActualWidth, tile.ActualHeight) / rippleSize * 1.25;
@@ -890,7 +890,7 @@ public partial class MainWindow : Window
             new DoubleAnimation(0.08, scale, duration) { EasingFunction = easing });
         scaleTransform.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
             new DoubleAnimation(0.08, scale, duration) { EasingFunction = easing });
-        ripple.BeginAnimation(OpacityProperty,
+        ripple.BeginAnimation(UIElement.OpacityProperty,
             new DoubleAnimation(0.82, 0, duration) { EasingFunction = easing });
     }
 
