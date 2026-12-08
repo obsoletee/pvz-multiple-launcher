@@ -224,7 +224,7 @@
    <Setter Property="Padding" Value="0"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-    <Border x:Name="TileFrame" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" SnapsToDevicePixels="True" ClipToBounds="True">
+    <Border x:Name="TileFrame" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" SnapsToDevicePixels="True" ClipToBounds="True" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><SkewTransform/></Border.RenderTransform>
      <ContentPresenter/>
     </Border>
     <ControlTemplate.Triggers>
@@ -260,60 +260,58 @@
        <Grid Margin="42" MaxWidth="1380" MaxHeight="820" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="18" Click="StartProcess_Click">
+         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="18" Click="StartProcess_Click" MouseEnter="StartTile_MouseEnter" MouseMove="StartTile_MouseMove" MouseLeave="StartTile_MouseLeave">
           <Grid ClipToBounds="True">
            
            <Border Opacity="0.22" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF101419" Offset="0"/><GradientStop Color="#FF68727D" Offset="0.52"/><GradientStop Color="#FF171C22" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Grid Width="154" Height="154" Margin="0,0,0,34">
-             <Ellipse Stroke="#36FFFFFF" StrokeThickness="1" Margin="8"/>
-             <Ellipse Stroke="#90DCE2E8" StrokeThickness="2" StrokeDashArray="2 7" Margin="0"><Ellipse.RenderTransform><RotateTransform x:Name="StartTileOrbitTransform" CenterX="77" CenterY="77"/></Ellipse.RenderTransform></Ellipse>
-             <Path Data="M48,28 L48,126 L130,77 Z" Fill="#E6EAEE" Stroke="#FFFFFF" StrokeThickness="2" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
+                        <Ellipse Tag="TileRipple" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5" Panel.ZIndex="1">
+             <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#66FFFFFF" Offset="0"/><GradientStop Color="#22DCE3E9" Offset="0.55"/><GradientStop Color="#00FFFFFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+             <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF5F7F8" Offset="0"/><GradientStop Color="#FF8F9AA5" Offset="0.5"/><GradientStop Color="#FFDCE2E7" Offset="1"/></LinearGradientBrush></Ellipse.Stroke>
+             <Ellipse.StrokeThickness>2</Ellipse.StrokeThickness>
+            </Ellipse>
             <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#AEB7C0" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#292D32" BorderBrush="#92979D" Margin="18" Click="StopRecording_Click">
+         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#292D32" BorderBrush="#92979D" Margin="18" Click="StopRecording_Click" MouseEnter="StartTile_MouseEnter" MouseMove="StartTile_MouseMove" MouseLeave="StartTile_MouseLeave">
           <Grid ClipToBounds="True">
            
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Grid Width="154" Height="154" Margin="0,0,0,34">
-             <Ellipse Stroke="#48FFFFFF" StrokeThickness="1" Margin="8"/>
-             <Ellipse Stroke="#A8E1E4E7" StrokeThickness="2" StrokeDashArray="5 8" Margin="0"><Ellipse.RenderTransform><RotateTransform x:Name="StopTileOrbitTransform" CenterX="77" CenterY="77"/></Ellipse.RenderTransform></Ellipse>
-             <Ellipse Width="82" Height="82" Stroke="#E8ECEF" StrokeThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-             <Rectangle Width="34" Height="34" RadiusX="4" RadiusY="4" Fill="#E8ECEF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+                        <Ellipse Tag="TileRipple" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5" Panel.ZIndex="1">
+             <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#66FFFFFF" Offset="0"/><GradientStop Color="#22DCE3E9" Offset="0.55"/><GradientStop Color="#00FFFFFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+             <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF5F7F8" Offset="0"/><GradientStop Color="#FF8F9AA5" Offset="0.5"/><GradientStop Color="#FFDCE2E7" Offset="1"/></LinearGradientBrush></Ellipse.Stroke>
+             <Ellipse.StrokeThickness>2</Ellipse.StrokeThickness>
+            </Ellipse>
             <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="STOP  /  SAVE  /  COLLECT" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#25292D" BorderBrush="#858D94" Margin="18" Click="StartRecording_Click">
+         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#25292D" BorderBrush="#858D94" Margin="18" Click="StartRecording_Click" MouseEnter="StartTile_MouseEnter" MouseMove="StartTile_MouseMove" MouseLeave="StartTile_MouseLeave">
           <Grid ClipToBounds="True">
            
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Grid Width="154" Height="154" Margin="0,0,0,34">
-             <Ellipse Stroke="#38FFFFFF" StrokeThickness="1" Margin="8"/>
-             <Ellipse Width="112" Height="112" Stroke="#A8DDE1E5" StrokeThickness="2" StrokeDashArray="3 8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-             <Ellipse Width="76" Height="76" Fill="#DCE1E5" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="RecordPulseTransform" ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform></Ellipse>
-             <Ellipse Width="24" Height="24" Fill="#737D87" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
+                        <Ellipse Tag="TileRipple" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5" Panel.ZIndex="1">
+             <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#66FFFFFF" Offset="0"/><GradientStop Color="#22DCE3E9" Offset="0.55"/><GradientStop Color="#00FFFFFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+             <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF5F7F8" Offset="0"/><GradientStop Color="#FF8F9AA5" Offset="0.5"/><GradientStop Color="#FFDCE2E7" Offset="1"/></LinearGradientBrush></Ellipse.Stroke>
+             <Ellipse.StrokeThickness>2</Ellipse.StrokeThickness>
+            </Ellipse>
             <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="OBS STUDIO  /  REC" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#24282D" BorderBrush="#777F87" Margin="18" Click="Shutdown_Click">
+         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="#24282D" BorderBrush="#777F87" Margin="18" Click="Shutdown_Click" MouseEnter="StartTile_MouseEnter" MouseMove="StartTile_MouseMove" MouseLeave="StartTile_MouseLeave">
           <Grid ClipToBounds="True">
            
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Grid Width="154" Height="154" Margin="0,0,0,34">
-             <Ellipse Stroke="#38FFFFFF" StrokeThickness="1" Margin="8"/>
-             <Ellipse Width="112" Height="112" Stroke="#A8DDE1E5" StrokeThickness="2" StrokeDashArray="2 9" HorizontalAlignment="Center" VerticalAlignment="Center"><Ellipse.RenderTransform><RotateTransform x:Name="ShutdownTileOrbitTransform" CenterX="77" CenterY="77"/></Ellipse.RenderTransform></Ellipse>
-             <Path Data="M77,25 L77,77 M43,48 A48,48 0 1 0 111,48" Stroke="#E6EAED" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="154" Height="154"/>
-            </Grid>
+                        <Ellipse Tag="TileRipple" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5" Panel.ZIndex="1">
+             <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#66FFFFFF" Offset="0"/><GradientStop Color="#22DCE3E9" Offset="0.55"/><GradientStop Color="#00FFFFFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+             <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF5F7F8" Offset="0"/><GradientStop Color="#FF8F9AA5" Offset="0.5"/><GradientStop Color="#FFDCE2E7" Offset="1"/></LinearGradientBrush></Ellipse.Stroke>
+             <Ellipse.StrokeThickness>2</Ellipse.StrokeThickness>
+            </Ellipse>
             <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="STOP ALL  /  SANDBOXIE" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
