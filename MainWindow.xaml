@@ -224,18 +224,11 @@
    <Setter Property="Padding" Value="0"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-    <Border x:Name="TileFrame" CornerRadius="22" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
-     <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
-     <Border.Effect><DropShadowEffect Color="#5A6068" BlurRadius="22" ShadowDepth="7" Opacity="0.22"/></Border.Effect>
-     <Grid ClipToBounds="True">
-      <Border Margin="1" CornerRadius="21" BorderBrush="#66FFFFFF" BorderThickness="1" IsHitTestVisible="False"/>
-      <Border Height="1" VerticalAlignment="Top" Margin="24,2,24,0" Background="#88FFFFFF" Opacity="0.7" IsHitTestVisible="False"/>
-      <ContentPresenter/>
-     </Grid>
+    <Border x:Name="TileFrame" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" SnapsToDevicePixels="True" ClipToBounds="True">
+     <ContentPresenter/>
     </Border>
     <ControlTemplate.Triggers>
-     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TileFrame" Property="BorderBrush" Value="#F2F4F6"/><Setter TargetName="TileFrame" Property="Effect"><Setter.Value><DropShadowEffect Color="#A7B0BA" BlurRadius="30" ShadowDepth="8" Opacity="0.42"/></Setter.Value></Setter></Trigger>
-     <Trigger Property="IsPressed" Value="True"><Setter TargetName="TileFrame" Property="Opacity" Value="0.9"/><Setter TargetName="TileFrame" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.985" ScaleY="0.985"/></Setter.Value></Setter></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="TileFrame" Property="Opacity" Value="0.88"/></Trigger>
      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="TileFrame" Property="Opacity" Value="0.38"/></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
