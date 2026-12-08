@@ -840,14 +840,19 @@ public partial class MainWindow : Window
 
         if (LoadingPercentText.Foreground is System.Windows.Media.LinearGradientBrush percentBrush)
         {
-            var shineTransform = percentBrush.RelativeTransform as System.Windows.Media.TranslateTransform
-                ?? new System.Windows.Media.TranslateTransform(-1, 0);
             if (percentBrush.IsFrozen)
             {
                 percentBrush = percentBrush.Clone();
                 LoadingPercentText.Foreground = percentBrush;
             }
-            percentBrush.RelativeTransform = shineTransform;
+
+            var shineTransform = percentBrush.RelativeTransform as System.Windows.Media.TranslateTransform;
+            if (shineTransform is null || shineTransform.IsFrozen)
+            {
+                shineTransform = new System.Windows.Media.TranslateTransform(-1, 0);
+                percentBrush.RelativeTransform = shineTransform;
+            }
+
             shineTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
                 new DoubleAnimation(-1, 1, TimeSpan.FromSeconds(2.8))
                 { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
