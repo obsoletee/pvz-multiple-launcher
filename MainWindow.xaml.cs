@@ -855,11 +855,13 @@ public partial class MainWindow : Window
                 GradientStops = new System.Windows.Media.GradientStopCollection
                 {
                     new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.0),
-                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.36),
-                    new(System.Windows.Media.Color.FromArgb(150, 255, 255, 255), 0.44),
-                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.50),
-                    new(System.Windows.Media.Color.FromArgb(150, 255, 255, 255), 0.56),
-                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.64),
+                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.18),
+                    new(System.Windows.Media.Color.FromArgb(35, 255, 255, 255), 0.30),
+                    new(System.Windows.Media.Color.FromArgb(110, 255, 255, 255), 0.40),
+                    new(System.Windows.Media.Color.FromArgb(235, 255, 255, 255), 0.50),
+                    new(System.Windows.Media.Color.FromArgb(110, 255, 255, 255), 0.60),
+                    new(System.Windows.Media.Color.FromArgb(35, 255, 255, 255), 0.70),
+                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.82),
                     new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 1.0)
                 }
             };
