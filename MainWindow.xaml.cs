@@ -54,7 +54,7 @@ public partial class MainWindow : Window
         _loadingDotsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
         _loadingDotsTimer.Tick += (_, _) =>
         {
-            _loadingDotCount = _loadingDotCount % 3 + 1;
+            _loadingDotCount = (_loadingDotCount + 1) % 3;
             LoadingDotsText.Text = new string('.', _loadingDotCount);
         };
 
@@ -920,7 +920,7 @@ public partial class MainWindow : Window
 
         if (running)
         {
-            _loadingDotCount = 0;
+            _loadingDotCount = -1;
             LoadingDotsText.Text = string.Empty;
             _loadingDotsTimer.Start();
             OperationProgress.BeginAnimation(RangeBase.ValueProperty, null);
