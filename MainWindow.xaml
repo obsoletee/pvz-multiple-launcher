@@ -219,7 +219,8 @@
   <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Margin" Value="0,0,0,15"/></Style>
   <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#555555"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
   <Style x:Key="MetalTileButton" TargetType="Button">
-   <Setter Property="Foreground" Value="#F4F5F6"/>
+   <Setter Property="Background" Value="#111111"/>
+   <Setter Property="Foreground" Value="#FFFFFF"/>
    <Setter Property="BorderThickness" Value="0"/>
    <Setter Property="Padding" Value="12"/>
    <Setter Property="Cursor" Value="Hand"/>
@@ -349,7 +350,7 @@
           <RowDefinition Height="178"/>
          </Grid.RowDefinitions>
          <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Background="Transparent">
-          <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StartProcess_Click">
+          <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
