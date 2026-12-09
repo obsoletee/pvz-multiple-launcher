@@ -226,7 +226,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Viewport3D ClipToBounds="False">
+      <Viewport3D ClipToBounds="True" SnapsToDevicePixels="True">
        <Viewport3D.Camera>
         <PerspectiveCamera Position="0,0,1.5" LookDirection="0,0,-1.5"
                            UpDirection="0,1,0" FieldOfView="38"/>
@@ -260,11 +260,7 @@
                          TriangleIndices="0,1,2 0,2,3"/>
         </Viewport2DVisual3D.Geometry>
         <Viewport2DVisual3D.Material>
-         <DiffuseMaterial Viewport2DVisual3D.IsVisualHostMaterial="True">
-          <DiffuseMaterial.Brush>
-           <VisualBrush Visual="{Binding ElementName=TileFrame}"/>
-          </DiffuseMaterial.Brush>
-         </DiffuseMaterial>
+         <DiffuseMaterial Viewport2DVisual3D.IsVisualHostMaterial="True"/>
         </Viewport2DVisual3D.Material>
         <Viewport2DVisual3D.Visual>
          <Border x:Name="TileFrame" CornerRadius="14"
