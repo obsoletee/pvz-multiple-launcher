@@ -420,7 +420,7 @@ public sealed class ObsService
             video["fpsNumerator"]?.GetValue<int>() != _settings.Fps ||
             video["fpsDenominator"]?.GetValue<int>() != 1)
         {
-            await Step(client, "SetVideoSettings", new
+            await Step(client, box, log, "SetVideoSettings", new
             {
                 baseWidth = _settings.Width, baseHeight = _settings.Height,
                 outputWidth = _settings.Width, outputHeight = _settings.Height,
