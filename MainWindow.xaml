@@ -277,7 +277,7 @@
        <Grid Width="1160" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " Click="StartProcess_Click">
+         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.88" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
@@ -296,7 +296,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " Click="StopRecording_Click">
+         <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="StopRecording_Click">
           <Grid ClipToBounds="True">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.88" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
@@ -314,7 +314,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " Click="StartRecording_Click">
+         <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="StartRecording_Click">
           <Grid ClipToBounds="True">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.88" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
@@ -332,7 +332,7 @@
            </StackPanel>
           </Grid>
          </Button>
-         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " Click="Shutdown_Click">
+         <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="Shutdown_Click">
           <Grid ClipToBounds="True">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.88" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
