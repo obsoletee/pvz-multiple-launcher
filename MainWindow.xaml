@@ -299,7 +299,7 @@
   <Grid x:Name="RootSurface" Opacity="1">
    <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#F4F3EF" BorderBrush="#E2DFD8" BorderThickness="0,0,1,0">
-    <StackPanel VerticalAlignment="Top" Margin="5,0">
+    <StackPanel VerticalAlignment="Top" Margin="5,22,5,0">
      <Button x:Name="StartNavButton" Tag="Active" Style="{StaticResource SidebarIconButton}" ToolTip="Старт" Click="NavigateStart_Click"><Path Data="M8,5 L19,12 L8,19 Z" Fill="#34383D" Width="18" Height="18" Stretch="Uniform"/></Button>
      <Button x:Name="SettingsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Настройки" Click="NavigateSettings_Click"><Path Data="M12,2 L14,4 L17,3 L19,6 L18,9 L20,12 L18,15 L19,18 L16,20 L13,19 L10,21 L8,18 L5,18 L4,15 L5,12 L3,9 L5,6 L8,6 L10,3 Z M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8" Fill="#34383D" Width="19" Height="19" Stretch="Uniform"/></Button>
      <Button x:Name="LogsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Логи" Click="NavigateLogs_Click"><Path Data="M5,6 L19,6 M5,12 L19,12 M5,18 L19,18" Stroke="#34383D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="19" Height="19" Stretch="Uniform"/></Button>
@@ -320,13 +320,13 @@
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
       <Grid x:Name="StartNormalView" Grid.Column="0" Opacity="1">
-       <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Stretch">
-        <Grid Width="336" Height="780">
+       <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="12,22,12,22">
+        <Grid Width="336" Height="736">
          <Grid.RowDefinitions>
-          <RowDefinition Height="189"/><RowDefinition Height="8"/>
-          <RowDefinition Height="189"/><RowDefinition Height="8"/>
-          <RowDefinition Height="189"/><RowDefinition Height="8"/>
-          <RowDefinition Height="189"/>
+          <RowDefinition Height="178"/><RowDefinition Height="8"/>
+          <RowDefinition Height="178"/><RowDefinition Height="8"/>
+          <RowDefinition Height="178"/><RowDefinition Height="8"/>
+          <RowDefinition Height="178"/>
          </Grid.RowDefinitions>
          <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
           <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StartProcess_Click">
