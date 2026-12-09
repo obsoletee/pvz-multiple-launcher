@@ -264,6 +264,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void StartParticleCanvas_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Canvas)
+            return;
+
+        AnimateLogWireframe(StartWireframeMain, rotationSeconds: 260, driftPixels: 3.5);
+    }
+
     private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is not Canvas)
