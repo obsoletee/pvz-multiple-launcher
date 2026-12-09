@@ -696,6 +696,38 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ShowAppDialog(string title, string message)
+    {
+        AppDialogTitle.Text = title;
+        AppDialogMessage.Text = message;
+        AppDialogOverlay.Visibility = Visibility.Visible;
+        AppDialogOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        AppDialogOverlay.Opacity = 0;
+        AppDialogOverlay.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        AppDialogCard.RenderTransform = new ScaleTransform(0.96, 0.96);
+        if (AppDialogCard.RenderTransform is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+    }
+
+    private void HideAppDialog()
+    {
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
+        fade.Completed += (_, _) => AppDialogOverlay.Visibility = Visibility.Collapsed;
+        AppDialogOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    private void AppDialogClose_Click(object sender, RoutedEventArgs e) => HideAppDialog();
+
     private void HideUnsavedChangesDialog(Action? completed = null)
     {
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
@@ -1182,7 +1214,7 @@ public partial class MainWindow : Window
             SetProgress(0);
             AddLog($"Ошибка запуска процесса: {exception.Message}");
             SetStatus("Ошибка", "Не удалось подготовить или запустить игру");
-            MessageBox.Show(exception.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowAppDialog("Ошибка запуска", exception.Message);
         }
         finally
         {
@@ -1328,7 +1360,7 @@ public partial class MainWindow : Window
             SetStatus("Ошибка OBS", _isRecording
                 ? "Не удалось остановить или сохранить записи"
                 : "Не удалось подключиться или запустить запись");
-            MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowAppDialog("Ошибка OBS", exception.Message);
         }
         finally
         {
