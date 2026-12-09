@@ -1398,78 +1398,6 @@ public partial class MainWindow : Window
             14);
     }
 
-    private static void AnimateCardFrame(Button button, bool hovered, int durationMilliseconds)
-    {
-        if (button.Template.FindName("TileFrame", button) is not Border frame ||
-            frame.BorderBrush is not LinearGradientBrush sourceBrush)
-            return;
-
-        // Template brushes can be frozen by WPF. Animate an independent mutable copy.
-        var brush = sourceBrush.CloneCurrentValue();
-        frame.BorderBrush = brush;
-
-        var targetColors = hovered
-            ? new[] { Color.FromRgb(8, 10, 12), Color.FromRgb(98, 106, 114), Color.FromRgb(32, 38, 44), Color.FromRgb(116, 124, 132), Color.FromRgb(37, 43, 49), Color.FromRgb(8, 10, 12), Color.FromRgb(8, 10, 12) }
-            : new[] { Color.FromRgb(89, 99, 109), Color.FromRgb(247, 250, 252), Color.FromRgb(174, 184, 193), Color.FromRgb(255, 255, 255), Color.FromRgb(154, 165, 174), Color.FromRgb(232, 237, 241), Color.FromRgb(89, 99, 109) };
-
-        if (brush.GradientStops.Count != targetColors.Length)
-            return;
-
-        for (var i = 0; i < targetColors.Length; i++)
-        {
-            var stopIndex = i;
-            var animation = new ColorAnimation
-            {
-                To = targetColors[i],
-                Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            brush.GradientStops[stopIndex].BeginAnimation(GradientStop.ColorProperty, animation, HandoffBehavior.SnapshotAndReplace);
-        }
-
-        var thicknessAnimation = new ThicknessAnimation
-        {
-            To = hovered ? new Thickness(6) : new Thickness(3),
-            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        frame.BeginAnimation(Border.BorderThicknessProperty, thicknessAnimation, HandoffBehavior.SnapshotAndReplace);
-
-        if (frame.Effect is not DropShadowEffect shadow)
-        {
-            shadow = new DropShadowEffect
-            {
-                Color = Color.FromRgb(0, 0, 0),
-                Direction = 315,
-                Opacity = 0.2,
-                BlurRadius = 4,
-                ShadowDepth = 1,
-                RenderingBias = RenderingBias.Quality
-            };
-            frame.Effect = shadow;
-        }
-
-        AnimateShadowValue(shadow, DropShadowEffect.OpacityProperty, hovered ? 0.78 : 0.2, durationMilliseconds);
-        AnimateShadowValue(shadow, DropShadowEffect.BlurRadiusProperty, hovered ? 12 : 4, durationMilliseconds);
-        AnimateShadowValue(shadow, DropShadowEffect.ShadowDepthProperty, hovered ? 4 : 1, durationMilliseconds);
-    }
-
-    private static void AnimateShadowValue(
-        DropShadowEffect shadow,
-        DependencyProperty property,
-        double target,
-        int durationMilliseconds)
-    {
-        var animation = new DoubleAnimation
-        {
-            To = target,
-            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-
-        shadow.BeginAnimation(property, animation, HandoffBehavior.SnapshotAndReplace);
-    }
-
     private static Button? GetCardButton(object sender)
     {
         return sender is Grid hoverArea
@@ -1548,7 +1476,6 @@ public partial class MainWindow : Window
             !IsActive)
             return;
 
-        AnimateCardFrame(button, true, CardTransitionDurationMs);
         UpdateCardTilt(button, e);
 
         StopCardTextShimmer();
@@ -1565,7 +1492,6 @@ public partial class MainWindow : Window
             !IsActive)
             return;
 
-        AnimateCardFrame(button, false, CardTransitionDurationMs);
         AnimateCardTiltToRest(button, CardTransitionDurationMs);
         StopCardTextShimmer();
 
