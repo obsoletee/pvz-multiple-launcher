@@ -241,18 +241,7 @@
         </LinearGradientBrush>
        </Border.BorderBrush>
        <Grid ClipToBounds="True">
-        <Border CornerRadius="10" Background="#171B20" BorderThickness="1" Margin="1">
-         <Border.BorderBrush>
-          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-           <GradientStop Color="#DDE2E6" Offset="0"/>
-           <GradientStop Color="#89949E" Offset="0.5"/>
-           <GradientStop Color="#C8D0D7" Offset="1"/>
-          </LinearGradientBrush>
-         </Border.BorderBrush>
-        </Border>
-        <Border CornerRadius="9" BorderThickness="1"
-                BorderBrush="#88FFFFFF" IsHitTestVisible="False" Margin="2"/>
-        <ContentPresenter Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+         <ContentPresenter Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           RecognizesAccessKey="True"/>
        </Grid>
       </Border>
