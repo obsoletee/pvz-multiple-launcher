@@ -46,7 +46,7 @@ public sealed class ObsService
                 int index = Array.IndexOf(sandboxNames.ToArray(), name);
                 int port = _settings.BasePort + index;
                 string password = $"{_settings.Password}_{index + 1}";
-                var client = new ObsWebSocketClient();
+                var client = new ObsWebSocketClient(name, log);
 
                 try
                 {
@@ -124,7 +124,7 @@ public sealed class ObsService
         {
             int port = _settings.BasePort + index;
             string password = $"{_settings.Password}_{index + 1}";
-            await using var client = new ObsWebSocketClient();
+            await using var client = new ObsWebSocketClient(name, log);
 
             try
             {
@@ -224,7 +224,7 @@ public sealed class ObsService
         {
             int port = _settings.BasePort + index;
             string password = $"{_settings.Password}_{index + 1}";
-            await using var client = new ObsWebSocketClient();
+            await using var client = new ObsWebSocketClient(name, log);
             try
             {
                 await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken, 3, 300);
@@ -586,8 +586,36 @@ public sealed class ObsService
 
 internal sealed class ObsWebSocketClient : IAsyncDisposable
 {
+    private readonly string _name;
+    private readonly Action<string>? _log;
     private ClientWebSocket _socket = new();
     private int _requestId;
+
+    public ObsWebSocketClient(string name, Action<string>? log)
+    {
+        _name = name;
+        _log = log;
+    }
+
+    private void Trace(string message)
+        => _log?.Invoke($"[OBS WS {_name}] {DateTimeOffset.Now:HH:mm:ss.fff zzz} {message}");
+
+    private static string Describe(JsonObject message)
+    {
+        int? op = message["op"]?.GetValue<int>();
+        var data = message["d"] as JsonObject;
+        string details = op switch
+        {
+            0 => "Hello",
+            1 => "Identify",
+            2 => "Identified",
+            5 => $"Event eventType={data?["eventType"]?.GetValue<string>() ?? "unknown"}",
+            6 => $"Request requestType={data?["requestType"]?.GetValue<string>() ?? "unknown"} requestId={data?["requestId"]?.GetValue<string>() ?? "unknown"}",
+            7 => $"Response requestType={data?["requestType"]?.GetValue<string>() ?? "unknown"} requestId={data?["requestId"]?.GetValue<string>() ?? "unknown"} result={data?["requestStatus"]?["result"]?.ToJsonString() ?? "unknown"} code={data?["requestStatus"]?["code"]?.ToJsonString() ?? "unknown"}",
+            _ => $"Unknown frame"
+        };
+        return $"op={op?.ToString() ?? "unknown"} {details}";
+    }
 
     public async Task ConnectWithRetryAsync(int port, string password, string name, Action<string>? log, CancellationToken token, int maxAttempts = 30, int delayMs = 1000)
     {
@@ -599,13 +627,16 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
             {
                 _socket.Dispose();
                 _socket = new ClientWebSocket();
+                Trace($"connect attempt={attempt}/{maxAttempts} endpoint=ws://127.0.0.1:{port} state={_socket.State}");
                 await ConnectOnceAsync(port, password, token);
+                Trace($"connected state={_socket.State}");
                 log?.Invoke($"OBS {name}: WebSocket подключён (порт {port}).");
                 return;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 last = ex;
+                Trace($"connect failed attempt={attempt}/{maxAttempts} state={_socket.State} error={ex.GetType().Name}: {ex.Message}");
                 if (attempt < maxAttempts) await Task.Delay(delayMs, token);
             }
         }
@@ -614,36 +645,48 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
 
     private async Task ConnectOnceAsync(int port, string password, CancellationToken token)
     {
-        await _socket.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), token);
-        JsonObject hello = await ReceiveAsync(token);
-        if (hello["op"]?.GetValue<int>() != 0) throw new InvalidOperationException("OBS не прислал Hello.");
+        var connectTimer = Stopwatch.StartNew();
+        try
+        {
+            await _socket.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), token);
+            Trace($"socket opened state={_socket.State} elapsed={connectTimer.ElapsedMilliseconds}ms");
+            JsonObject hello = await ReceiveAsync(token);
+            if (hello["op"]?.GetValue<int>() != 0) throw new InvalidOperationException("OBS не прислал Hello.");
 
-        var data = hello["d"]!.AsObject();
-        var auth = data["authentication"]?.AsObject();
-        string? authentication = null;
-        if (auth is not null)
-        {
-            string secret = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + auth["salt"]!.GetValue<string>())));
-            authentication = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(secret + auth["challenge"]!.GetValue<string>())));
-        }
-        var identify = new JsonObject
-        {
-            ["op"] = 1,
-            ["d"] = new JsonObject
+            var data = hello["d"]!.AsObject();
+            var auth = data["authentication"]?.AsObject();
+            string? authentication = null;
+            if (auth is not null)
             {
-                ["rpcVersion"] = data["rpcVersion"]!.GetValue<int>(),
-                ["eventSubscriptions"] = 0
+                string secret = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + auth["salt"]!.GetValue<string>())));
+                authentication = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(secret + auth["challenge"]!.GetValue<string>())));
             }
-        };
-        if (authentication is not null) identify["d"]!["authentication"] = JsonValue.Create(authentication);
-        await SendAsync(identify, token);
-        JsonObject identified = await ReceiveAsync(token);
-        if (identified["op"]?.GetValue<int>() != 2) throw new InvalidOperationException("OBS отклонил Identify WebSocket.");
+            var identify = new JsonObject
+            {
+                ["op"] = 1,
+                ["d"] = new JsonObject
+                {
+                    ["rpcVersion"] = data["rpcVersion"]!.GetValue<int>(),
+                    ["eventSubscriptions"] = 0
+                }
+            };
+            if (authentication is not null) identify["d"]!["authentication"] = JsonValue.Create(authentication);
+            await SendAsync(identify, token);
+            JsonObject identified = await ReceiveAsync(token);
+            if (identified["op"]?.GetValue<int>() != 2) throw new InvalidOperationException("OBS отклонил Identify WebSocket.");
+            Trace($"identify completed elapsed={connectTimer.ElapsedMilliseconds}ms state={_socket.State}");
+        }
+        catch (Exception ex)
+        {
+            Trace($"handshake failed elapsed={connectTimer.ElapsedMilliseconds}ms state={_socket.State} error={ex.GetType().Name}: {ex.Message}");
+            throw;
+        }
     }
 
     public async Task<JsonObject> CallAsync(string requestType, object? requestData = null, CancellationToken cancellationToken = default)
     {
         string id = Interlocked.Increment(ref _requestId).ToString();
+        var timer = Stopwatch.StartNew();
         var data = new JsonObject
         {
             ["requestType"] = requestType,
@@ -651,33 +694,72 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
         };
         if (requestData is not null)
             data["requestData"] = JsonSerializer.SerializeToNode(requestData);
-        await SendAsync(new JsonObject { ["op"] = 6, ["d"] = data }, cancellationToken);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(45));
+        Trace($"request start type={requestType} id={id} state={_socket.State}");
         try
         {
-            while (true)
+            await SendAsync(new JsonObject { ["op"] = 6, ["d"] = data }, cancellationToken);
+            Trace($"request sent type={requestType} id={id} elapsed={timer.ElapsedMilliseconds}ms");
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(45));
+            try
             {
-                JsonObject message = await ReceiveAsync(timeout.Token);
-                if (message["op"]?.GetValue<int>() != 7) continue;
-                var response = message["d"]!.AsObject();
-                if (response["requestId"]?.GetValue<string>() != id) continue;
-                if (response["requestStatus"]?["result"]?.GetValue<bool>() != true)
-                    throw new InvalidOperationException($"{requestType}: {response["requestStatus"]?["comment"]?.GetValue<string>() ?? "OBS вернул ошибку."}");
-                return response["responseData"]?.AsObject() ?? new JsonObject();
+                while (true)
+                {
+                    JsonObject message = await ReceiveAsync(timeout.Token);
+                    int? op = message["op"]?.GetValue<int>();
+                    if (op != 7)
+                    {
+                        Trace($"request wait type={requestType} id={id} received non-response: {Describe(message)} elapsed={timer.ElapsedMilliseconds}ms");
+                        continue;
+                    }
+
+                    var response = message["d"]!.AsObject();
+                    string? responseId = response["requestId"]?.GetValue<string>();
+                    if (responseId != id)
+                    {
+                        Trace($"request wait type={requestType} id={id} received unmatched response responseId={responseId ?? "missing"} responseType={response["requestType"]?.GetValue<string>() ?? "unknown"} elapsed={timer.ElapsedMilliseconds}ms");
+                        continue;
+                    }
+
+                    bool success = response["requestStatus"]?["result"]?.GetValue<bool>() == true;
+                    int? code = response["requestStatus"]?["code"]?.GetValue<int>();
+                    Trace($"request response type={requestType} id={id} success={success} code={code?.ToString() ?? "unknown"} elapsed={timer.ElapsedMilliseconds}ms");
+                    if (!success)
+                        throw new InvalidOperationException($"{requestType}: {response["requestStatus"]?["comment"]?.GetValue<string>() ?? "OBS вернул ошибку."}");
+                    return response["responseData"]?.AsObject() ?? new JsonObject();
+                }
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                Trace($"request timeout type={requestType} id={id} elapsed={timer.ElapsedMilliseconds}ms state={_socket.State}");
+                throw new TimeoutException($"OBS не ответил на запрос {requestType} за 45 секунд.");
             }
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception ex)
         {
-            throw new TimeoutException($"OBS не ответил на запрос {requestType} за 45 секунд.");
+            Trace($"request failed type={requestType} id={id} elapsed={timer.ElapsedMilliseconds}ms state={_socket.State} error={ex.GetType().Name}: {ex.Message}");
+            throw;
         }
     }
 
     private async Task SendAsync(JsonObject value, CancellationToken token)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(value.ToJsonString());
-        await _socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, token);
+        string description = Describe(value);
+        var timer = Stopwatch.StartNew();
+        Trace($"send start {description} bytes={bytes.Length} state={_socket.State}");
+        try
+        {
+            await _socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, token);
+            Trace($"send complete {description} bytes={bytes.Length} elapsed={timer.ElapsedMilliseconds}ms state={_socket.State}");
+        }
+        catch (Exception ex)
+        {
+            Trace($"send failed {description} bytes={bytes.Length} elapsed={timer.ElapsedMilliseconds}ms state={_socket.State} error={ex.GetType().Name}: {ex.Message}");
+            throw;
+        }
     }
 
     private async Task<JsonObject> ReceiveAsync(CancellationToken token)
@@ -685,24 +767,44 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
         using var stream = new MemoryStream();
         byte[] buffer = new byte[8192];
         WebSocketReceiveResult result;
-        do
+        var timer = Stopwatch.StartNew();
+        try
         {
-            result = await _socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
-            if (result.MessageType == WebSocketMessageType.Close)
-                throw new WebSocketException("OBS закрыл WebSocket-соединение.");
-            stream.Write(buffer, 0, result.Count);
-        } while (!result.EndOfMessage);
-        return JsonNode.Parse(stream.ToArray())!.AsObject();
+            do
+            {
+                result = await _socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    Trace($"receive close frame status={result.CloseStatus} description={result.CloseStatusDescription ?? "none"} state={_socket.State}");
+                    throw new WebSocketException("OBS закрыл WebSocket-соединение.");
+                }
+                stream.Write(buffer, 0, result.Count);
+            } while (!result.EndOfMessage);
+
+            JsonObject message = JsonNode.Parse(stream.ToArray())!.AsObject();
+            Trace($"receive complete {Describe(message)} bytes={stream.Length} elapsed={timer.ElapsedMilliseconds}ms state={_socket.State}");
+            return message;
+        }
+        catch (Exception ex)
+        {
+            Trace($"receive failed bytes={stream.Length} elapsed={timer.ElapsedMilliseconds}ms state={_socket.State} error={ex.GetType().Name}: {ex.Message}");
+            throw;
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
+        Trace($"dispose started state={_socket.State}");
         try
         {
             if (_socket.State == WebSocketState.Open)
                 await _socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Launcher finished", CancellationToken.None);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Trace($"close failed state={_socket.State} error={ex.GetType().Name}: {ex.Message}");
+        }
         _socket.Dispose();
+        Trace($"disposed state={_socket.State}");
     }
 }
