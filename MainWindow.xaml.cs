@@ -1599,10 +1599,15 @@ public partial class MainWindow : Window
         double y = Math.Clamp((point.Y / button.ActualHeight) * 2 - 1, -1, 1);
 
         var transform = GetCardTiltTransform(frame);
-        AnimateTiltValue(transform, SkewTransform.AngleXProperty, -y * 3.2, 90);
-        AnimateTiltValue(transform, SkewTransform.AngleYProperty, x * 3.2, 90);
-        AnimateTiltValue(transform, ScaleTransform.ScaleXProperty, 1.006, 120);
-        AnimateTiltValue(transform, ScaleTransform.ScaleYProperty, 1.006, 120);
+        var scale = (ScaleTransform)transform.Children[0];
+        var skew = (SkewTransform)transform.Children[1];
+
+        // A stronger pointer-driven tilt. The transform properties must be
+        // animated on their owning child transforms, not on the TransformGroup.
+        AnimateTiltValue(skew, SkewTransform.AngleXProperty, -y * 7.5, 100);
+        AnimateTiltValue(skew, SkewTransform.AngleYProperty, x * 7.5, 100);
+        AnimateTiltValue(scale, ScaleTransform.ScaleXProperty, 1.018, 140);
+        AnimateTiltValue(scale, ScaleTransform.ScaleYProperty, 1.018, 140);
     }
 
     private static void AnimateCardTiltToRest(Button button, int durationMilliseconds)
@@ -1611,10 +1616,13 @@ public partial class MainWindow : Window
             return;
 
         var transform = GetCardTiltTransform(frame);
-        AnimateTiltValue(transform, SkewTransform.AngleXProperty, 0, durationMilliseconds);
-        AnimateTiltValue(transform, SkewTransform.AngleYProperty, 0, durationMilliseconds);
-        AnimateTiltValue(transform, ScaleTransform.ScaleXProperty, 1, durationMilliseconds);
-        AnimateTiltValue(transform, ScaleTransform.ScaleYProperty, 1, durationMilliseconds);
+        var scale = (ScaleTransform)transform.Children[0];
+        var skew = (SkewTransform)transform.Children[1];
+
+        AnimateTiltValue(skew, SkewTransform.AngleXProperty, 0, durationMilliseconds);
+        AnimateTiltValue(skew, SkewTransform.AngleYProperty, 0, durationMilliseconds);
+        AnimateTiltValue(scale, ScaleTransform.ScaleXProperty, 1, durationMilliseconds);
+        AnimateTiltValue(scale, ScaleTransform.ScaleYProperty, 1, durationMilliseconds);
     }
 
     private static TransformGroup GetCardTiltTransform(Border frame)
