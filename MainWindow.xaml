@@ -227,74 +227,81 @@
     <Setter.Value>
      <ControlTemplate TargetType="Button">
       <Border x:Name="TileSurface"
-              CornerRadius="8"
-              Background="Transparent"
-              BorderThickness="0"
-              SnapsToDevicePixels="True"
-              Padding="0">
-       <Grid x:Name="CardViewportHost" ClipToBounds="True" SizeChanged="CardViewportHost_SizeChanged">
-        <Viewport3D ClipToBounds="True" SnapsToDevicePixels="True">
-         <Viewport3D.Camera>
-          <PerspectiveCamera Position="0,0,1.5" LookDirection="0,0,-1.5"
-                             UpDirection="0,1,0" FieldOfView="38"/>
-         </Viewport3D.Camera>
-         <ModelVisual3D>
-          <ModelVisual3D.Content>
-           <AmbientLight Color="#FFFFFFFF"/>
-          </ModelVisual3D.Content>
-         </ModelVisual3D>
-         <Viewport2DVisual3D>
-          <Viewport2DVisual3D.Transform>
-           <Transform3DGroup>
-            <RotateTransform3D>
-             <RotateTransform3D.Rotation>
-              <AxisAngleRotation3D x:Name="CardTiltXRotation" Axis="1,0,0" Angle="0"/>
-             </RotateTransform3D.Rotation>
-            </RotateTransform3D>
-            <RotateTransform3D>
-             <RotateTransform3D.Rotation>
-              <AxisAngleRotation3D x:Name="CardTiltYRotation" Axis="0,1,0" Angle="0"/>
-             </RotateTransform3D.Rotation>
-            </RotateTransform3D>
-           </Transform3DGroup>
-          </Viewport2DVisual3D.Transform>
-          <Viewport2DVisual3D.Geometry>
-           <MeshGeometry3D Positions="-0.9,-0.5,0 0.9,-0.5,0 0.9,0.5,0 -0.9,0.5,0"
-                           TextureCoordinates="0,1 1,1 1,0 0,0"
-                           TriangleIndices="0,1,2 0,2,3"/>
-          </Viewport2DVisual3D.Geometry>
-          <Viewport2DVisual3D.Material>
-           <DiffuseMaterial Viewport2DVisual3D.IsVisualHostMaterial="True"/>
-          </Viewport2DVisual3D.Material>
-          <Viewport2DVisual3D.Visual>
-           <Grid Width="{Binding ActualWidth, ElementName=CardViewportHost}"
-                 Height="{Binding ActualHeight, ElementName=CardViewportHost}"
-                 Background="Transparent"
-                 ClipToBounds="True">
-            <Border CornerRadius="10"
-                    BorderThickness="1"
-                    BorderBrush="#69727D"
-                    Background="#171B20"
-                    IsHitTestVisible="False">
-             <Border.Background>
-              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-               <GradientStop Color="#343B44" Offset="0"/>
-               <GradientStop Color="#20262D" Offset="0.48"/>
-               <GradientStop Color="#11161B" Offset="1"/>
-              </LinearGradientBrush>
-             </Border.Background>
-            </Border>
-            <ContentPresenter Margin="0"
-                              HorizontalAlignment="Stretch"
-                              VerticalAlignment="Stretch"
-                              RecognizesAccessKey="True"/>
-           </Grid>
-          </Viewport2DVisual3D.Visual>
-         </Viewport2DVisual3D>
-        </Viewport3D>
+              CornerRadius="10"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              RenderTransformOrigin="0.5,0.5"
+              ClipToBounds="True">
+       <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+       <Grid ClipToBounds="True">
+        <ContentPresenter HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          RecognizesAccessKey="True"/>
+        <Border x:Name="ButtonGloss"
+                IsHitTestVisible="False"
+                Opacity="0"
+                CornerRadius="9">
+         <Border.Background>
+          <LinearGradientBrush x:Name="MetallicSweep"
+                               MappingMode="RelativeToBoundingBox"
+                               StartPoint="-1.4,0"
+                               EndPoint="-0.4,1">
+           <GradientStop Color="#00FFFFFF" Offset="0"/>
+           <GradientStop Color="#18FFFFFF" Offset="0.28"/>
+           <GradientStop Color="#58FFFFFF" Offset="0.43"/>
+           <GradientStop Color="#A8FFFFFF" Offset="0.5"/>
+           <GradientStop Color="#58FFFFFF" Offset="0.57"/>
+           <GradientStop Color="#18FFFFFF" Offset="0.72"/>
+           <GradientStop Color="#00FFFFFF" Offset="1"/>
+          </LinearGradientBrush>
+         </Border.Background>
+        </Border>
        </Grid>
       </Border>
       <ControlTemplate.Triggers>
+       <EventTrigger RoutedEvent="MouseEnter">
+        <BeginStoryboard>
+         <Storyboard>
+          <DoubleAnimation Storyboard.TargetName="TileSurface"
+                           Storyboard.TargetProperty="Opacity"
+                           To="0.92" Duration="0:0:0.24"/>
+          <DoubleAnimation Storyboard.TargetName="TileSurface"
+                           Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                           To="1.012" Duration="0:0:0.16"/>
+          <DoubleAnimation Storyboard.TargetName="TileSurface"
+                           Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                           To="1.012" Duration="0:0:0.16"/>
+          <DoubleAnimation Storyboard.TargetName="ButtonGloss"
+                           Storyboard.TargetProperty="Opacity"
+                           To="0.92" Duration="0:0:0.12"/>
+          <PointAnimation Storyboard.TargetName="MetallicSweep"
+                          Storyboard.TargetProperty="StartPoint"
+                          From="-1.4,0" To="1.4,0" Duration="0:0:1.05"/>
+          <PointAnimation Storyboard.TargetName="MetallicSweep"
+                          Storyboard.TargetProperty="EndPoint"
+                          From="-0.4,1" To="2.4,1" Duration="0:0:1.05"/>
+         </Storyboard>
+        </BeginStoryboard>
+       </EventTrigger>
+       <EventTrigger RoutedEvent="MouseLeave">
+        <BeginStoryboard>
+         <Storyboard>
+          <DoubleAnimation Storyboard.TargetName="TileSurface"
+                           Storyboard.TargetProperty="Opacity"
+                           To="1" Duration="0:0:0.28"/>
+          <DoubleAnimation Storyboard.TargetName="TileSurface"
+                           Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                           To="1" Duration="0:0:0.2"/>
+          <DoubleAnimation Storyboard.TargetName="TileSurface"
+                           Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                           To="1" Duration="0:0:0.2"/>
+          <DoubleAnimation Storyboard.TargetName="ButtonGloss"
+                           Storyboard.TargetProperty="Opacity"
+                           To="0" Duration="0:0:0.2"/>
+         </Storyboard>
+        </BeginStoryboard>
+       </EventTrigger>
        <Trigger Property="IsPressed" Value="True">
         <Setter TargetName="TileSurface" Property="Opacity" Value="0.9"/>
        </Trigger>
@@ -341,7 +348,7 @@
           <RowDefinition Height="178"/><RowDefinition Height="8"/>
           <RowDefinition Height="178"/>
          </Grid.RowDefinitions>
-         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Background="Transparent">
           <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            
@@ -361,7 +368,7 @@
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="StopRecordingHoverArea" Grid.Row="2" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="StopRecordingHoverArea" Grid.Row="2" Background="Transparent">
           <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StopRecording_Click">
           <Grid ClipToBounds="True">
            
@@ -380,7 +387,7 @@
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="StartRecordingHoverArea" Grid.Row="4" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="StartRecordingHoverArea" Grid.Row="4" Background="Transparent">
           <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StartRecording_Click">
           <Grid ClipToBounds="True">
            
@@ -399,7 +406,7 @@
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="ShutdownHoverArea" Grid.Row="6" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="ShutdownHoverArea" Grid.Row="6" Background="Transparent">
           <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="Shutdown_Click">
           <Grid ClipToBounds="True">
            

@@ -15,7 +15,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
-using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 using System.Collections.Generic;
 using System.Windows.Threading;
@@ -24,9 +23,6 @@ namespace PvzMultipleLauncher;
 
 public partial class MainWindow : Window
 {
-    private const int CardTransitionDurationMs = 700;
-    private readonly DispatcherTimer _cardTextShimmerTimer;
-    private TextBlock? _activeCardTitle;
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
     private LauncherConfig _config = new();
@@ -49,9 +45,6 @@ public partial class MainWindow : Window
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _toastTimer.Tick += (_, _) => HideToast();
-
-        _cardTextShimmerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(7000) };
-        _cardTextShimmerTimer.Tick += (_, _) => PlayCardTextShimmer();
 
         LoadSettings();
         AddLog("Приложение запущено.");
@@ -1385,196 +1378,6 @@ public partial class MainWindow : Window
             RecordingPathTextBox.Text = dialog.FolderName;
             AddLog($"Выбрана папка записей: {dialog.FolderName}");
         }
-    }
-    private void CardViewportHost_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (sender is not Grid host || host.ActualWidth <= 0 || host.ActualHeight <= 0)
-            return;
-
-        // Keep the entire 3D card surface clipped to the same rounded shape as its frame.
-        host.Clip = new RectangleGeometry(
-            new Rect(0, 0, host.ActualWidth, host.ActualHeight),
-            14,
-            14);
-    }
-
-    private static Button? GetCardButton(object sender)
-    {
-        return sender is Grid hoverArea
-            ? hoverArea.Children.OfType<Button>().FirstOrDefault()
-            : null;
-    }
-
-    private static Grid? GetCardHoverArea(Button button)
-    {
-        return button.Name switch
-        {
-            nameof(StartProcessButton) => button.Parent as Grid,
-            nameof(StopRecordingButton) => button.Parent as Grid,
-            nameof(StartRecordingButton) => button.Parent as Grid,
-            nameof(ShutdownButton) => button.Parent as Grid,
-            _ => null
-        };
-    }
-
-    private static TextBlock? GetCardTitle(Button button)
-    {
-        if (button.Content is not Grid content)
-            return null;
-
-        var stack = content.Children.OfType<StackPanel>().FirstOrDefault();
-        return stack?.Children.OfType<TextBlock>().FirstOrDefault();
-    }
-
-    private void PlayCardTextShimmer()
-    {
-        if (_activeCardTitle is not TextBlock title)
-            return;
-
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 1),
-            MappingMode = BrushMappingMode.RelativeToBoundingBox,
-            SpreadMethod = GradientSpreadMethod.Pad
-        };
-
-        // Светлая серебристая полоса без тёмного контура.
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.00));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.36));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(158, 174, 190), 0.44));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.50));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(158, 174, 190), 0.56));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.64));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 1.00));
-
-        var transform = new TranslateTransform(-1.5, 0);
-        brush.RelativeTransform = transform;
-        title.Foreground = brush;
-
-        transform.BeginAnimation(TranslateTransform.XProperty,
-            new DoubleAnimation(-1.8, 1.8, TimeSpan.FromMilliseconds(3600))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
-            }, HandoffBehavior.SnapshotAndReplace);
-    }
-
-    private void StopCardTextShimmer()
-    {
-        _cardTextShimmerTimer.Stop();
-        if (_activeCardTitle is TextBlock title)
-        {
-            title.Foreground = new SolidColorBrush(Color.FromRgb(242, 244, 246));
-        }
-        _activeCardTitle = null;
-    }
-
-    private void Card_MouseEnter(object sender, MouseEventArgs e)
-    {
-        if (GetCardButton(sender) is not Button button ||
-            WindowState == WindowState.Minimized ||
-            !IsActive)
-            return;
-
-        UpdateCardTilt(button, e);
-
-        StopCardTextShimmer();
-        _activeCardTitle = GetCardTitle(button);
-        PlayCardTextShimmer();
-        _cardTextShimmerTimer.Start();
-
-    }
-
-    private void Card_MouseLeave(object sender, MouseEventArgs e)
-    {
-        if (GetCardButton(sender) is not Button button ||
-            WindowState == WindowState.Minimized ||
-            !IsActive)
-            return;
-
-        AnimateCardTiltToRest(button, CardTransitionDurationMs);
-        StopCardTextShimmer();
-
-    }
-
-    private void Card_MouseMove(object sender, MouseEventArgs e)
-    {
-        if (GetCardButton(sender) is Button button &&
-            WindowState != WindowState.Minimized &&
-            IsActive)
-        {
-            UpdateCardTilt(button, e);
-        }
-    }
-
-    private static void UpdateCardTilt(Button button, MouseEventArgs e)
-    {
-        if (button.ActualWidth <= 0 || button.ActualHeight <= 0)
-            return;
-
-        var point = e.GetPosition(button);
-        double x = Math.Clamp((point.X / button.ActualWidth) * 2 - 1, -1, 1);
-        double y = Math.Clamp((point.Y / button.ActualHeight) * 2 - 1, -1, 1);
-
-        if (button.Template.FindName("CardTiltXRotation", button) is not AxisAngleRotation3D tiltX ||
-            button.Template.FindName("CardTiltYRotation", button) is not AxisAngleRotation3D tiltY)
-            return;
-
-        // Pointer tracking stays immediate; cancel any return animation before applying
-        // the latest cursor position.
-        tiltX.BeginAnimation(AxisAngleRotation3D.AngleProperty, null);
-        tiltY.BeginAnimation(AxisAngleRotation3D.AngleProperty, null);
-        tiltX.Angle = -y * 10;
-        tiltY.Angle = -x * 10;
-    }
-
-    private static void AnimateCardTiltToRest(Button button, int durationMilliseconds)
-    {
-        if (button.Template.FindName("CardTiltXRotation", button) is AxisAngleRotation3D tiltX)
-        {
-            var animationX = new DoubleAnimation
-            {
-                To = 0,
-                Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            tiltX.BeginAnimation(AxisAngleRotation3D.AngleProperty, animationX, HandoffBehavior.SnapshotAndReplace);
-        }
-
-        if (button.Template.FindName("CardTiltYRotation", button) is AxisAngleRotation3D tiltY)
-        {
-            var animationY = new DoubleAnimation
-            {
-                To = 0,
-                Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            tiltY.BeginAnimation(AxisAngleRotation3D.AngleProperty, animationY, HandoffBehavior.SnapshotAndReplace);
-        }
-    }
-
-    private static void ResetCardTilt(Button button)
-    {
-        if (button.Template.FindName("CardTiltXRotation", button) is AxisAngleRotation3D tiltX)
-            tiltX.Angle = 0;
-
-        if (button.Template.FindName("CardTiltYRotation", button) is AxisAngleRotation3D tiltY)
-            tiltY.Angle = 0;
-    }
-
-    private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
-    {
-        var parent = VisualTreeHelper.GetParent(child);
-
-        while (parent is not null)
-        {
-            if (parent is T target)
-                return target;
-
-            parent = VisualTreeHelper.GetParent(parent);
-        }
-
-        return null;
     }
 
 }
