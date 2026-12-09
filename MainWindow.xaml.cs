@@ -1403,8 +1403,67 @@ public partial class MainWindow : Window
     {
         if (sender is MediaElement video)
         {
+            UpdateCardVideoClip(video);
             video.Opacity = 0;
             video.Pause();
+        }
+    }
+
+    private void CardVideo_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is MediaElement video)
+            UpdateCardVideoClip(video);
+    }
+
+    private static void UpdateCardVideoClip(MediaElement video)
+    {
+        if (video.ActualWidth <= 0 || video.ActualHeight <= 0)
+            return;
+
+        video.Clip = new RectangleGeometry(
+            new Rect(0, 0, video.ActualWidth, video.ActualHeight),
+            12,
+            12);
+    }
+
+    private static void ResetCardFrame(Button button)
+    {
+        if (button.Template.FindName("TileFrame", button) is not Border frame)
+            return;
+
+        frame.BeginAnimation(Border.BorderThicknessProperty, null);
+        frame.BorderThickness = new Thickness(3);
+
+        if (frame.BorderBrush is LinearGradientBrush brush)
+        {
+            var colors = new[]
+            {
+                Color.FromRgb(89, 99, 109),
+                Color.FromRgb(247, 250, 252),
+                Color.FromRgb(174, 184, 193),
+                Color.FromRgb(255, 255, 255),
+                Color.FromRgb(154, 165, 174),
+                Color.FromRgb(232, 237, 241),
+                Color.FromRgb(89, 99, 109)
+            };
+
+            foreach (var stop in brush.GradientStops)
+            {
+                stop.BeginAnimation(GradientStop.ColorProperty, null);
+            }
+
+            for (var i = 0; i < Math.Min(brush.GradientStops.Count, colors.Length); i++)
+                brush.GradientStops[i].Color = colors[i];
+        }
+
+        if (frame.Effect is DropShadowEffect shadow)
+        {
+            shadow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
+            shadow.BeginAnimation(DropShadowEffect.BlurRadiusProperty, null);
+            shadow.BeginAnimation(DropShadowEffect.ShadowDepthProperty, null);
+            shadow.Opacity = 0.2;
+            shadow.BlurRadius = 4;
+            shadow.ShadowDepth = 1;
         }
     }
 
@@ -1543,10 +1602,13 @@ public partial class MainWindow : Window
             PauseAllCardVideos();
             foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
             {
+                ResetCardFrame(button);
+
                 if (GetCardVideo(button) is { } video)
                 {
                     video.BeginAnimation(UIElement.OpacityProperty, null);
                     video.Opacity = 0;
+                    video.Pause();
                 }
             }
 
