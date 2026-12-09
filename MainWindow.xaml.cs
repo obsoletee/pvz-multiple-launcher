@@ -14,6 +14,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
 using System.Collections.Generic;
@@ -1439,11 +1440,45 @@ public partial class MainWindow : Window
 
         var thicknessAnimation = new ThicknessAnimation
         {
-            To = hovered ? new Thickness(4) : new Thickness(3),
+            To = hovered ? new Thickness(6) : new Thickness(3),
             Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         };
         frame.BeginAnimation(Border.BorderThicknessProperty, thicknessAnimation, HandoffBehavior.SnapshotAndReplace);
+
+        if (frame.Effect is not DropShadowEffect shadow)
+        {
+            shadow = new DropShadowEffect
+            {
+                Color = Color.FromRgb(0, 0, 0),
+                Direction = 315,
+                Opacity = 0.2,
+                BlurRadius = 4,
+                ShadowDepth = 1,
+                RenderingBias = RenderingBias.Quality
+            };
+            frame.Effect = shadow;
+        }
+
+        AnimateShadowValue(shadow, DropShadowEffect.OpacityProperty, hovered ? 0.78 : 0.2, durationMilliseconds);
+        AnimateShadowValue(shadow, DropShadowEffect.BlurRadiusProperty, hovered ? 12 : 4, durationMilliseconds);
+        AnimateShadowValue(shadow, DropShadowEffect.ShadowDepthProperty, hovered ? 4 : 1, durationMilliseconds);
+    }
+
+    private static void AnimateShadowValue(
+        DropShadowEffect shadow,
+        DependencyProperty property,
+        double target,
+        int durationMilliseconds)
+    {
+        var animation = new DoubleAnimation
+        {
+            To = target,
+            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        shadow.BeginAnimation(property, animation, HandoffBehavior.SnapshotAndReplace);
     }
 
     private void Card_MouseEnter(object sender, MouseEventArgs e)
