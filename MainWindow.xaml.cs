@@ -1591,27 +1591,26 @@ public partial class MainWindow : Window
 
         var brush = new LinearGradientBrush
         {
-            StartPoint = new Point(-0.7, 0),
-            EndPoint = new Point(-0.3, 0),
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 0),
             MappingMode = BrushMappingMode.RelativeToBoundingBox,
             SpreadMethod = GradientSpreadMethod.Pad
         };
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 0.0));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 0.40));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.485));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.515));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 0.62));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 1.0));
+
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.0));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.38));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(145, 157, 169), 0.45));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.50));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(145, 157, 169), 0.55));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.62));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 1.0));
+
+        var transform = new TranslateTransform(-1.5, 0);
+        brush.RelativeTransform = transform;
         title.Foreground = brush;
 
-        var duration = TimeSpan.FromMilliseconds(700);
-        brush.BeginAnimation(LinearGradientBrush.StartPointProperty,
-            new PointAnimation(new Point(-0.7, 0), new Point(1.3, 0), duration)
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
-            }, HandoffBehavior.SnapshotAndReplace);
-        brush.BeginAnimation(LinearGradientBrush.EndPointProperty,
-            new PointAnimation(new Point(-0.3, 0), new Point(1.7, 0), duration)
+        transform.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(-1.5, 1.5, TimeSpan.FromMilliseconds(900))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
             }, HandoffBehavior.SnapshotAndReplace);
@@ -1622,7 +1621,7 @@ public partial class MainWindow : Window
         _cardTextShimmerTimer.Stop();
         if (_activeCardTitle is TextBlock title)
         {
-            title.Foreground = new SolidColorBrush(Color.FromRgb(184, 194, 204));
+            title.Foreground = new SolidColorBrush(Color.FromRgb(242, 244, 246));
         }
         _activeCardTitle = null;
     }
@@ -1639,6 +1638,7 @@ public partial class MainWindow : Window
 
         StopCardTextShimmer();
         _activeCardTitle = GetCardTitle(button);
+        PlayCardTextShimmer();
         _cardTextShimmerTimer.Start();
 
         var video = GetCardVideo(button);
