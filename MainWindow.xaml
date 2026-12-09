@@ -349,7 +349,7 @@
          </Button>
          </Grid>
          <Grid x:Name="StopRecordingHoverArea" Grid.Row="2" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
-          <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StopRecording_Click">
+          <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StopRecording_Click">
           <Grid ClipToBounds="True">
            
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
@@ -368,7 +368,7 @@
          </Button>
          </Grid>
          <Grid x:Name="StartRecordingHoverArea" Grid.Row="4" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
-          <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartRecording_Click">
+          <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StartRecording_Click">
           <Grid ClipToBounds="True">
            
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
@@ -387,7 +387,7 @@
          </Button>
          </Grid>
          <Grid x:Name="ShutdownHoverArea" Grid.Row="6" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
-          <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="Shutdown_Click">
+          <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="Shutdown_Click">
           <Grid ClipToBounds="True">
            
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
