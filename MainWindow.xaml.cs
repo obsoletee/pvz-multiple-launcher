@@ -44,8 +44,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        StateChanged += MainWindow_StateChanged;
-        Activated += MainWindow_Activated;
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -1388,23 +1386,6 @@ public partial class MainWindow : Window
             AddLog($"Выбрана папка записей: {dialog.FolderName}");
         }
     }
-    private static MediaElement? GetCardVideo(object? sender)
-    {
-        if (sender is Button button && button.Content is Grid grid)
-            return grid.Children.OfType<MediaElement>().FirstOrDefault();
-
-        return null;
-    }
-
-    private void CardVideo_Loaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is MediaElement video)
-        {
-            video.Opacity = 0;
-            video.Pause();
-        }
-    }
-
     private void CardViewportHost_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (sender is not Grid host || host.ActualWidth <= 0 || host.ActualHeight <= 0)
@@ -1415,64 +1396,6 @@ public partial class MainWindow : Window
             new Rect(0, 0, host.ActualWidth, host.ActualHeight),
             14,
             14);
-    }
-
-    private void CardContent_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (sender is not Grid content || content.ActualWidth <= 0 || content.ActualHeight <= 0)
-            return;
-
-        // Clip video, dark overlay and text through the same rounded geometry.
-        content.Clip = new RectangleGeometry(
-            new Rect(0, 0, content.ActualWidth, content.ActualHeight),
-            12,
-            12);
-    }
-
-    private static void ResetCardFrame(Button button)
-    {
-        if (button.Template.FindName("TileFrame", button) is not Border frame)
-            return;
-
-        ResetCardTilt(button);
-        frame.BeginAnimation(Border.BorderThicknessProperty, null);
-        frame.BorderThickness = new Thickness(3);
-
-        if (frame.BorderBrush is LinearGradientBrush sourceBrush)
-        {
-            var brush = sourceBrush.IsFrozen ? sourceBrush.CloneCurrentValue() : sourceBrush;
-            if (!ReferenceEquals(frame.BorderBrush, brush))
-                frame.BorderBrush = brush;
-
-            var colors = new[]
-            {
-                Color.FromRgb(89, 99, 109),
-                Color.FromRgb(247, 250, 252),
-                Color.FromRgb(174, 184, 193),
-                Color.FromRgb(255, 255, 255),
-                Color.FromRgb(154, 165, 174),
-                Color.FromRgb(232, 237, 241),
-                Color.FromRgb(89, 99, 109)
-            };
-
-            foreach (var stop in brush.GradientStops)
-            {
-                stop.BeginAnimation(GradientStop.ColorProperty, null);
-            }
-
-            for (var i = 0; i < Math.Min(brush.GradientStops.Count, colors.Length); i++)
-                brush.GradientStops[i].Color = colors[i];
-        }
-
-        if (frame.Effect is DropShadowEffect shadow)
-        {
-            shadow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
-            shadow.BeginAnimation(DropShadowEffect.BlurRadiusProperty, null);
-            shadow.BeginAnimation(DropShadowEffect.ShadowDepthProperty, null);
-            shadow.Opacity = 0.2;
-            shadow.BlurRadius = 4;
-            shadow.ShadowDepth = 1;
-        }
     }
 
     private static void AnimateCardFrame(Button button, bool hovered, int durationMilliseconds)
@@ -1633,18 +1556,11 @@ public partial class MainWindow : Window
         PlayCardTextShimmer();
         _cardTextShimmerTimer.Start();
 
-        var video = GetCardVideo(button);
-        if (video is null)
-            return;
-
-        video.Play();
-        AnimateCardVideoOpacity(video, 0.88, CardTransitionDurationMs);
     }
 
     private void Card_MouseLeave(object sender, MouseEventArgs e)
     {
         if (GetCardButton(sender) is not Button button ||
-            sender is not Grid hoverArea ||
             WindowState == WindowState.Minimized ||
             !IsActive)
             return;
@@ -1653,15 +1569,6 @@ public partial class MainWindow : Window
         AnimateCardTiltToRest(button, CardTransitionDurationMs);
         StopCardTextShimmer();
 
-        var video = GetCardVideo(button);
-        if (video is null)
-            return;
-
-        AnimateCardVideoOpacity(video, 0, CardTransitionDurationMs, () =>
-        {
-            if (!hoverArea.IsMouseOver)
-                video.Pause();
-        });
     }
 
     private void Card_MouseMove(object sender, MouseEventArgs e)
@@ -1727,96 +1634,6 @@ public partial class MainWindow : Window
 
         if (button.Template.FindName("CardTiltYRotation", button) is AxisAngleRotation3D tiltY)
             tiltY.Angle = 0;
-    }
-
-    private static void AnimateCardVideoOpacity(
-        MediaElement video,
-        double targetOpacity,
-        int durationMilliseconds,
-        Action? completed = null)
-    {
-        var animation = new DoubleAnimation
-        {
-            To = targetOpacity,
-            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-
-        if (completed is not null)
-            animation.Completed += (_, _) => completed();
-
-        video.BeginAnimation(UIElement.OpacityProperty, animation, HandoffBehavior.SnapshotAndReplace);
-    }
-
-    private void MainWindow_StateChanged(object? sender, EventArgs e)
-    {
-        if (WindowState == WindowState.Minimized)
-        {
-            PauseAllCardVideos();
-            foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
-            {
-                ResetCardFrame(button);
-
-                if (GetCardVideo(button) is { } video)
-                {
-                    video.BeginAnimation(UIElement.OpacityProperty, null);
-                    video.Opacity = 0;
-                    video.Pause();
-                }
-            }
-
-            return;
-        }
-
-        ResumeHoveredCardVideo();
-    }
-
-    private void MainWindow_Activated(object? sender, EventArgs e)
-    {
-        ResumeHoveredCardVideo();
-    }
-
-    private void PauseAllCardVideos()
-    {
-        foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
-            GetCardVideo(button)?.Pause();
-    }
-
-    private void ResumeHoveredCardVideo()
-    {
-        if (WindowState == WindowState.Minimized || !IsActive)
-            return;
-
-        PauseAllCardVideos();
-
-        foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
-        {
-            if (GetCardHoverArea(button)?.IsMouseOver != true)
-                continue;
-
-            if (GetCardVideo(button) is { } video)
-            {
-                AnimateCardFrame(button, true, CardTransitionDurationMs);
-                video.Play();
-                AnimateCardVideoOpacity(video, 0.88, CardTransitionDurationMs);
-            }
-
-            break;
-        }
-    }
-
-    private void CardVideo_MediaEnded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MediaElement video)
-            return;
-
-        video.Position = TimeSpan.Zero;
-
-        var button = FindVisualParent<Button>(video);
-        bool shouldContinue = button is not null && GetCardHoverArea(button)?.IsMouseOver == true;
-
-        if (WindowState != WindowState.Minimized && IsActive && shouldContinue)
-            video.Play();
     }
 
     private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
