@@ -144,6 +144,9 @@ public sealed class ObsService
                     return result;
                 }
 
+                await SetCaptureEnabledAsync(client, name, true, log, cancellationToken);
+                log?.Invoke($"OBS {name}: источник захвата включён перед началом записи.");
+
                 try
                 {
                     var startTimer = Stopwatch.StartNew();
@@ -248,7 +251,8 @@ public sealed class ObsService
                 {
                     if (allowInactive)
                     {
-                        log?.Invoke($"OBS {name}: запись уже остановлена вручную; повторная остановка не требуется.");
+                        log?.Invoke($"OBS {name}: запись уже остановлена вручную; отключаем источник захвата.");
+                        await SetCaptureEnabledAsync(client, name, false, log, cancellationToken);
                         var inactiveResult = new ObsInstanceResult(name, true, null);
                         onInstanceCompleted?.Invoke(inactiveResult);
                         return inactiveResult;
@@ -268,6 +272,9 @@ public sealed class ObsService
                     if (current["outputActive"]?.GetValue<bool>() == false) { isStopped = true; break; }
                 }
                 if (!isStopped) throw new TimeoutException("OBS не подтвердил остановку записи за 60 секунд.");
+
+                await SetCaptureEnabledAsync(client, name, false, log, cancellationToken);
+                log?.Invoke($"OBS {name}: источник захвата отключён после остановки записи.");
 
                 string source = ResolveSandboxedPath(name, outputPath);
                 await WaitForStableFileAsync(source, cancellationToken);
@@ -505,7 +512,38 @@ public sealed class ObsService
             throw new InvalidOperationException($"OBS {box}: не удалось применить кодировщик {encoderId}; OBS вернул {actualEncoder}.");
 
         await Step(client, box, log, "SetRecordDirectory", new { recordDirectory = outputDir }, token);
+
+        await Step(client, box, log, "SetSceneItemEnabled", new
+        {
+            sceneName = scene,
+            sceneItemId = item["sceneItemId"]!.GetValue<int>(),
+            sceneItemEnabled = false
+        }, token);
+        log?.Invoke($"OBS {box}: источник захвата отключён после подготовки; включится непосредственно перед записью.");
         log?.Invoke($"OBS {box}: сцена и захват окна настроены. Кодировщик записи: {actualEncoder} ({encoderReason}).");
+    }
+
+    private async Task SetCaptureEnabledAsync(
+        ObsWebSocketClient client,
+        string box,
+        bool enabled,
+        Action<string>? log,
+        CancellationToken token)
+    {
+        string scene = $"PvZ_Recording_{box}";
+        string input = $"PvZ_Window_{box}";
+        var item = await Step(client, box, log, "GetSceneItemId", new
+        {
+            sceneName = scene,
+            sourceName = input
+        }, token);
+
+        await Step(client, box, log, "SetSceneItemEnabled", new
+        {
+            sceneName = scene,
+            sceneItemId = item["sceneItemId"]!.GetValue<int>(),
+            sceneItemEnabled = enabled
+        }, token);
     }
 
     private static async Task<JsonObject> WaitUntilObsReadyAsync(
