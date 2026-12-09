@@ -1550,9 +1550,28 @@ public partial class MainWindow : Window
         shadow.BeginAnimation(property, animation, HandoffBehavior.SnapshotAndReplace);
     }
 
+    private static Button? GetCardButton(object sender)
+    {
+        return sender is Grid hoverArea
+            ? hoverArea.Children.OfType<Button>().FirstOrDefault()
+            : null;
+    }
+
+    private static Grid? GetCardHoverArea(Button button)
+    {
+        return button.Name switch
+        {
+            nameof(StartProcessButton) => button.Parent as Grid,
+            nameof(StopRecordingButton) => button.Parent as Grid,
+            nameof(StartRecordingButton) => button.Parent as Grid,
+            nameof(ShutdownButton) => button.Parent as Grid,
+            _ => null
+        };
+    }
+
     private void Card_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (sender is not Button button ||
+        if (GetCardButton(sender) is not Button button ||
             WindowState == WindowState.Minimized ||
             !IsActive)
             return;
@@ -1570,7 +1589,8 @@ public partial class MainWindow : Window
 
     private void Card_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (sender is not Button button ||
+        if (GetCardButton(sender) is not Button button ||
+            sender is not Grid hoverArea ||
             WindowState == WindowState.Minimized ||
             !IsActive)
             return;
@@ -1584,14 +1604,14 @@ public partial class MainWindow : Window
 
         AnimateCardVideoOpacity(video, 0, 450, () =>
         {
-            if (!button.IsMouseOver)
+            if (!hoverArea.IsMouseOver)
                 video.Pause();
         });
     }
 
     private void Card_MouseMove(object sender, MouseEventArgs e)
     {
-        if (sender is Button button &&
+        if (GetCardButton(sender) is Button button &&
             WindowState != WindowState.Minimized &&
             IsActive)
         {
@@ -1694,9 +1714,8 @@ public partial class MainWindow : Window
 
         foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
         {
-            if (!button.IsMouseOver)
+            if (GetCardHoverArea(button)?.IsMouseOver != true)
                 continue;
-
 
             if (GetCardVideo(button) is { } video)
             {
@@ -1717,7 +1736,7 @@ public partial class MainWindow : Window
         video.Position = TimeSpan.Zero;
 
         var button = FindVisualParent<Button>(video);
-        bool shouldContinue = button is not null && button.IsMouseOver;
+        bool shouldContinue = button is not null && GetCardHoverArea(button)?.IsMouseOver == true;
 
         if (WindowState != WindowState.Minimized && IsActive && shouldContinue)
             video.Play();
