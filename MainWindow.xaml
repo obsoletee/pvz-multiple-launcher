@@ -228,29 +228,30 @@
      <ControlTemplate TargetType="Button">
       <Border x:Name="TileFrame" CornerRadius="14"
               Background="#171B20"
-              BorderThickness="1"
+              BorderThickness="2"
               SnapsToDevicePixels="True" Padding="2">
        <Border.BorderBrush>
         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-         <GradientStop Color="#E0E5E9" Offset="0"/>
-         <GradientStop Color="#89949E" Offset="0.18"/>
-         <GradientStop Color="#46515B" Offset="0.52"/>
-         <GradientStop Color="#AEB8C1" Offset="0.82"/>
-         <GradientStop Color="#59636D" Offset="1"/>
+         <GradientStop Color="#FFFFFF" Offset="0"/>
+         <GradientStop Color="#DCE1E5" Offset="0.16"/>
+         <GradientStop Color="#AEB7BF" Offset="0.38"/>
+         <GradientStop Color="#E8ECEF" Offset="0.58"/>
+         <GradientStop Color="#929DA7" Offset="0.82"/>
+         <GradientStop Color="#F4F6F8" Offset="1"/>
         </LinearGradientBrush>
        </Border.BorderBrush>
        <Grid ClipToBounds="True">
-        <Border CornerRadius="11" Background="#171B20" BorderThickness="1" Margin="1">
+        <Border CornerRadius="10" Background="#171B20" BorderThickness="1" Margin="1">
          <Border.BorderBrush>
           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-           <GradientStop Color="#65717C" Offset="0"/>
-           <GradientStop Color="#252B31" Offset="0.48"/>
-           <GradientStop Color="#7D8994" Offset="1"/>
+           <GradientStop Color="#DDE2E6" Offset="0"/>
+           <GradientStop Color="#89949E" Offset="0.5"/>
+           <GradientStop Color="#C8D0D7" Offset="1"/>
           </LinearGradientBrush>
          </Border.BorderBrush>
         </Border>
-        <Border CornerRadius="10" BorderThickness="1" BorderBrush="#30FFFFFF"
-                IsHitTestVisible="False" Margin="2"/>
+        <Border CornerRadius="9" BorderThickness="1"
+                BorderBrush="#88FFFFFF" IsHitTestVisible="False" Margin="2"/>
         <ContentPresenter Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           RecognizesAccessKey="True"/>
        </Grid>
