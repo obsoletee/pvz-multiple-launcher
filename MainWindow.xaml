@@ -233,10 +233,7 @@
        </Viewport3D.Camera>
        <ModelVisual3D>
         <ModelVisual3D.Content>
-         <Model3DGroup>
-          <AmbientLight Color="#FFFFFFFF"/>
-          <DirectionalLight Color="#FFFFFFFF" Direction="-0.3,-0.5,-1"/>
-         </Model3DGroup>
+         <AmbientLight Color="#FFFFFFFF"/>
         </ModelVisual3D.Content>
        </ModelVisual3D>
        <Viewport2DVisual3D>
@@ -255,7 +252,7 @@
          </Transform3DGroup>
         </Viewport2DVisual3D.Transform>
         <Viewport2DVisual3D.Geometry>
-         <MeshGeometry3D Positions="-1,-0.5,0 1,-0.5,0 1,0.5,0 -1,0.5,0"
+         <MeshGeometry3D Positions="-0.9,-0.5,0 0.9,-0.5,0 0.9,0.5,0 -0.9,0.5,0"
                          TextureCoordinates="0,1 1,1 1,0 0,0"
                          TriangleIndices="0,1,2 0,2,3"/>
         </Viewport2DVisual3D.Geometry>
@@ -263,25 +260,31 @@
          <DiffuseMaterial Viewport2DVisual3D.IsVisualHostMaterial="True"/>
         </Viewport2DVisual3D.Material>
         <Viewport2DVisual3D.Visual>
-         <Border x:Name="TileFrame" CornerRadius="14"
-         Background="#171B20"
-         BorderThickness="3"
-         SnapsToDevicePixels="True" Padding="0">
-         <Border.BorderBrush>
-         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-         <GradientStop Color="#59636D" Offset="0"/>
-         <GradientStop Color="#F7FAFC" Offset="0.16"/>
-         <GradientStop Color="#AEB8C1" Offset="0.34"/>
-         <GradientStop Color="#FFFFFF" Offset="0.52"/>
-         <GradientStop Color="#9AA5AE" Offset="0.72"/>
-         <GradientStop Color="#E8EDF1" Offset="0.88"/>
-         <GradientStop Color="#59636D" Offset="1"/>
-         </LinearGradientBrush>
-         </Border.BorderBrush>
-         <Grid ClipToBounds="True">
-         <ContentPresenter Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-         RecognizesAccessKey="True"/>
-         </Grid>
+         <Border x:Name="TileFrame"
+                 Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                 Height="{Binding ActualHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                 CornerRadius="14"
+                 Background="#171B20"
+                 BorderThickness="3"
+                 SnapsToDevicePixels="True"
+                 Padding="0">
+          <Border.BorderBrush>
+           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#59636D" Offset="0"/>
+            <GradientStop Color="#F7FAFC" Offset="0.16"/>
+            <GradientStop Color="#AEB8C1" Offset="0.34"/>
+            <GradientStop Color="#FFFFFF" Offset="0.52"/>
+            <GradientStop Color="#9AA5AE" Offset="0.72"/>
+            <GradientStop Color="#E8EDF1" Offset="0.88"/>
+            <GradientStop Color="#59636D" Offset="1"/>
+           </LinearGradientBrush>
+          </Border.BorderBrush>
+          <Grid ClipToBounds="True">
+           <ContentPresenter Margin="0"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             RecognizesAccessKey="True"/>
+          </Grid>
          </Border>
         </Viewport2DVisual3D.Visual>
        </Viewport2DVisual3D>
