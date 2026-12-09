@@ -814,12 +814,12 @@ public partial class MainWindow : Window
         double radius = Math.Min(width, height) / 2 - 8;
         double angle = Math.Clamp(value, 0, 100) / 100.0 * 360.0;
 
+        double startRadians = -Math.PI / 2;
+        double endRadians = startRadians + Math.Min(angle, 359.99) * Math.PI / 180.0;
         var geometry = new System.Windows.Media.StreamGeometry();
         if (angle > 0.01)
         {
-            double radians = -Math.PI / 2;
-            var start = new Point(centerX + radius * Math.Cos(radians), centerY + radius * Math.Sin(radians));
-            double endRadians = radians + Math.Min(angle, 359.99) * Math.PI / 180.0;
+            var start = new Point(centerX + radius * Math.Cos(startRadians), centerY + radius * Math.Sin(startRadians));
             var end = new Point(centerX + radius * Math.Cos(endRadians), centerY + radius * Math.Sin(endRadians));
 
             using (var context = geometry.Open())
