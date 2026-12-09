@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private int _loadingDotCount;
     private int _progressTotalSteps;
     private int _progressCompletedSteps;
+    private string _operationFinalStatus = string.Empty;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
@@ -768,6 +769,7 @@ public partial class MainWindow : Window
 
     private void BeginProgress(int totalSteps)
     {
+        _operationFinalStatus = string.Empty;
         _progressTotalSteps = Math.Max(1, totalSteps);
         _progressCompletedSteps = 0;
         SetProgress(0);
@@ -802,6 +804,8 @@ public partial class MainWindow : Window
     private void SetProgress(double value)
     {
         value = Math.Clamp(value, OperationProgress.Minimum, OperationProgress.Maximum);
+        if (_isOperationRunning && value >= 99.9)
+            _operationFinalStatus = "Процесс завершен";
         double currentValue = OperationProgress.Value;
         OperationProgress.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, null);
 
@@ -832,8 +836,15 @@ public partial class MainWindow : Window
             LoadingPercentText.Text = $"{e.NewValue:0}%";
             UpdateLoadingRing(e.NewValue);
         }
-        if (!_isOperationRunning && ProgressStageText is not null && e.NewValue >= 99.9)
-            ProgressStageText.Text = "Процесс завершен";
+        if (!_isOperationRunning && ProgressStageText is not null)
+        {
+            string finalStatus = !string.IsNullOrEmpty(_operationFinalStatus)
+                ? _operationFinalStatus
+                : e.NewValue >= 99.9 ? "Процесс завершен" : string.Empty;
+            ProgressStageText.Text = finalStatus;
+            if (LoadingLogText is not null)
+                LoadingLogText.Text = finalStatus;
+        }
     }
 
     private void UpdateLoadingRing(double value)
@@ -910,12 +921,11 @@ public partial class MainWindow : Window
         CancelOperationButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         CancelOperationButton.IsEnabled = running;
         CancelOperationButton.Content = "Прервать процесс";
-        ProgressStageText.Text = running
-            ? _lastLogMessage
-            : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
-        LoadingLogText.Text = running
-            ? _lastLogMessage
-            : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
+        string finalStatus = !string.IsNullOrEmpty(_operationFinalStatus)
+            ? _operationFinalStatus
+            : OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty;
+        ProgressStageText.Text = running ? _lastLogMessage : finalStatus;
+        LoadingLogText.Text = running ? _lastLogMessage : finalStatus;
 
 
         if (running)
@@ -1163,6 +1173,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            _operationFinalStatus = "Процесс прерван";
             SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
             AddLog("Текущий процесс прерван пользователем.");
         }
@@ -1306,6 +1317,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            _operationFinalStatus = "Процесс прерван";
             SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
             AddLog("Текущий процесс прерван пользователем.");
         }
@@ -1383,6 +1395,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            _operationFinalStatus = "Процесс прерван";
             SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
             AddLog("Текущий процесс прерван пользователем.");
         }
