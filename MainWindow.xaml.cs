@@ -269,7 +269,7 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(StartWireframeMain, rotationSeconds: 260, driftPixels: 3.5, minOpacity: 0.08, maxOpacity: 0.14, rotationLimit: 35);
+        AnimateLogWireframe(StartWireframeMain, rotationSeconds: 260, driftPixels: 3.5, minOpacity: 0.08, maxOpacity: 0.14, rotationLimit: 10, rotationDurationSeconds: 24);
     }
 
     private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
@@ -280,7 +280,7 @@ public partial class MainWindow : Window
         AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
     }
 
-    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double minOpacity = 0.25, double maxOpacity = 0.39, double rotationLimit = 180)
+    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double minOpacity = 0.25, double maxOpacity = 0.39, double rotationLimit = 180, double rotationDurationSeconds = 0)
     {
         shape.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
 
@@ -297,7 +297,8 @@ public partial class MainWindow : Window
 
         rotation.BeginAnimation(
             System.Windows.Media.RotateTransform.AngleProperty,
-            new DoubleAnimation(-rotationLimit, rotationLimit, TimeSpan.FromSeconds(rotationSeconds))
+            new DoubleAnimation(-rotationLimit, rotationLimit, TimeSpan.FromSeconds(
+                rotationDurationSeconds > 0 ? rotationDurationSeconds : rotationSeconds))
             {
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
