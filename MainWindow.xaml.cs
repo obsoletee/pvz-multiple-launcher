@@ -899,13 +899,13 @@ public partial class MainWindow : Window
         }
 
         StartProcessButton.IsEnabled = !running;
-        StopRecordingButton.IsEnabled = !running;
-        StartRecordingButton.IsEnabled = !running;
+        RecordingToggleButton.IsEnabled = !running;
+        RecordingToggleButton.IsEnabled = !running;
         ShutdownButton.IsEnabled = !running;
         CancelOperationButton.IsEnabled = running && !(_operationCts?.IsCancellationRequested ?? true);
         StartProcessButton.Opacity = running ? 0.52 : 1;
-        StopRecordingButton.Opacity = running ? 0.52 : 1;
-        StartRecordingButton.Opacity = running ? 0.52 : 1;
+        RecordingToggleButton.Opacity = running ? 0.52 : 1;
+        RecordingToggleButton.Opacity = running ? 0.52 : 1;
         ShutdownButton.Opacity = running ? 0.52 : 1;
     }
 
@@ -1130,10 +1130,11 @@ public partial class MainWindow : Window
             return;
 
         RecordingButtonLabel.Text = _isRecording ? "ОСТАНОВИТЬ ЗАПИСЬ" : "НАЧАТЬ ЗАПИСЬ";
-        RecordingButtonLabel.Foreground = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString(_isRecording ? "#E74C3C" : "#28B463"));
-        RecordingAccent.Background = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString(_isRecording ? "#E74C3C" : "#28B463"));
+        var accent = _isRecording
+            ? Color.FromRgb(231, 76, 60)
+            : Color.FromRgb(40, 180, 99);
+        RecordingButtonLabel.Foreground = new SolidColorBrush(accent);
+        RecordingAccent.Background = new SolidColorBrush(accent);
     }
 
     private async void RecordingToggle_Click(object sender, RoutedEventArgs e)
