@@ -228,15 +228,17 @@
      <ControlTemplate TargetType="Button">
       <Border x:Name="TileFrame" CornerRadius="14"
               Background="#171B20"
-              BorderThickness="2"
+              BorderThickness="3"
               SnapsToDevicePixels="True" Padding="1">
        <Border.BorderBrush>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-         <GradientStop Color="#68737D" Offset="0"/>
-         <GradientStop Color="#DCE2E7" Offset="0.22"/>
-         <GradientStop Color="#8D99A3" Offset="0.48"/>
-         <GradientStop Color="#E5E9EC" Offset="0.72"/>
-         <GradientStop Color="#68737D" Offset="1"/>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+         <GradientStop Color="#59636D" Offset="0"/>
+         <GradientStop Color="#F7FAFC" Offset="0.16"/>
+         <GradientStop Color="#AEB8C1" Offset="0.34"/>
+         <GradientStop Color="#FFFFFF" Offset="0.52"/>
+         <GradientStop Color="#9AA5AE" Offset="0.72"/>
+         <GradientStop Color="#E8EDF1" Offset="0.88"/>
+         <GradientStop Color="#59636D" Offset="1"/>
         </LinearGradientBrush>
        </Border.BorderBrush>
        <Grid ClipToBounds="True">
