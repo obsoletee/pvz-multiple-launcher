@@ -41,6 +41,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         StateChanged += MainWindow_StateChanged;
+        Activated += MainWindow_Activated;
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -1424,6 +1425,11 @@ public partial class MainWindow : Window
             return;
         }
 
+        ResumeHoveredCardVideo();
+    }
+
+    private void MainWindow_Activated(object? sender, EventArgs e)
+    {
         ResumeHoveredCardVideo();
     }
 
