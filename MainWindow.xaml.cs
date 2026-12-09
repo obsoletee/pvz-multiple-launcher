@@ -832,6 +832,8 @@ public partial class MainWindow : Window
 
         geometry.Freeze();
         LoadingRingProgress.Data = geometry;
+        if (LoadingRingShimmer is not null)
+            LoadingRingShimmer.Data = geometry;
 
     }
 
@@ -840,24 +842,37 @@ public partial class MainWindow : Window
     {
         if (LoadingRingProgress is not null)
         {
-            var ringBrush = new System.Windows.Media.LinearGradientBrush
+            LoadingRingProgress.Stroke = new System.Windows.Media.LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops = new System.Windows.Media.GradientStopCollection
+                {
+                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.0),
+                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 1.0)
+                }
+            };
+        }
+
+        if (LoadingRingShimmer is not null)
+        {
+            var shimmerBrush = new System.Windows.Media.LinearGradientBrush
             {
                 StartPoint = new Point(0, 0.5),
                 EndPoint = new Point(1, 0.5),
                 GradientStops = new System.Windows.Media.GradientStopCollection
                 {
-                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 0.0),
-                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 0.40),
-                    new(System.Windows.Media.Color.FromRgb(155, 161, 168), 0.47),
+                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.0),
+                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.36),
+                    new(System.Windows.Media.Color.FromArgb(150, 255, 255, 255), 0.44),
                     new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.50),
-                    new(System.Windows.Media.Color.FromRgb(155, 161, 168), 0.53),
-                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 0.60),
-                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 1.0)
+                    new(System.Windows.Media.Color.FromArgb(150, 255, 255, 255), 0.56),
+                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 0.64),
+                    new(System.Windows.Media.Color.FromArgb(0, 255, 255, 255), 1.0)
                 }
             };
-
-            ringBrush.RelativeTransform = new System.Windows.Media.RotateTransform(0, 0.5, 0.5);
-            LoadingRingProgress.Stroke = ringBrush;
+            shimmerBrush.RelativeTransform = new System.Windows.Media.RotateTransform(0, 0.5, 0.5);
+            LoadingRingShimmer.Stroke = shimmerBrush;
         }
 
         var brush = new System.Windows.Media.LinearGradientBrush
@@ -919,29 +934,53 @@ public partial class MainWindow : Window
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
 
-        if (LoadingRingProgress?.Stroke is System.Windows.Media.LinearGradientBrush ringBrush &&
-            ringBrush.RelativeTransform is System.Windows.Media.RotateTransform shimmer)
+        if (LoadingRingShimmer is not null)
         {
-            shimmer.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
-            shimmer.Angle = 0;
+            LoadingRingShimmer.BeginAnimation(UIElement.OpacityProperty, null);
+            LoadingRingShimmer.Opacity = 0;
 
-            if (running)
+            if (LoadingRingShimmer.Stroke is System.Windows.Media.LinearGradientBrush shimmerBrush &&
+                shimmerBrush.RelativeTransform is System.Windows.Media.RotateTransform shimmerTransform)
             {
-                var shimmerAnimation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
-                {
-                    Duration = TimeSpan.FromSeconds(3.4),
-                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-                };
-                shimmerAnimation.KeyFrames.Add(
-                    new System.Windows.Media.Animation.LinearDoubleKeyFrame(
-                        360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))));
-                shimmerAnimation.KeyFrames.Add(
-                    new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(
-                        360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.4))));
+                shimmerTransform.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
+                shimmerTransform.Angle = 0;
 
-                shimmer.BeginAnimation(
-                    System.Windows.Media.RotateTransform.AngleProperty,
-                    shimmerAnimation);
+                if (running)
+                {
+                    var angleAnimation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+                    {
+                        Duration = TimeSpan.FromSeconds(3.4),
+                        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+                    };
+                    angleAnimation.KeyFrames.Add(
+                        new System.Windows.Media.Animation.LinearDoubleKeyFrame(
+                            360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))));
+                    angleAnimation.KeyFrames.Add(
+                        new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(
+                            360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.4))));
+                    shimmerTransform.BeginAnimation(
+                        System.Windows.Media.RotateTransform.AngleProperty,
+                        angleAnimation);
+
+                    var opacityAnimation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+                    {
+                        Duration = TimeSpan.FromSeconds(3.4),
+                        RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+                    };
+                    opacityAnimation.KeyFrames.Add(
+                        new System.Windows.Media.Animation.LinearDoubleKeyFrame(
+                            1, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.04))));
+                    opacityAnimation.KeyFrames.Add(
+                        new System.Windows.Media.Animation.LinearDoubleKeyFrame(
+                            1, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.58))));
+                    opacityAnimation.KeyFrames.Add(
+                        new System.Windows.Media.Animation.LinearDoubleKeyFrame(
+                            0, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))));
+                    opacityAnimation.KeyFrames.Add(
+                        new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(
+                            0, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.4))));
+                    LoadingRingShimmer.BeginAnimation(UIElement.OpacityProperty, opacityAnimation);
+                }
             }
         }
 
