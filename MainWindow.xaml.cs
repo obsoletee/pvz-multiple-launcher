@@ -838,6 +838,34 @@ public partial class MainWindow : Window
 
     private void ConfigureProgressVisuals()
     {
+        if (LoadingRingProgress is not null)
+        {
+            var ringBrush = new System.Windows.Media.LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0.5),
+                EndPoint = new Point(1, 0.5),
+                GradientStops = new System.Windows.Media.GradientStopCollection
+                {
+                    new(System.Windows.Media.Color.FromRgb(105, 112, 120), 0.0),
+                    new(System.Windows.Media.Color.FromRgb(150, 157, 165), 0.38),
+                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.50),
+                    new(System.Windows.Media.Color.FromRgb(150, 157, 165), 0.62),
+                    new(System.Windows.Media.Color.FromRgb(105, 112, 120), 1.0)
+                }
+            };
+
+            var shimmer = new System.Windows.Media.RotateTransform(0, 0.5, 0.5);
+            ringBrush.RelativeTransform = shimmer;
+            LoadingRingProgress.Stroke = ringBrush;
+
+            shimmer.BeginAnimation(
+                System.Windows.Media.RotateTransform.AngleProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.8))
+                {
+                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+                });
+        }
+
         var brush = new System.Windows.Media.LinearGradientBrush
         {
             StartPoint = new Point(0, 0.5),
