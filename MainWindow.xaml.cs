@@ -774,8 +774,8 @@ public partial class MainWindow : Window
         {
             From = currentValue,
             To = value,
-            Duration = TimeSpan.FromMilliseconds(Math.Clamp(Math.Abs(value - currentValue) * 18, 220, 650)),
-            EasingFunction = new System.Windows.Media.Animation.CubicEase
+            Duration = TimeSpan.FromMilliseconds(Math.Clamp(Math.Abs(value - currentValue) * 12, 160, 360)),
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase
             {
                 EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut
             },
@@ -811,7 +811,7 @@ public partial class MainWindow : Window
         double height = LoadingRingProgress.ActualHeight > 0 ? LoadingRingProgress.ActualHeight : fallbackSize;
         double centerX = width / 2;
         double centerY = height / 2;
-        double radius = Math.Min(width, height) / 2 - 8;
+        double radius = Math.Min(width, height) / 2 - 4;
         double angle = Math.Clamp(value, 0, 100) / 100.0 * 360.0;
 
         double startRadians = -Math.PI / 2;
@@ -833,21 +833,6 @@ public partial class MainWindow : Window
         geometry.Freeze();
         LoadingRingProgress.Data = geometry;
 
-        if (LoadingRingTip is not null && LoadingRingTipCanvas is not null)
-        {
-            if (angle <= 0.01)
-            {
-                LoadingRingTip.Opacity = 0;
-            }
-            else
-            {
-                double tipX = centerX + radius * Math.Cos(endRadians);
-                double tipY = centerY + radius * Math.Sin(endRadians);
-                System.Windows.Controls.Canvas.SetLeft(LoadingRingTip, tipX - LoadingRingTip.Width / 2);
-                System.Windows.Controls.Canvas.SetTop(LoadingRingTip, tipY - LoadingRingTip.Height / 2);
-                LoadingRingTip.Opacity = 0.95;
-            }
-        }
     }
 
 
