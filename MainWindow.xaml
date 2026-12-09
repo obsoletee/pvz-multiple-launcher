@@ -643,6 +643,18 @@
      </Border>
     </Grid>
    </Border>
+   <Border x:Name="AppDialogOverlay" Panel.ZIndex="40" Background="#66000000" Visibility="Collapsed" Opacity="0">
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+     <Border x:Name="AppDialogCard" Width="440" Padding="28" CornerRadius="16" Background="#FFFEFC" BorderBrush="#DDDAD3" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+      <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+      <StackPanel>
+       <TextBlock x:Name="AppDialogTitle" Text="Ошибка" FontSize="18" FontWeight="Bold" Foreground="#171715" Margin="0,0,0,12"/>
+       <TextBlock x:Name="AppDialogMessage" TextWrapping="Wrap" FontSize="13" Foreground="#55514B" LineHeight="20" Margin="0,0,0,24"/>
+       <Button Content="Понятно" Click="AppDialogClose_Click" HorizontalAlignment="Right" MinWidth="112"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </Border>
    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,32,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
   </Grid>
   <Window.Triggers>
