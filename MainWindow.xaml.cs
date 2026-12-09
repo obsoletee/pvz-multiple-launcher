@@ -1744,7 +1744,7 @@ public partial class MainWindow : Window
             {
                 AnimateCardFrame(button, true, CardTransitionDurationMs);
                 video.Play();
-                AnimateCardVideoOpacity(video, 0.88, 400);
+                AnimateCardVideoOpacity(video, 0.88, CardTransitionDurationMs);
             }
 
             break;
