@@ -833,42 +833,7 @@ public partial class MainWindow : Window
         geometry.Freeze();
         LoadingRingProgress.Data = geometry;
 
-        if (LoadingRingShimmer is not null)
-        {
-            const double gradientArcDegrees = 82;
-            double gradientStart = -90 - gradientArcDegrees / 2;
-            double gradientEnd = -90 + gradientArcDegrees / 2;
-            double start = gradientStart * Math.PI / 180.0;
-            double end = gradientEnd * Math.PI / 180.0;
-            var shimmerGeometry = new System.Windows.Media.StreamGeometry();
-
-            using (var context = shimmerGeometry.Open())
-            {
-                var shimmerStart = new Point(
-                    centerX + radius * Math.Cos(start),
-                    centerY + radius * Math.Sin(start));
-                var shimmerEnd = new Point(
-                    centerX + radius * Math.Cos(end),
-                    centerY + radius * Math.Sin(end));
-
-                context.BeginFigure(shimmerStart, isFilled: false, isClosed: false);
-                context.ArcTo(
-                    shimmerEnd,
-                    new Size(radius, radius),
-                    0,
-                    isLargeArc: false,
-                    System.Windows.Media.SweepDirection.Clockwise,
-                    isStroked: true,
-                    isSmoothJoin: false);
-            }
-
-            shimmerGeometry.Freeze();
-            LoadingRingShimmer.Data = shimmerGeometry;
-            LoadingRingShimmer.RenderTransform = new System.Windows.Media.RotateTransform(
-                0, centerX, centerY);
-        }
     }
-
 
     private void ConfigureProgressVisuals()
     {
@@ -877,43 +842,6 @@ public partial class MainWindow : Window
             LoadingRingProgress.Stroke = new SolidColorBrush(
                 System.Windows.Media.Color.FromRgb(12, 12, 12));
         }
-
-        if (LoadingRingShimmer is not null)
-        {
-            LoadingRingShimmer.Stroke = new System.Windows.Media.LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0.5),
-                EndPoint = new Point(1, 0.5),
-                MappingMode = System.Windows.Media.BrushMappingMode.RelativeToBoundingBox,
-                GradientStops = new System.Windows.Media.GradientStopCollection
-                {
-                    new(System.Windows.Media.Color.FromRgb(12, 12, 12), 0.0),
-                    new(System.Windows.Media.Color.FromRgb(12, 12, 12), 0.12),
-                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 1.0)
-                }
-            };
-            LoadingRingShimmer.Opacity = 0;
-        }
-
-        var brush = new System.Windows.Media.LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0.5),
-            EndPoint = new Point(1, 0.5),
-            MappingMode = System.Windows.Media.BrushMappingMode.RelativeToBoundingBox,
-            GradientStops = new System.Windows.Media.GradientStopCollection
-            {
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.0),
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.36),
-                new(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.47),
-                new(System.Windows.Media.Color.FromArgb(220, 255, 255, 255), 0.50),
-                new(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.53),
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.64),
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 1.0)
-            },
-            RelativeTransform = new System.Windows.Media.TranslateTransform(-1, 0)
-        };
-        OperationProgressFill.Background = brush;
-        UpdateProgressFillWidth();
     }
 
     private void OperationProgressTrack_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -954,27 +882,6 @@ public partial class MainWindow : Window
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
 
-        if (LoadingRingShimmer is not null)
-        {
-            LoadingRingShimmer.BeginAnimation(UIElement.OpacityProperty, null);
-            LoadingRingShimmer.Opacity = running ? 1 : 0;
-
-            if (LoadingRingShimmer.RenderTransform is System.Windows.Media.RotateTransform shimmerTransform)
-            {
-                shimmerTransform.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
-                shimmerTransform.Angle = 0;
-
-                if (running)
-                {
-                    shimmerTransform.BeginAnimation(
-                        System.Windows.Media.RotateTransform.AngleProperty,
-                        new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.8))
-                        {
-                            RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-                        });
-                }
-            }
-        }
 
         if (running)
         {
