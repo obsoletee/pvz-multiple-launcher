@@ -174,9 +174,9 @@ public sealed class ObsService
                     if (status["outputActive"]?.GetValue<bool>() == true)
                     {
                         log?.Invoke($"OBS {name}: запись подтверждена.");
-                        var result = new ObsInstanceResult(name, true, null);
-                        onInstanceCompleted?.Invoke(result);
-                        return result;
+                        var inactiveResult = new ObsInstanceResult(name, true, null);
+                        onInstanceCompleted?.Invoke(inactiveResult);
+                        return inactiveResult;
                     }
                 }
 
