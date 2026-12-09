@@ -304,8 +304,24 @@
         </BeginStoryboard>
        </EventTrigger>
        <Trigger Property="IsPressed" Value="True">
-        <Setter TargetName="TileSurface" Property="Opacity" Value="0.9"/>
+        <Trigger.EnterActions>
+         <BeginStoryboard>
+          <Storyboard>
+           <DoubleAnimation Storyboard.TargetName="TileSurface" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.965" Duration="0:0:0.08"/>
+           <DoubleAnimation Storyboard.TargetName="TileSurface" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.965" Duration="0:0:0.08"/>
+          </Storyboard>
+         </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+         <BeginStoryboard>
+          <Storyboard>
+           <DoubleAnimation Storyboard.TargetName="TileSurface" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.12"/>
+           <DoubleAnimation Storyboard.TargetName="TileSurface" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.12"/>
+          </Storyboard>
+         </BeginStoryboard>
+        </Trigger.ExitActions>
        </Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="TileSurface" Property="Opacity" Value="0.9"/></Trigger>
        <Trigger Property="IsEnabled" Value="False">
         <Setter TargetName="TileSurface" Property="Opacity" Value="0.38"/>
        </Trigger>
@@ -342,89 +358,33 @@
       </Grid.ColumnDefinitions>
       <Grid x:Name="StartNormalView" Grid.Column="0" Opacity="1">
        <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="12,22,12,22">
-        <Grid Width="336" Height="736">
+        <Grid Width="260" Height="296">
          <Grid.RowDefinitions>
-          <RowDefinition Height="178"/><RowDefinition Height="8"/>
-          <RowDefinition Height="178"/><RowDefinition Height="8"/>
-          <RowDefinition Height="178"/><RowDefinition Height="8"/>
-          <RowDefinition Height="178"/>
+          <RowDefinition Height="92"/><RowDefinition Height="10"/>
+          <RowDefinition Height="92"/><RowDefinition Height="10"/>
+          <RowDefinition Height="92"/>
          </Grid.RowDefinitions>
          <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Background="Transparent">
           <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="StartProcess_Click">
-          <Grid ClipToBounds="True">
-           
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <StackPanel.Effect><DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2" Opacity="0.95"/></StackPanel.Effect>
-            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" HorizontalAlignment="Center" TextAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
-           </StackPanel>
-          </Grid>
-         </Button>
+           <Grid ClipToBounds="True">
+            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="10" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           </Grid>
+          </Button>
          </Grid>
-         <Grid x:Name="StopRecordingHoverArea" Grid.Row="2" Background="Transparent">
-          <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="StopRecording_Click">
-          <Grid ClipToBounds="True">
-           
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
-           </StackPanel>
-          </Grid>
-         </Button>
+         <Grid x:Name="RecordingToggleHoverArea" Grid.Row="2" Background="Transparent">
+          <Button x:Name="RecordingToggleButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="RecordingToggle_Click">
+           <Grid ClipToBounds="True">
+            <Border x:Name="RecordingAccent" Width="4" HorizontalAlignment="Left" Background="#28B463" CornerRadius="2" Margin="0,18,0,18"/>
+            <TextBlock x:Name="RecordingButtonLabel" Text="НАЧАТЬ ЗАПИСЬ" FontSize="10" FontWeight="Bold" Foreground="#28B463" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           </Grid>
+          </Button>
          </Grid>
-         <Grid x:Name="StartRecordingHoverArea" Grid.Row="4" Background="Transparent">
-          <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="StartRecording_Click">
-          <Grid ClipToBounds="True">
-           
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
-           </StackPanel>
-          </Grid>
-         </Button>
-         </Grid>
-         <Grid x:Name="ShutdownHoverArea" Grid.Row="6" Background="Transparent">
+         <Grid x:Name="ShutdownHoverArea" Grid.Row="4" Background="Transparent">
           <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="Shutdown_Click">
-          <Grid ClipToBounds="True">
-           
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
-           </StackPanel>
-          </Grid>
-         </Button>
+           <Grid ClipToBounds="True">
+            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="10" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           </Grid>
+          </Button>
          </Grid>
         </Grid>
        </Viewbox>
