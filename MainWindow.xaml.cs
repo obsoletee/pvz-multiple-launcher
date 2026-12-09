@@ -1434,8 +1434,12 @@ public partial class MainWindow : Window
         frame.BeginAnimation(Border.BorderThicknessProperty, null);
         frame.BorderThickness = new Thickness(3);
 
-        if (frame.BorderBrush is LinearGradientBrush brush)
+        if (frame.BorderBrush is LinearGradientBrush sourceBrush)
         {
+            var brush = sourceBrush.IsFrozen ? sourceBrush.CloneCurrentValue() : sourceBrush;
+            if (!ReferenceEquals(frame.BorderBrush, brush))
+                frame.BorderBrush = brush;
+
             var colors = new[]
             {
                 Color.FromRgb(89, 99, 109),
