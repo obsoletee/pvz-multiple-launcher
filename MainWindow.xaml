@@ -270,10 +270,10 @@
      <TabItem Header="СТАРТ">
      <Grid Margin="0" ClipToBounds="True">
       <Grid x:Name="StartNormalView" Opacity="1">
-       <Grid Width="1000" Height="580" HorizontalAlignment="Center" VerticalAlignment="Center">
+       <Grid Width="1100" Height="640" HorizontalAlignment="Center" VerticalAlignment="Center">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="24" Click="StartProcess_Click">
+         <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="44" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            
            <Border Opacity="0.22" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF101419" Offset="0"/><GradientStop Color="#FF68727D" Offset="0.52"/><GradientStop Color="#FF171C22" Offset="1"/></LinearGradientBrush></Border.Background></Border>
