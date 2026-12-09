@@ -220,29 +220,18 @@
   <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#555555"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
   <Style x:Key="MetalTileButton" TargetType="Button">
    <Setter Property="Foreground" Value="#F4F5F6"/>
-   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="BorderThickness" Value="0"/>
    <Setter Property="Padding" Value="12"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="TileFrame"
-              CornerRadius="14"
+      <Border x:Name="TileSurface"
+              CornerRadius="8"
               Background="#171B20"
-              BorderThickness="3"
+              BorderThickness="0"
               SnapsToDevicePixels="True"
               Padding="0">
-       <Border.BorderBrush>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-         <GradientStop Color="#59636D" Offset="0"/>
-         <GradientStop Color="#F7FAFC" Offset="0.16"/>
-         <GradientStop Color="#AEB8C1" Offset="0.34"/>
-         <GradientStop Color="#FFFFFF" Offset="0.52"/>
-         <GradientStop Color="#9AA5AE" Offset="0.72"/>
-         <GradientStop Color="#E8EDF1" Offset="0.88"/>
-         <GradientStop Color="#59636D" Offset="1"/>
-        </LinearGradientBrush>
-       </Border.BorderBrush>
        <Grid x:Name="CardViewportHost" ClipToBounds="True" SizeChanged="CardViewportHost_SizeChanged">
         <Viewport3D ClipToBounds="True" SnapsToDevicePixels="True">
          <Viewport3D.Camera>
@@ -294,10 +283,10 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsPressed" Value="True">
-        <Setter TargetName="TileFrame" Property="Opacity" Value="0.9"/>
+        <Setter TargetName="TileSurface" Property="Opacity" Value="0.9"/>
        </Trigger>
        <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="TileFrame" Property="Opacity" Value="0.38"/>
+        <Setter TargetName="TileSurface" Property="Opacity" Value="0.38"/>
        </Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -332,10 +321,15 @@
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
       <Grid x:Name="StartNormalView" Grid.Column="0" Opacity="1">
-       <Grid Width="208" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="14,12">
-         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
-          <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartProcess_Click">
+       <Grid Width="208" Height="492" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14,12">
+         <Grid.RowDefinitions>
+          <RowDefinition Height="117"/><RowDefinition Height="8"/>
+          <RowDefinition Height="117"/><RowDefinition Height="8"/>
+          <RowDefinition Height="117"/><RowDefinition Height="8"/>
+          <RowDefinition Height="117"/>
+         </Grid.RowDefinitions>
+         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
+          <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderThickness="0" Margin="0" Click="StartProcess_Click">
           <Grid ClipToBounds="True">
            
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
@@ -354,7 +348,7 @@
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="StopRecordingHoverArea" Grid.Row="1" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
+         <Grid x:Name="StopRecordingHoverArea" Grid.Row="2" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
           <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StopRecording_Click">
           <Grid ClipToBounds="True">
            
@@ -373,7 +367,7 @@
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="StartRecordingHoverArea" Grid.Row="2" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
+         <Grid x:Name="StartRecordingHoverArea" Grid.Row="4" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
           <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartRecording_Click">
           <Grid ClipToBounds="True">
            
@@ -392,7 +386,7 @@
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="ShutdownHoverArea" Grid.Row="3" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
+         <Grid x:Name="ShutdownHoverArea" Grid.Row="6" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="117" VerticalAlignment="Center">
           <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="Shutdown_Click">
           <Grid ClipToBounds="True">
            
