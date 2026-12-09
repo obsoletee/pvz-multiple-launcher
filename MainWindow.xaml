@@ -332,9 +332,9 @@
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
       <Grid x:Name="StartNormalView" Grid.Column="0" Opacity="1">
-       <Grid Width="250" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="14,12">
+       <Grid Width="208" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="14,12">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartProcess_Click">
           <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
@@ -349,12 +349,12 @@
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <StackPanel.Effect><DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2" Opacity="0.95"/></StackPanel.Effect>
-            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" HorizontalAlignment="Center" TextAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" HorizontalAlignment="Center" TextAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
            </StackPanel>
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="StopRecordingHoverArea" Grid.Row="1" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="StopRecordingHoverArea" Grid.Row="1" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StopRecording_Click">
           <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
@@ -368,12 +368,12 @@
             </Border.Background>
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="StartRecordingHoverArea" Grid.Row="2" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="StartRecordingHoverArea" Grid.Row="2" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartRecording_Click">
           <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
@@ -387,12 +387,12 @@
             </Border.Background>
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
          </Grid>
-         <Grid x:Name="ShutdownHoverArea" Grid.Row="3" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
+         <Grid x:Name="ShutdownHoverArea" Grid.Row="3" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="Shutdown_Click">
           <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
            <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
@@ -406,7 +406,7 @@
             </Border.Background>
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
