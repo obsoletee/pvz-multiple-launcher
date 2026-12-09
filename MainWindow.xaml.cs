@@ -1411,8 +1411,12 @@ public partial class MainWindow : Window
     private static void AnimateCardFrame(Button button, bool hovered, int durationMilliseconds)
     {
         if (button.Template.FindName("TileFrame", button) is not Border frame ||
-            frame.BorderBrush is not LinearGradientBrush brush)
+            frame.BorderBrush is not LinearGradientBrush sourceBrush)
             return;
+
+        // Template brushes can be frozen by WPF. Animate an independent mutable copy.
+        var brush = sourceBrush.CloneCurrentValue();
+        frame.BorderBrush = brush;
 
         var targetColors = hovered
             ? new[] { Color.FromRgb(8, 10, 12), Color.FromRgb(98, 106, 114), Color.FromRgb(32, 38, 44), Color.FromRgb(116, 124, 132), Color.FromRgb(37, 43, 49), Color.FromRgb(8, 10, 12), Color.FromRgb(8, 10, 12) }
