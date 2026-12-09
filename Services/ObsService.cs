@@ -26,7 +26,8 @@ public sealed class ObsService
     public async Task<IReadOnlyList<ObsInstanceResult>> PrepareAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<ObsInstanceResult>? onInstanceCompleted = null)
     {
         Validate(sandboxNames, requireExecutable: true, requireStartExe: true);
         var allResults = new List<ObsInstanceResult>();
@@ -75,7 +76,9 @@ public sealed class ObsService
 
                     await ConfigureInstanceAsync(client, name, log, cancellationToken);
                     log?.Invoke($"OBS {name}: полностью подготовлен; запись пока не запускалась.");
-                    return new ObsInstanceResult(name, true, null);
+                    var result = new ObsInstanceResult(name, true, null);
+                    onInstanceCompleted?.Invoke(result);
+                    return result;
                 }
                 catch (OperationCanceledException)
                 {
@@ -84,7 +87,9 @@ public sealed class ObsService
                 catch (Exception ex)
                 {
                     log?.Invoke($"OBS {name}: ошибка подготовки — {ex.Message}");
-                    return new ObsInstanceResult(name, false, ex.Message);
+                    var result = new ObsInstanceResult(name, false, ex.Message);
+                    onInstanceCompleted?.Invoke(result);
+                    return result;
                 }
                 finally
                 {
@@ -111,7 +116,8 @@ public sealed class ObsService
     public async Task<IReadOnlyList<ObsInstanceResult>> StartRecordingAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<ObsInstanceResult>? onInstanceCompleted = null)
     {
         Validate(sandboxNames, requireExecutable: false, requireStartExe: false);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
@@ -128,7 +134,9 @@ public sealed class ObsService
                 if (status["outputActive"]?.GetValue<bool>() == true)
                 {
                     log?.Invoke($"OBS {name}: запись уже активна.");
-                    return new ObsInstanceResult(name, true, null);
+                    var result = new ObsInstanceResult(name, true, null);
+                    onInstanceCompleted?.Invoke(result);
+                    return result;
                 }
 
                 try
@@ -166,7 +174,9 @@ public sealed class ObsService
                     if (status["outputActive"]?.GetValue<bool>() == true)
                     {
                         log?.Invoke($"OBS {name}: запись подтверждена.");
-                        return new ObsInstanceResult(name, true, null);
+                        var result = new ObsInstanceResult(name, true, null);
+                        onInstanceCompleted?.Invoke(result);
+                        return result;
                     }
                 }
 
@@ -179,7 +189,9 @@ public sealed class ObsService
             catch (Exception ex)
             {
                 log?.Invoke($"OBS {name}: не удалось запустить запись — {ex.Message}");
-                return new ObsInstanceResult(name, false, ex.Message);
+                var result = new ObsInstanceResult(name, false, ex.Message);
+                onInstanceCompleted?.Invoke(result);
+                return result;
             }
         }));
 
@@ -189,20 +201,23 @@ public sealed class ObsService
     public Task<IReadOnlyList<ObsInstanceResult>> StopAndCollectAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
-        CancellationToken cancellationToken = default)
-        => StopAndCollectCoreAsync(sandboxNames, false, log, cancellationToken);
+        CancellationToken cancellationToken = default,
+        Action<ObsInstanceResult>? onInstanceCompleted = null)
+        => StopAndCollectCoreAsync(sandboxNames, false, log, cancellationToken, onInstanceCompleted);
 
     public Task<IReadOnlyList<ObsInstanceResult>> StopActiveAndCollectAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
-        CancellationToken cancellationToken = default)
-        => StopAndCollectCoreAsync(sandboxNames, true, log, cancellationToken);
+        CancellationToken cancellationToken = default,
+        Action<ObsInstanceResult>? onInstanceCompleted = null)
+        => StopAndCollectCoreAsync(sandboxNames, true, log, cancellationToken, onInstanceCompleted);
 
     private async Task<IReadOnlyList<ObsInstanceResult>> StopAndCollectCoreAsync(
         IReadOnlyList<string> sandboxNames,
         bool allowInactive,
         Action<string>? log,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<ObsInstanceResult>? onInstanceCompleted)
     {
         Validate(sandboxNames, requireExecutable: false, requireStartExe: false);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
@@ -219,7 +234,9 @@ public sealed class ObsService
                     if (allowInactive)
                     {
                         log?.Invoke($"OBS {name}: запись уже остановлена вручную; повторная остановка не требуется.");
-                        return new ObsInstanceResult(name, true, null);
+                        var result = new ObsInstanceResult(name, true, null);
+                        onInstanceCompleted?.Invoke(result);
+                        return result;
                     }
                     throw new InvalidOperationException("Запись не активна; OBS не подтвердил файл для сохранения.");
                 }
@@ -247,7 +264,9 @@ public sealed class ObsService
                 await WaitForStableFileAsync(target, cancellationToken);
                 var file = new FileInfo(target);
                 log?.Invoke($"{name}: видео сохранено — {target} ({file.Length / 1024d / 1024d:F2} MB)");
-                return new ObsInstanceResult(name, true, null, target);
+                var result = new ObsInstanceResult(name, true, null, target);
+                onInstanceCompleted?.Invoke(result);
+                return result;
             }
             catch (OperationCanceledException)
             {
@@ -256,7 +275,9 @@ public sealed class ObsService
             catch (Exception ex)
             {
                 log?.Invoke($"OBS {name}: ошибка остановки/сохранения — {ex.Message}");
-                return new ObsInstanceResult(name, false, ex.Message);
+                var result = new ObsInstanceResult(name, false, ex.Message);
+                onInstanceCompleted?.Invoke(result);
+                return result;
             }
         }));
         return results;
