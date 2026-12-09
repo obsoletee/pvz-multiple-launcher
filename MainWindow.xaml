@@ -432,6 +432,18 @@
            </LinearGradientBrush>
           </Path.Stroke>
          </Path>
+         <Canvas x:Name="LoadingRingTipCanvas" Width="280" Height="280" IsHitTestVisible="False">
+          <Ellipse x:Name="LoadingRingTip" Width="22" Height="22" Opacity="0" IsHitTestVisible="False">
+           <Ellipse.Fill>
+            <RadialGradientBrush>
+             <GradientStop Color="#FFFFFFFF" Offset="0"/>
+             <GradientStop Color="#DFFFFFFF" Offset="0.28"/>
+             <GradientStop Color="#55FFFFFF" Offset="0.58"/>
+             <GradientStop Color="#00FFFFFF" Offset="1"/>
+            </RadialGradientBrush>
+           </Ellipse.Fill>
+          </Ellipse>
+         </Canvas>
          <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="46" FontWeight="Bold" Foreground="#17191D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
         <TextBlock x:Name="LoadingLogText" Text="Ожидание действия..." FontSize="14" Foreground="#555D66" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,22,0,0" MaxWidth="620"/>
