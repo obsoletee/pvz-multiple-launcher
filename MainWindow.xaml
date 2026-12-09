@@ -226,7 +226,7 @@
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
     <Viewport3D x:Name="TileViewport" ClipToBounds="True" SnapsToDevicePixels="True">
      <Viewport3D.Camera>
-      <PerspectiveCamera Position="0,0,3.5" LookDirection="0,0,-3.5" UpDirection="0,1,0" FieldOfView="42"/>
+      <PerspectiveCamera Position="0,0,3.5" LookDirection="0,0,-3.5" UpDirection="0,1,0" FieldOfView="20"/>
      </Viewport3D.Camera>
      <ModelVisual3D><ModelVisual3D.Content><AmbientLight Color="#FFFFFFFF"/></ModelVisual3D.Content></ModelVisual3D>
      <Viewport2DVisual3D x:Name="TileVisualHost">
