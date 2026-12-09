@@ -91,7 +91,8 @@ public sealed class SandboxieService
     public async Task StopProcessesAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<string>? onSandboxCompleted = null)
     {
         ArgumentNullException.ThrowIfNull(sandboxNames);
         if (sandboxNames.Count == 0)
@@ -107,13 +108,18 @@ public sealed class SandboxieService
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        foreach (string name in targets)
+        foreach (string name in sandboxNames.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            log?.Invoke($"Sandboxie {name}: отправляем запрос на завершение всех процессов.");
-            await RunProcessAsync(_startPath, [$"/box:{name}", "/terminate"], cancellationToken);
-            log?.Invoke($"Sandboxie {name}: запрос на завершение процессов выполнен.");
+            if (existing.Contains(name))
+            {
+                log?.Invoke($"Sandboxie {name}: отправляем запрос на завершение всех процессов.");
+                await RunProcessAsync(_startPath, [$"/box:{name}", "/terminate"], cancellationToken);
+                log?.Invoke($"Sandboxie {name}: запрос на завершение процессов выполнен.");
+            }
+
+            onSandboxCompleted?.Invoke(name);
         }
 
         log?.Invoke(targets.Length == 0
