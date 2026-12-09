@@ -336,8 +336,8 @@
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartProcess_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True">
+           
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -356,8 +356,8 @@
          </Grid>
          <Grid x:Name="StopRecordingHoverArea" Grid.Row="1" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StopRecording_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True">
+           
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -375,8 +375,8 @@
          </Grid>
          <Grid x:Name="StartRecordingHoverArea" Grid.Row="2" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartRecording_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True">
+           
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -394,8 +394,8 @@
          </Grid>
          <Grid x:Name="ShutdownHoverArea" Grid.Row="3" Margin="8,7" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove" Height="144" VerticalAlignment="Center">
           <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="Shutdown_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True">
+           
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
