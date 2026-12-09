@@ -900,11 +900,9 @@ public partial class MainWindow : Window
 
         StartProcessButton.IsEnabled = !running;
         RecordingToggleButton.IsEnabled = !running;
-        RecordingToggleButton.IsEnabled = !running;
         ShutdownButton.IsEnabled = !running;
         CancelOperationButton.IsEnabled = running && !(_operationCts?.IsCancellationRequested ?? true);
         StartProcessButton.Opacity = running ? 0.52 : 1;
-        RecordingToggleButton.Opacity = running ? 0.52 : 1;
         RecordingToggleButton.Opacity = running ? 0.52 : 1;
         ShutdownButton.Opacity = running ? 0.52 : 1;
     }
