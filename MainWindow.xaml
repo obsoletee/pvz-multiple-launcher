@@ -229,7 +229,7 @@
       <Border x:Name="TileFrame" CornerRadius="14"
               Background="#171B20"
               BorderThickness="3"
-              SnapsToDevicePixels="True" Padding="1">
+              SnapsToDevicePixels="True" Padding="0">
        <Border.BorderBrush>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
          <GradientStop Color="#59636D" Offset="0"/>
@@ -242,7 +242,7 @@
         </LinearGradientBrush>
        </Border.BorderBrush>
        <Grid ClipToBounds="True">
-         <ContentPresenter Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+         <ContentPresenter Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           RecognizesAccessKey="True"/>
        </Grid>
       </Border>
