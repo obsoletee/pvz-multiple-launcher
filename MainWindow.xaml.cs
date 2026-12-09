@@ -1425,7 +1425,7 @@ public partial class MainWindow : Window
         if (button.Template.FindName("TileFrame", button) is not Border frame)
             return;
 
-        ResetCardTilt(frame);
+        ResetCardTilt(button);
         frame.BeginAnimation(Border.BorderThicknessProperty, null);
         frame.BorderThickness = new Thickness(3);
 
@@ -1589,95 +1589,35 @@ public partial class MainWindow : Window
 
     private static void UpdateCardTilt(Button button, MouseEventArgs e)
     {
-        if (button.Template.FindName("TileFrame", button) is not Border frame ||
-            button.ActualWidth <= 0 ||
-            button.ActualHeight <= 0)
+        if (button.ActualWidth <= 0 || button.ActualHeight <= 0)
             return;
 
         var point = e.GetPosition(button);
         double x = Math.Clamp((point.X / button.ActualWidth) * 2 - 1, -1, 1);
         double y = Math.Clamp((point.Y / button.ActualHeight) * 2 - 1, -1, 1);
 
-        var transform = GetCardTiltTransform(frame);
-        var scale = (ScaleTransform)transform.Children[0];
-        var skew = (SkewTransform)transform.Children[1];
+        if (button.Template.FindName("CardTiltXRotation", button) is not AxisAngleRotation3D tiltX ||
+            button.Template.FindName("CardTiltYRotation", button) is not AxisAngleRotation3D tiltY)
+            return;
 
-        // A stronger pointer-driven tilt. The transform properties must be
-        // animated on their owning child transforms, not on the TransformGroup.
-        AnimateTiltValue(skew, SkewTransform.AngleXProperty, -y * 7.5, 100);
-        AnimateTiltValue(skew, SkewTransform.AngleYProperty, x * 7.5, 100);
-        AnimateTiltValue(scale, ScaleTransform.ScaleXProperty, 1.018, 140);
-        AnimateTiltValue(scale, ScaleTransform.ScaleYProperty, 1.018, 140);
+        // Update immediately: no per-mouse-move animation or interpolation delay.
+        tiltX.Angle = -y * 10;
+        tiltY.Angle = -x * 10;
     }
 
     private static void AnimateCardTiltToRest(Button button, int durationMilliseconds)
     {
-        if (button.Template.FindName("TileFrame", button) is not Border frame)
-            return;
-
-        var transform = GetCardTiltTransform(frame);
-        var scale = (ScaleTransform)transform.Children[0];
-        var skew = (SkewTransform)transform.Children[1];
-
-        AnimateTiltValue(skew, SkewTransform.AngleXProperty, 0, durationMilliseconds);
-        AnimateTiltValue(skew, SkewTransform.AngleYProperty, 0, durationMilliseconds);
-        AnimateTiltValue(scale, ScaleTransform.ScaleXProperty, 1, durationMilliseconds);
-        AnimateTiltValue(scale, ScaleTransform.ScaleYProperty, 1, durationMilliseconds);
+        // Returning to neutral is immediate as well; pointer tracking has no lag.
+        ResetCardTilt(button);
     }
 
-    private static TransformGroup GetCardTiltTransform(Border frame)
+    private static void ResetCardTilt(Button button)
     {
-        if (frame.RenderTransform is TransformGroup existing &&
-            existing.Children.Count == 2 &&
-            existing.Children[0] is ScaleTransform &&
-            existing.Children[1] is SkewTransform)
-            return existing;
+        if (button.Template.FindName("CardTiltXRotation", button) is AxisAngleRotation3D tiltX)
+            tiltX.Angle = 0;
 
-        var group = new TransformGroup();
-        group.Children.Add(new ScaleTransform(1, 1));
-        group.Children.Add(new SkewTransform(0, 0));
-        frame.RenderTransformOrigin = new Point(0.5, 0.5);
-        frame.RenderTransform = group;
-        return group;
-    }
-
-    private static void ResetCardTilt(Border frame)
-    {
-        if (frame.RenderTransform is not TransformGroup group ||
-            group.Children.Count != 2)
-            return;
-
-        if (group.Children[0] is ScaleTransform scale)
-        {
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-            scale.ScaleX = 1;
-            scale.ScaleY = 1;
-        }
-
-        if (group.Children[1] is SkewTransform skew)
-        {
-            skew.BeginAnimation(SkewTransform.AngleXProperty, null);
-            skew.BeginAnimation(SkewTransform.AngleYProperty, null);
-            skew.AngleX = 0;
-            skew.AngleY = 0;
-        }
-    }
-
-    private static void AnimateTiltValue(
-        Animatable target,
-        DependencyProperty property,
-        double value,
-        int durationMilliseconds)
-    {
-        var animation = new DoubleAnimation
-        {
-            To = value,
-            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-
-        target.BeginAnimation(property, animation, HandoffBehavior.SnapshotAndReplace);
+        if (button.Template.FindName("CardTiltYRotation", button) is AxisAngleRotation3D tiltY)
+            tiltY.Angle = 0;
     }
 
     private static void AnimateCardVideoOpacity(
