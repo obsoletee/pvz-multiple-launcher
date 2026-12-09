@@ -767,8 +767,23 @@ public partial class MainWindow : Window
     private void SetProgress(double value)
     {
         value = Math.Clamp(value, OperationProgress.Minimum, OperationProgress.Maximum);
+        double currentValue = OperationProgress.Value;
         OperationProgress.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, null);
-        OperationProgress.Value = value;
+
+        var animation = new System.Windows.Media.Animation.DoubleAnimation
+        {
+            From = currentValue,
+            To = value,
+            Duration = TimeSpan.FromMilliseconds(Math.Clamp(Math.Abs(value - currentValue) * 18, 220, 650)),
+            EasingFunction = new System.Windows.Media.Animation.CubicEase
+            {
+                EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut
+            },
+            FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop
+        };
+        animation.Completed += (_, _) => OperationProgress.Value = value;
+        OperationProgress.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, animation);
+
         OperationProgressFill.BeginAnimation(FrameworkElement.WidthProperty, null);
         OperationProgressFill.Width = OperationProgressTrack.ActualWidth * value / 100.0;
     }
@@ -818,6 +833,21 @@ public partial class MainWindow : Window
         geometry.Freeze();
         LoadingRingProgress.Data = geometry;
 
+        if (LoadingRingTip is not null && LoadingRingTipCanvas is not null)
+        {
+            if (angle <= 0.01)
+            {
+                LoadingRingTip.Opacity = 0;
+            }
+            else
+            {
+                double tipX = centerX + radius * Math.Cos(endRadians);
+                double tipY = centerY + radius * Math.Sin(endRadians);
+                System.Windows.Controls.Canvas.SetLeft(LoadingRingTip, tipX - LoadingRingTip.Width / 2);
+                System.Windows.Controls.Canvas.SetTop(LoadingRingTip, tipY - LoadingRingTip.Height / 2);
+                LoadingRingTip.Opacity = 0.95;
+            }
+        }
     }
 
 
