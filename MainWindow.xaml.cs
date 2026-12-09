@@ -1415,7 +1415,7 @@ public partial class MainWindow : Window
             return;
 
         var targetColors = hovered
-            ? new[] { Color.FromRgb(8, 10, 12), Color.FromRgb(98, 106, 114), Color.FromRgb(32, 38, 44), Color.FromRgb(116, 124, 132), Color.FromRgb(37, 43, 49), Color.FromRgb(8, 10, 12) }
+            ? new[] { Color.FromRgb(8, 10, 12), Color.FromRgb(98, 106, 114), Color.FromRgb(32, 38, 44), Color.FromRgb(116, 124, 132), Color.FromRgb(37, 43, 49), Color.FromRgb(8, 10, 12), Color.FromRgb(8, 10, 12) }
             : new[] { Color.FromRgb(89, 99, 109), Color.FromRgb(247, 250, 252), Color.FromRgb(174, 184, 193), Color.FromRgb(255, 255, 255), Color.FromRgb(154, 165, 174), Color.FromRgb(232, 237, 241), Color.FromRgb(89, 99, 109) };
 
         if (brush.GradientStops.Count != targetColors.Length)
