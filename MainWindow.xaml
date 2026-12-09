@@ -373,7 +373,10 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
          <Grid x:Name="StartProcessHoverArea" Width="190" Height="46" Background="Transparent" Margin="0,0,10,0">
           <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="StartProcess_Click">
-           <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           <Grid ClipToBounds="True">
+            <Border Width="3" HorizontalAlignment="Left" Background="#FFFFFF" CornerRadius="2" Margin="0,10,0,10"/>
+            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           </Grid>
           </Button>
          </Grid>
          <Grid x:Name="RecordingToggleHoverArea" Width="190" Height="46" Background="Transparent" Margin="0,0,10,0">
@@ -386,7 +389,10 @@
          </Grid>
          <Grid x:Name="ShutdownHoverArea" Width="190" Height="46" Background="Transparent">
           <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="#111111" BorderThickness="0" Margin="0" Click="Shutdown_Click">
-           <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           <Grid ClipToBounds="True">
+            <Border Width="3" HorizontalAlignment="Left" Background="#FFFFFF" CornerRadius="2" Margin="0,10,0,10"/>
+            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+           </Grid>
           </Button>
          </Grid>
         </StackPanel>
