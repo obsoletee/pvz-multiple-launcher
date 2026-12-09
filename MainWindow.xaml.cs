@@ -1403,25 +1403,19 @@ public partial class MainWindow : Window
     {
         if (sender is MediaElement video)
         {
-            UpdateCardVideoClip(video);
             video.Opacity = 0;
             video.Pause();
         }
     }
 
-    private void CardVideo_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void CardContent_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (sender is MediaElement video)
-            UpdateCardVideoClip(video);
-    }
-
-    private static void UpdateCardVideoClip(MediaElement video)
-    {
-        if (video.ActualWidth <= 0 || video.ActualHeight <= 0)
+        if (sender is not Grid content || content.ActualWidth <= 0 || content.ActualHeight <= 0)
             return;
 
-        video.Clip = new RectangleGeometry(
-            new Rect(0, 0, video.ActualWidth, video.ActualHeight),
+        // Clip video, dark overlay and text through the same rounded geometry.
+        content.Clip = new RectangleGeometry(
+            new Rect(0, 0, content.ActualWidth, content.ActualHeight),
             12,
             12);
     }
