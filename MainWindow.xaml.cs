@@ -24,7 +24,7 @@ namespace PvzMultipleLauncher;
 
 public partial class MainWindow : Window
 {
-    private const int CardTransitionDurationMs = 450;
+    private const int CardTransitionDurationMs = 700;
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
     private LauncherConfig _config = new();
