@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
     private bool _isOperationRunning;
+    private bool _isRecording;
     private CancellationTokenSource? _operationCts;
     private bool _isChangingTabProgrammatically;
     private bool _isBypassingUnsavedCheck;
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
         _toastTimer.Tick += (_, _) => HideToast();
 
         LoadSettings();
+        UpdateRecordingButtonAppearance();
         AddLog("Приложение запущено.");
         AddLog($"Файл runtime-ошибок: {App.ErrorLogPath}");
     }
@@ -1122,76 +1124,36 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void StopRecording_Click(object sender, RoutedEventArgs e)
+    private void UpdateRecordingButtonAppearance()
     {
-        if (_isOperationRunning)
+        if (RecordingButtonLabel is null || RecordingAccent is null)
             return;
 
-        if (!ApplySettingsFromUi())
-        {
-            AddLog("Остановка записей отменена: проверьте настройки.");
-            return;
-        }
-
-        if (!_config.Obs.Enabled)
-        {
-            AddLog("Остановка записей невозможна: OBS отключён в настройках.");
-            return;
-        }
-
-        SetOperationRunning(true);
-        CancellationToken token = _operationCts!.Token;
-        try
-        {
-            var names = Enumerable.Range(1, _config.Game.Instances)
-                .Select(i => $"PvZ_{i}")
-                .ToArray();
-            var service = new ObsService(_config.Obs, _config.Sandboxie);
-            SetStatus("Остановка записи", "Подключение к экземплярам OBS");
-            AddLog("Подключаемся к OBS и останавливаем все активные записи...");
-            SetProgress(0);
-            var results = await service.StopAndCollectAsync(names, AddLog, token);
-            SetProgress(100);
-            int saved = results.Count(x => x.Success);
-            int errors = results.Count - saved;
-            AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
-            SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
-                $"Видео сохранено: {saved}; ошибок: {errors}");
-            MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {System.IO.Path.GetFullPath(_config.Obs.RecordingPath)}",
-                "Остановка записей OBS", MessageBoxButton.OK,
-                errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
-            AddLog("Текущий процесс прерван пользователем.");
-        }
-        catch (Exception exception)
-        {
-            AddLog($"Ошибка остановки OBS: {exception.Message}");
-            SetStatus("Ошибка", "Не удалось остановить или сохранить записи");
-            MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            SetOperationRunning(false);
-        }
+        RecordingButtonLabel.Text = _isRecording ? "ОСТАНОВИТЬ ЗАПИСЬ" : "НАЧАТЬ ЗАПИСЬ";
+        RecordingButtonLabel.Foreground = new SolidColorBrush(
+            (Color)ColorConverter.ConvertFromString(_isRecording ? "#E74C3C" : "#28B463"));
+        RecordingAccent.Background = new SolidColorBrush(
+            (Color)ColorConverter.ConvertFromString(_isRecording ? "#E74C3C" : "#28B463"));
     }
 
-    private async void StartRecording_Click(object sender, RoutedEventArgs e)
+    private async void RecordingToggle_Click(object sender, RoutedEventArgs e)
     {
         if (_isOperationRunning)
             return;
 
         if (!ApplySettingsFromUi())
         {
-            AddLog("Запуск OBS отменён: проверьте настройки.");
+            AddLog(_isRecording
+                ? "Остановка записей отменена: проверьте настройки."
+                : "Запуск OBS отменён: проверьте настройки.");
             return;
         }
 
         if (!_config.Obs.Enabled)
         {
-            AddLog("Запуск OBS отменён: OBS отключён в настройках.");
+            AddLog(_isRecording
+                ? "Остановка записей невозможна: OBS отключён в настройках."
+                : "Запуск OBS отменён: OBS отключён в настройках.");
             return;
         }
 
@@ -1203,26 +1165,63 @@ public partial class MainWindow : Window
                 .Select(i => $"PvZ_{i}")
                 .ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
-            SetProgress(0);
-            SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
-            AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
-            var results = await Task.Run(async () =>
-                await service.StartRecordingAsync(names, message =>
+
+            if (_isRecording)
+            {
+                SetStatus("Остановка записи", "Подключение к экземплярам OBS");
+                AddLog("Подключаемся к OBS и останавливаем все активные записи...");
+                SetProgress(0);
+
+                var results = await service.StopAndCollectAsync(names, AddLog, token);
+                SetProgress(100);
+                int saved = results.Count(x => x.Success);
+                int errors = results.Count - saved;
+
+                if (errors == 0)
                 {
-                    Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
-                }, token), token);
-            int started = results.Where(x => x.Success)
-                .Select(x => x.Name)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
-            int errors = names.Length - started;
-            SetProgress(100);
-            SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
-                $"Активных записей: {started}; ошибок: {errors}");
-            AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
-            MessageBox.Show($"Запись запущена: {started} из {names.Length}\nОшибок: {errors}",
-                "Запуск OBS", MessageBoxButton.OK,
-                errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                    _isRecording = false;
+                    UpdateRecordingButtonAppearance();
+                }
+
+                AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
+                SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
+                    $"Видео сохранено: {saved}; ошибок: {errors}");
+                MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {System.IO.Path.GetFullPath(_config.Obs.RecordingPath)}",
+                    "Остановка записей OBS", MessageBoxButton.OK,
+                    errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            else
+            {
+                SetProgress(0);
+                SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
+                AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
+
+                var results = await Task.Run(async () =>
+                    await service.StartRecordingAsync(names, message =>
+                    {
+                        Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
+                    }, token), token);
+
+                int started = results.Where(x => x.Success)
+                    .Select(x => x.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+                int errors = names.Length - started;
+
+                if (started > 0)
+                {
+                    _isRecording = true;
+                    UpdateRecordingButtonAppearance();
+                }
+
+                SetProgress(100);
+                SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
+                    $"Активных записей: {started}; ошибок: {errors}");
+                AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
+                MessageBox.Show($"Запись запущена: {started} из {names.Length}\nОшибок: {errors}",
+                    "Запуск OBS", MessageBoxButton.OK,
+                    errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -1232,8 +1231,10 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             SetProgress(0);
-            AddLog($"Ошибка запуска OBS: {exception.Message}");
-            SetStatus("Ошибка OBS", "Не удалось подключиться или запустить запись");
+            AddLog($"Ошибка OBS: {exception.Message}");
+            SetStatus("Ошибка OBS", _isRecording
+                ? "Не удалось остановить или сохранить записи"
+                : "Не удалось подключиться или запустить запись");
             MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
