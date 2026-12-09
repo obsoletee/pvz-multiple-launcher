@@ -846,11 +846,9 @@ public partial class MainWindow : Window
                 EndPoint = new Point(1, 0.5),
                 GradientStops = new System.Windows.Media.GradientStopCollection
                 {
-                    new(System.Windows.Media.Color.FromRgb(105, 112, 120), 0.0),
-                    new(System.Windows.Media.Color.FromRgb(150, 157, 165), 0.38),
-                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.50),
-                    new(System.Windows.Media.Color.FromRgb(150, 157, 165), 0.62),
-                    new(System.Windows.Media.Color.FromRgb(105, 112, 120), 1.0)
+                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.0),
+                    new(System.Windows.Media.Color.FromRgb(155, 161, 168), 0.48),
+                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 1.0)
                 }
             };
 
@@ -858,12 +856,21 @@ public partial class MainWindow : Window
             ringBrush.RelativeTransform = shimmer;
             LoadingRingProgress.Stroke = ringBrush;
 
+            var shimmerAnimation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+            {
+                Duration = TimeSpan.FromSeconds(3.4),
+                RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+            };
+            shimmerAnimation.KeyFrames.Add(
+                new System.Windows.Media.Animation.LinearDoubleKeyFrame(
+                    360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))));
+            shimmerAnimation.KeyFrames.Add(
+                new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(
+                    360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.4))));
+
             shimmer.BeginAnimation(
                 System.Windows.Media.RotateTransform.AngleProperty,
-                new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.8))
-                {
-                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-                });
+                shimmerAnimation);
         }
 
         var brush = new System.Windows.Media.LinearGradientBrush
