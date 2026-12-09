@@ -1388,6 +1388,12 @@ public partial class MainWindow : Window
             AddLog($"Выбрана папка записей: {dialog.FolderName}");
         }
     }
+    private void CardVideo_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is MediaElement video)
+            video.Play();
+    }
+
     private void CardVideo_MediaEnded(object sender, RoutedEventArgs e)
     {
         if (sender is MediaElement video)
