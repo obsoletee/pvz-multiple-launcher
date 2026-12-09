@@ -130,8 +130,13 @@ public sealed class ObsService
             {
                 log?.Invoke($"OBS {name}: подключаемся к уже запущенному экземпляру на порту {port}.");
                 await client.ConnectWithRetryAsync(port, password, name, log, cancellationToken, 10, 500);
+                var instanceTimer = Stopwatch.StartNew();
+                log?.Invoke($"OBS {name}: WebSocket подключён; проверяем состояние записи (поток {Environment.CurrentManagedThreadId}).");
+                var statusTimer = Stopwatch.StartNew();
                 var status = await client.CallAsync("GetRecordStatus", cancellationToken: cancellationToken);
-                if (status["outputActive"]?.GetValue<bool>() == true)
+                bool initiallyActive = status["outputActive"]?.GetValue<bool>() == true;
+                log?.Invoke($"OBS {name}: GetRecordStatus завершён за {statusTimer.ElapsedMilliseconds} мс; outputActive={initiallyActive}.");
+                if (initiallyActive)
                 {
                     log?.Invoke($"OBS {name}: запись уже активна.");
                     var result = new ObsInstanceResult(name, true, null);
@@ -141,11 +146,14 @@ public sealed class ObsService
 
                 try
                 {
+                    var startTimer = Stopwatch.StartNew();
+                    log?.Invoke($"OBS {name}: отправляем StartRecord (прошло {instanceTimer.ElapsedMilliseconds} мс с начала операции; поток {Environment.CurrentManagedThreadId}).");
                     await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
-                    log?.Invoke($"OBS {name}: команда StartRecord отправлена.");
+                    log?.Invoke($"OBS {name}: StartRecord успешно завершён за {startTimer.ElapsedMilliseconds} мс.");
                 }
                 catch (Exception qsvError) when (qsvError is not OperationCanceledException)
                 {
+                    log?.Invoke($"OBS {name}: StartRecord завершился ошибкой через {instanceTimer.ElapsedMilliseconds} мс: {qsvError.GetType().Name}: {qsvError.Message}");
                     var encoder = await client.CallAsync("GetProfileParameter", new
                     {
                         parameterCategory = "SimpleOutput",
@@ -163,23 +171,30 @@ public sealed class ObsService
                         parameterName = "RecEncoder",
                         parameterValue = "x264"
                     }, cancellationToken);
+                    var retryTimer = Stopwatch.StartNew();
+                    log?.Invoke($"OBS {name}: повторно отправляем StartRecord с x264.");
                     await client.CallAsync("StartRecord", cancellationToken: cancellationToken);
-                    log?.Invoke($"OBS {name}: запись запущена на резервном кодировщике x264.");
+                    log?.Invoke($"OBS {name}: повторный StartRecord с x264 завершён за {retryTimer.ElapsedMilliseconds} мс.");
                 }
 
                 for (int attempt = 1; attempt <= 30; attempt++)
                 {
                     await Task.Delay(1000, cancellationToken);
+                    statusTimer.Restart();
                     status = await client.CallAsync("GetRecordStatus", cancellationToken: cancellationToken);
-                    if (status["outputActive"]?.GetValue<bool>() == true)
+                    bool outputActive = status["outputActive"]?.GetValue<bool>() == true;
+                    if (attempt == 1 || attempt % 5 == 0 || outputActive)
+                        log?.Invoke($"OBS {name}: проверка записи {attempt}/30 — outputActive={outputActive}, ответ API {statusTimer.ElapsedMilliseconds} мс, всего {instanceTimer.ElapsedMilliseconds} мс.");
+                    if (outputActive)
                     {
-                        log?.Invoke($"OBS {name}: запись подтверждена.");
+                        log?.Invoke($"OBS {name}: запись подтверждена за {instanceTimer.ElapsedMilliseconds} мс.");
                         var inactiveResult = new ObsInstanceResult(name, true, null);
                         onInstanceCompleted?.Invoke(inactiveResult);
                         return inactiveResult;
                     }
                 }
 
+                log?.Invoke($"OBS {name}: тайм-аут подтверждения записи; общее время операции {instanceTimer.ElapsedMilliseconds} мс.");
                 throw new TimeoutException("OBS не подтвердил запуск записи за 30 секунд.");
             }
             catch (OperationCanceledException)
