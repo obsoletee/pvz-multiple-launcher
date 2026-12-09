@@ -25,6 +25,10 @@ public partial class MainWindow : Window
 {
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
+    private readonly DispatcherTimer _loadingDotsTimer;
+    private int _loadingDotCount;
+    private int _progressTotalSteps;
+    private int _progressCompletedSteps;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
@@ -46,6 +50,13 @@ public partial class MainWindow : Window
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _toastTimer.Tick += (_, _) => HideToast();
+
+        _loadingDotsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _loadingDotsTimer.Tick += (_, _) =>
+        {
+            _loadingDotCount = _loadingDotCount % 3 + 1;
+            LoadingDotsText.Text = new string('.', _loadingDotCount);
+        };
 
         LoadSettings();
         UpdateRecordingButtonAppearance();
@@ -755,6 +766,30 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BeginProgress(int totalSteps)
+    {
+        _progressTotalSteps = Math.Max(1, totalSteps);
+        _progressCompletedSteps = 0;
+        SetProgress(0);
+    }
+
+    private void AdvanceProgress()
+    {
+        if (_progressTotalSteps <= 0)
+            return;
+
+        _progressCompletedSteps = Math.Min(_progressCompletedSteps + 1, _progressTotalSteps);
+        SetProgress(100.0 * _progressCompletedSteps / _progressTotalSteps);
+    }
+
+    private void AdvanceProgressFromAnyThread()
+    {
+        if (Dispatcher.CheckAccess())
+            AdvanceProgress();
+        else
+            Dispatcher.BeginInvoke(new Action(AdvanceProgress));
+    }
+
     private void SetStatus(string status, string stage)
     {
         if (_isOperationRunning)
@@ -885,9 +920,19 @@ public partial class MainWindow : Window
 
         if (running)
         {
+            _loadingDotCount = 0;
+            LoadingDotsText.Text = string.Empty;
+            _loadingDotsTimer.Start();
             OperationProgress.BeginAnimation(RangeBase.ValueProperty, null);
             OperationProgress.Value = 0;
             UpdateLoadingRing(0);
+        }
+        else
+        {
+            _loadingDotsTimer.Stop();
+            LoadingDotsText.Text = string.Empty;
+            _progressTotalSteps = 0;
+            _progressCompletedSteps = 0;
         }
 
         if (OperationProgressFill.Background is System.Windows.Media.LinearGradientBrush brush &&
@@ -998,12 +1043,13 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        BeginProgress(4 + _config.Game.Instances +
+            (_config.Cheats.Enabled ? 1 + _config.Game.Instances : 0) +
+            (_config.Obs.Enabled ? _config.Game.Instances : 0));
         CancellationToken token = _operationCts!.Token;
         AddLog("Запрошена подготовка песочниц Sandboxie.");
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
-        SetProgress(2);
         AddLog("Инициализация конфигурации и проверка доступности Sandboxie.");
-        SetProgress(5);
 
         try
         {
@@ -1011,28 +1057,27 @@ public partial class MainWindow : Window
             AddLog("Проверка установки Sandboxie Plus...");
             await sandboxieService.CheckInstallationAsync(token);
             AddLog("Sandboxie отвечает. Проверяем службу и доступность API.");
-            SetProgress(12);
+            AdvanceProgress();
             AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
-            SetProgress(16);
 
             AddLog("Отправлен запрос списка существующих песочниц.");
-            SetProgress(20);
             var existingBoxes = await sandboxieService.QueryBoxesAsync(token);
+            AdvanceProgress();
             AddLog(existingBoxes.Count == 0
                 ? "Существующие песочницы не обнаружены."
                 : $"Найдено песочниц: {existingBoxes.Count}. " + string.Join(", ", existingBoxes));
 
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
             AddLog($"Проверяем и при необходимости создаём {_config.Game.Instances} песочниц.");
-            SetProgress(22);
             var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances, token);
+            AdvanceProgress();
             AddLog("Список песочниц сформирован. Проверяем пути запуска.");
-            SetProgress(30);
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
 
             var gameService = new GameService(_config.Game, _config.Sandboxie);
             AddLog($"Проверка файла игры: {_config.Game.Executable}");
             await gameService.ValidateGameAsync();
+            AdvanceProgress();
 
             SetStatus("Запуск игры", $"Запуск экземпляров: {sandboxes.Count}");
             AddLog("Начинаем последовательный запуск Plants vs. Zombies...");
@@ -1045,7 +1090,7 @@ public partial class MainWindow : Window
                         ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                         : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                    SetProgress(30 + (30.0 * (result.Index - 0.35) / sandboxes.Count));
+                    AdvanceProgress();
                 },
                 token
             );
@@ -1061,8 +1106,8 @@ public partial class MainWindow : Window
 
                 AddLog($"Проверка файла чита: {_config.Cheats.Executable}");
                 await cheatService.ValidateCheatAsync();
+                AdvanceProgress();
 
-                SetProgress(60);
                 SetStatus("Запуск читов", $"Запуск читов: {sandboxes.Count}");
                 AddLog("Начинаем последовательный запуск читов...");
 
@@ -1074,7 +1119,7 @@ public partial class MainWindow : Window
                             ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                             : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                        SetProgress(60 + (20.0 * (result.Index - 0.35) / sandboxes.Count));
+                        AdvanceProgress();
                     },
                     token
                 );
@@ -1088,7 +1133,6 @@ public partial class MainWindow : Window
             }
             else
             {
-                SetProgress(80);
                 AddLog("Запуск читов отключён в настройках.");
             }
 
@@ -1097,10 +1141,10 @@ public partial class MainWindow : Window
                 if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
                     throw new InvalidOperationException("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
                 var obsService = new ObsService(_config.Obs, _config.Sandboxie);
-                SetProgress(80);
                 SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
                 AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
-                var obsResults = await obsService.PrepareAsync(sandboxes, AddLog, token);
+                var obsResults = await obsService.PrepareAsync(
+                    sandboxes, AddLog, token, _ => AdvanceProgressFromAnyThread());
                 int obsReady = obsResults.Count(x => x.Success);
                 AddLog($"Подготовка OBS завершена: готово {obsReady} из {sandboxes.Count}.");
                 if (obsReady != sandboxes.Count)
@@ -1196,6 +1240,7 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        BeginProgress(_config.Game.Instances);
         CancellationToken token = _operationCts!.Token;
         try
         {
@@ -1208,9 +1253,8 @@ public partial class MainWindow : Window
             {
                 SetStatus("Остановка записи", "Подключение к экземплярам OBS");
                 AddLog("Подключаемся к OBS и останавливаем все активные записи...");
-                SetProgress(0);
-
-                var results = await service.StopAndCollectAsync(names, AddLog, token);
+                var results = await service.StopAndCollectAsync(
+                    names, AddLog, token, _ => AdvanceProgressFromAnyThread());
                 SetProgress(100);
                 int saved = results.Count(x => x.Success);
                 int errors = results.Count - saved;
@@ -1230,7 +1274,6 @@ public partial class MainWindow : Window
             }
             else
             {
-                SetProgress(0);
                 SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
                 AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
 
@@ -1238,7 +1281,7 @@ public partial class MainWindow : Window
                     await service.StartRecordingAsync(names, message =>
                     {
                         Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
-                    }, token), token);
+                    }, token, _ => AdvanceProgressFromAnyThread()), token);
 
                 int started = results.Where(x => x.Success)
                     .Select(x => x.Name)
@@ -1293,6 +1336,7 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        BeginProgress(_config.Game.Instances * (_config.Obs.Enabled ? 2 : 1));
         CancellationToken token = _operationCts!.Token;
         try
         {
@@ -1308,7 +1352,8 @@ public partial class MainWindow : Window
             {
                 var obsService = new ObsService(_config.Obs, _config.Sandboxie);
                 AddLog("Проверяем записи OBS: активные записи будут остановлены, видео сохранены.");
-                var recordingResults = await obsService.StopActiveAndCollectAsync(names, AddLog, token);
+                var recordingResults = await obsService.StopActiveAndCollectAsync(
+                    names, AddLog, token, _ => AdvanceProgressFromAnyThread());
                 var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
 
                 if (recordingErrors.Length > 0)
@@ -1330,7 +1375,7 @@ public partial class MainWindow : Window
             SetStatus("Завершение", "Остановка игры, читов и OBS");
             var sandboxieService = new SandboxieService(_config.Sandboxie);
             await sandboxieService.CheckInstallationAsync(token);
-            await sandboxieService.StopProcessesAsync(names, AddLog, token);
+            await sandboxieService.StopProcessesAsync(names, AddLog, token, _ => AdvanceProgressFromAnyThread());
 
             SetProgress(100);
             SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
