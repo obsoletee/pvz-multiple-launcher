@@ -1429,10 +1429,8 @@ public partial class MainWindow : Window
 
     private void PauseAllCardVideos()
     {
-        StartProcessButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
-        StopRecordingButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
-        StartRecordingButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
-        ShutdownButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
+        foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
+            GetCardVideo(button)?.Pause();
     }
 
     private void ResumeHoveredCardVideo()
@@ -1461,7 +1459,6 @@ public partial class MainWindow : Window
 
         if (WindowState != WindowState.Minimized &&
             IsActive &&
-            video.IsMouseOver == false &&
             FindVisualParent<Button>(video)?.IsMouseOver == true)
         {
             video.Play();
