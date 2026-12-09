@@ -359,13 +359,15 @@
       <Grid Grid.RowSpan="2" IsHitTestVisible="False" ClipToBounds="True">
        <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Canvas x:Name="StartParticleCanvas" Width="1100" Height="650" Loaded="StartParticleCanvas_Loaded" ClipToBounds="True">
-         <Canvas x:Name="StartWireframeMain" Width="1100" Height="650" RenderTransformOrigin="0.5,0.5" Opacity="0.24">
-          <Path Data="M 550,55 L 730,145 L 835,310 L 730,475 L 550,585 L 370,475 L 265,310 L 370,145 Z M 550,55 L 550,245 L 730,145 M 550,55 L 370,145 M 730,145 L 660,310 L 835,310 M 835,310 L 660,410 L 730,475 M 730,475 L 550,410 L 550,585 M 550,585 L 390,410 L 370,475 M 370,475 L 440,310 L 265,310 M 265,310 L 440,210 L 370,145 M 370,145 L 550,245 L 730,145 M 550,245 L 660,310 L 550,410 L 440,310 Z M 440,210 L 550,245 L 660,210 M 660,210 L 730,145 M 660,210 L 660,310 M 660,310 L 660,410 M 660,410 L 550,410 L 440,410 M 440,410 L 440,310 M 440,310 L 440,210 M 440,210 L 370,145 M 550,245 L 550,410 M 550,245 L 550,55 M 550,410 L 550,585 M 440,310 L 265,310 M 660,310 L 835,310" Stroke="#87919C" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent"/>
-          <Path Data="M 550,55 L 660,210 L 835,310 L 660,410 L 550,585 L 440,410 L 265,310 L 440,210 Z M 370,145 L 550,245 L 730,145 M 370,475 L 550,410 L 730,475" Stroke="#A0A8B1" StrokeThickness="1.1" StrokeLineJoin="Round" Fill="Transparent" Opacity="0.65"/>
-          <Ellipse Canvas.Left="542" Canvas.Top="47" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
-          <Ellipse Canvas.Left="827" Canvas.Top="302" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
-          <Ellipse Canvas.Left="542" Canvas.Top="577" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
-          <Ellipse Canvas.Left="257" Canvas.Top="302" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
+         <Canvas x:Name="StartWireframeMain" Width="1100" Height="650" RenderTransformOrigin="0.5,0.5" Opacity="0.13">
+          <Ellipse Canvas.Left="400" Canvas.Top="230" Width="300" Height="190" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="300" Canvas.Top="170" Width="500" Height="310" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="200" Canvas.Top="110" Width="700" Height="430" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="100" Canvas.Top="50" Width="900" Height="550" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="0" Canvas.Top="-10" Width="1100" Height="670" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="-100" Canvas.Top="-70" Width="1300" Height="790" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Ellipse Canvas.Left="-200" Canvas.Top="-130" Width="1500" Height="910" Stroke="#A0A8B1" StrokeThickness="1" Fill="Transparent"/>
+          <Path Data="M 550,325 L 1310,325 M 550,325 L 1295,415 M 550,325 L 1252,501 M 550,325 L 1182,581 M 550,325 L 1087,650 M 550,325 L 972,707 M 550,325 L 841,750 M 550,325 L 698,776 M 550,325 L 550,785 M 550,325 L 402,776 M 550,325 L 259,750 M 550,325 L 128,707 M 550,325 L 13,650 M 550,325 L -82,581 M 550,325 L -152,501 M 550,325 L -195,415 M 550,325 L -210,325 M 550,325 L -195,235 M 550,325 L -152,149 M 550,325 L -82,69 M 550,325 L 13,0 M 550,325 L 128,-57 M 550,325 L 259,-100 M 550,325 L 402,-126 M 550,325 L 550,-135 M 550,325 L 698,-126 M 550,325 L 841,-100 M 550,325 L 972,-57 M 550,325 L 1087,0 M 550,325 L 1182,69 M 550,325 L 1252,149 M 550,325 L 1295,235" Stroke="#A0A8B1" StrokeThickness="1" StrokeLineJoin="Round" Fill="Transparent"/>
          </Canvas>
         </Canvas>
        </Viewbox>
