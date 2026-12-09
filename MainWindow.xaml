@@ -270,7 +270,7 @@
      <TabItem Header="СТАРТ">
      <Grid Margin="0" ClipToBounds="True">
       <Grid x:Name="StartNormalView" Opacity="1">
-       <Grid Margin="64" MaxWidth="1160" MaxHeight="700" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+       <Grid Width="900" Height="520" HorizontalAlignment="Center" VerticalAlignment="Center">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
          <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="#252B32" BorderBrush="#737F8C" Margin="14" Click="StartProcess_Click">
@@ -280,7 +280,7 @@
            
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
                         
-            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#AEB7C0" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
@@ -291,7 +291,7 @@
            
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
                         
-            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="STOP  /  SAVE  /  COLLECT" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
@@ -302,7 +302,7 @@
            
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
                         
-            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="OBS STUDIO  /  REC" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
@@ -313,7 +313,7 @@
            
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
                         
-            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="STOP ALL  /  SANDBOXIE" FontSize="10" Foreground="#B8BEC4" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
