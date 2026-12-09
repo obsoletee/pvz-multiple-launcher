@@ -1408,6 +1408,40 @@ public partial class MainWindow : Window
         }
     }
 
+    private static void AnimateCardFrame(Button button, bool hovered, int durationMilliseconds)
+    {
+        if (button.Template.FindName("TileFrame", button) is not Border frame ||
+            frame.BorderBrush is not LinearGradientBrush brush)
+            return;
+
+        var targetColors = hovered
+            ? new[] { Color.FromRgb(8, 10, 12), Color.FromRgb(98, 106, 114), Color.FromRgb(32, 38, 44), Color.FromRgb(116, 124, 132), Color.FromRgb(37, 43, 49), Color.FromRgb(8, 10, 12) }
+            : new[] { Color.FromRgb(89, 99, 109), Color.FromRgb(247, 250, 252), Color.FromRgb(174, 184, 193), Color.FromRgb(255, 255, 255), Color.FromRgb(154, 165, 174), Color.FromRgb(232, 237, 241), Color.FromRgb(89, 99, 109) };
+
+        if (brush.GradientStops.Count != targetColors.Length)
+            return;
+
+        for (var i = 0; i < targetColors.Length; i++)
+        {
+            var stopIndex = i;
+            var animation = new ColorAnimation
+            {
+                To = targetColors[i],
+                Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            brush.GradientStops[stopIndex].BeginAnimation(GradientStop.ColorProperty, animation, HandoffBehavior.SnapshotAndReplace);
+        }
+
+        var thicknessAnimation = new ThicknessAnimation
+        {
+            To = hovered ? new Thickness(4) : new Thickness(3),
+            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        frame.BeginAnimation(Border.BorderThicknessProperty, thicknessAnimation, HandoffBehavior.SnapshotAndReplace);
+    }
+
     private void Card_MouseEnter(object sender, MouseEventArgs e)
     {
         if (sender is not Button button ||
@@ -1416,6 +1450,7 @@ public partial class MainWindow : Window
             return;
 
         CancelCardVideoStop(button);
+        AnimateCardFrame(button, true, 400);
 
         var video = GetCardVideo(button);
         if (video is null)
@@ -1449,6 +1484,8 @@ public partial class MainWindow : Window
                 WindowState == WindowState.Minimized ||
                 !IsActive)
                 return;
+
+            AnimateCardFrame(button, false, 450);
 
             var video = GetCardVideo(button);
             if (video is null)
@@ -1538,6 +1575,7 @@ public partial class MainWindow : Window
 
             if (GetCardVideo(button) is { } video)
             {
+                AnimateCardFrame(button, true, 400);
                 video.Play();
                 AnimateCardVideoOpacity(video, 0.88, 400);
             }
