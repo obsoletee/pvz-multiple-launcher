@@ -25,6 +25,7 @@ public partial class MainWindow : Window
 {
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
+    private readonly Dictionary<Button, DispatcherTimer> _cardVideoStopTimers = new();
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
@@ -1401,20 +1402,92 @@ public partial class MainWindow : Window
     private void CardVideo_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is MediaElement video)
+        {
+            video.Opacity = 0;
             video.Pause();
+        }
     }
 
     private void Card_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (WindowState == WindowState.Minimized || !IsActive)
+        if (sender is not Button button ||
+            WindowState == WindowState.Minimized ||
+            !IsActive)
             return;
 
-        GetCardVideo(sender)?.Play();
+        CancelCardVideoStop(button);
+
+        var video = GetCardVideo(button);
+        if (video is null)
+            return;
+
+        video.Play();
+        AnimateCardVideoOpacity(video, 0.88, 400);
     }
 
     private void Card_MouseLeave(object sender, MouseEventArgs e)
     {
-        GetCardVideo(sender)?.Pause();
+        if (sender is not Button button)
+            return;
+
+        var timer = GetCardVideoStopTimer(button);
+        timer.Stop();
+        timer.Start();
+    }
+
+    private DispatcherTimer GetCardVideoStopTimer(Button button)
+    {
+        if (_cardVideoStopTimers.TryGetValue(button, out var existingTimer))
+            return existingTimer;
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+
+            if (button.IsMouseOver ||
+                WindowState == WindowState.Minimized ||
+                !IsActive)
+                return;
+
+            var video = GetCardVideo(button);
+            if (video is null)
+                return;
+
+            AnimateCardVideoOpacity(video, 0, 450, () =>
+            {
+                if (!button.IsMouseOver && !timer.IsEnabled)
+                    video.Pause();
+            });
+        };
+
+        _cardVideoStopTimers[button] = timer;
+        return timer;
+    }
+
+    private void CancelCardVideoStop(Button button)
+    {
+        if (_cardVideoStopTimers.TryGetValue(button, out var timer))
+            timer.Stop();
+    }
+
+    private static void AnimateCardVideoOpacity(
+        MediaElement video,
+        double targetOpacity,
+        int durationMilliseconds,
+        Action? completed = null)
+    {
+        var animation = new DoubleAnimation
+        {
+            To = targetOpacity,
+            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        if (completed is not null)
+            animation.Completed += (_, _) => completed();
+
+        video.BeginAnimation(UIElement.OpacityProperty, animation, HandoffBehavior.SnapshotAndReplace);
     }
 
     private void MainWindow_StateChanged(object? sender, EventArgs e)
@@ -1422,6 +1495,16 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Minimized)
         {
             PauseAllCardVideos();
+            foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
+            {
+                CancelCardVideoStop(button);
+                if (GetCardVideo(button) is { } video)
+                {
+                    video.BeginAnimation(UIElement.OpacityProperty, null);
+                    video.Opacity = 0;
+                }
+            }
+
             return;
         }
 
@@ -1448,11 +1531,18 @@ public partial class MainWindow : Window
 
         foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
         {
-            if (button.IsMouseOver)
+            if (!button.IsMouseOver)
+                continue;
+
+            CancelCardVideoStop(button);
+
+            if (GetCardVideo(button) is { } video)
             {
-                GetCardVideo(button)?.Play();
-                break;
+                video.Play();
+                AnimateCardVideoOpacity(video, 0.88, 400);
             }
+
+            break;
         }
     }
 
@@ -1463,12 +1553,14 @@ public partial class MainWindow : Window
 
         video.Position = TimeSpan.Zero;
 
-        if (WindowState != WindowState.Minimized &&
-            IsActive &&
-            FindVisualParent<Button>(video)?.IsMouseOver == true)
-        {
+        var button = FindVisualParent<Button>(video);
+        bool shouldContinue =
+            button is not null &&
+            (button.IsMouseOver ||
+             (_cardVideoStopTimers.TryGetValue(button, out var timer) && timer.IsEnabled));
+
+        if (WindowState != WindowState.Minimized && IsActive && shouldContinue)
             video.Play();
-        }
     }
 
     private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
