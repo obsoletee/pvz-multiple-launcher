@@ -846,31 +846,18 @@ public partial class MainWindow : Window
                 EndPoint = new Point(1, 0.5),
                 GradientStops = new System.Windows.Media.GradientStopCollection
                 {
-                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.0),
-                    new(System.Windows.Media.Color.FromRgb(155, 161, 168), 0.48),
+                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 0.0),
+                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 0.40),
+                    new(System.Windows.Media.Color.FromRgb(155, 161, 168), 0.47),
+                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.50),
+                    new(System.Windows.Media.Color.FromRgb(155, 161, 168), 0.53),
+                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 0.60),
                     new(System.Windows.Media.Color.FromRgb(28, 32, 37), 1.0)
                 }
             };
 
-            var shimmer = new System.Windows.Media.RotateTransform(0, 0.5, 0.5);
-            ringBrush.RelativeTransform = shimmer;
+            ringBrush.RelativeTransform = new System.Windows.Media.RotateTransform(0, 0.5, 0.5);
             LoadingRingProgress.Stroke = ringBrush;
-
-            var shimmerAnimation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
-            {
-                Duration = TimeSpan.FromSeconds(3.4),
-                RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
-            };
-            shimmerAnimation.KeyFrames.Add(
-                new System.Windows.Media.Animation.LinearDoubleKeyFrame(
-                    360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))));
-            shimmerAnimation.KeyFrames.Add(
-                new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(
-                    360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.4))));
-
-            shimmer.BeginAnimation(
-                System.Windows.Media.RotateTransform.AngleProperty,
-                shimmerAnimation);
         }
 
         var brush = new System.Windows.Media.LinearGradientBrush
@@ -931,6 +918,32 @@ public partial class MainWindow : Window
         LoadingLogText.Text = running
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
+
+        if (LoadingRingProgress?.Stroke is System.Windows.Media.LinearGradientBrush ringBrush &&
+            ringBrush.RelativeTransform is System.Windows.Media.RotateTransform shimmer)
+        {
+            shimmer.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
+            shimmer.Angle = 0;
+
+            if (running)
+            {
+                var shimmerAnimation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+                {
+                    Duration = TimeSpan.FromSeconds(3.4),
+                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+                };
+                shimmerAnimation.KeyFrames.Add(
+                    new System.Windows.Media.Animation.LinearDoubleKeyFrame(
+                        360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))));
+                shimmerAnimation.KeyFrames.Add(
+                    new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(
+                        360, System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.4))));
+
+                shimmer.BeginAnimation(
+                    System.Windows.Media.RotateTransform.AngleProperty,
+                    shimmerAnimation);
+            }
+        }
 
         if (running)
         {
