@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        StateChanged += MainWindow_StateChanged;
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -1388,19 +1389,98 @@ public partial class MainWindow : Window
             AddLog($"Выбрана папка записей: {dialog.FolderName}");
         }
     }
+    private static MediaElement? GetCardVideo(object? sender)
+    {
+        if (sender is Button button && button.Content is Grid grid)
+            return grid.Children.OfType<MediaElement>().FirstOrDefault();
+
+        return null;
+    }
+
     private void CardVideo_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is MediaElement video)
-            video.Play();
+            video.Pause();
+    }
+
+    private void Card_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (WindowState == WindowState.Minimized || !IsActive)
+            return;
+
+        GetCardVideo(sender)?.Play();
+    }
+
+    private void Card_MouseLeave(object sender, MouseEventArgs e)
+    {
+        GetCardVideo(sender)?.Pause();
+    }
+
+    private void MainWindow_StateChanged(object? sender, EventArgs e)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            PauseAllCardVideos();
+            return;
+        }
+
+        ResumeHoveredCardVideo();
+    }
+
+    private void PauseAllCardVideos()
+    {
+        StartProcessButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
+        StopRecordingButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
+        StartRecordingButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
+        ShutdownButton.Content.AsGrid()?.Children.OfType<MediaElement>().FirstOrDefault()?.Pause();
+    }
+
+    private void ResumeHoveredCardVideo()
+    {
+        if (WindowState == WindowState.Minimized || !IsActive)
+            return;
+
+        PauseAllCardVideos();
+
+        foreach (var button in new[] { StartProcessButton, StopRecordingButton, StartRecordingButton, ShutdownButton })
+        {
+            if (button.IsMouseOver)
+            {
+                GetCardVideo(button)?.Play();
+                break;
+            }
+        }
     }
 
     private void CardVideo_MediaEnded(object sender, RoutedEventArgs e)
     {
-        if (sender is MediaElement video)
+        if (sender is not MediaElement video)
+            return;
+
+        video.Position = TimeSpan.Zero;
+
+        if (WindowState != WindowState.Minimized &&
+            IsActive &&
+            video.IsMouseOver == false &&
+            FindVisualParent<Button>(video)?.IsMouseOver == true)
         {
-            video.Position = TimeSpan.Zero;
             video.Play();
         }
+    }
+
+    private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
+    {
+        var parent = VisualTreeHelper.GetParent(child);
+
+        while (parent is not null)
+        {
+            if (parent is T target)
+                return target;
+
+            parent = VisualTreeHelper.GetParent(parent);
+        }
+
+        return null;
     }
 
 }
