@@ -417,7 +417,7 @@
         </Grid>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,22,0,0">
          <TextBlock x:Name="LoadingLogText" Text="Ожидание действия..." FontSize="14" Foreground="#555D66" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="620"/>
-         <TextBlock x:Name="LoadingDotsText" FontSize="14" Foreground="#555D66" Margin="3,0,0,0" VerticalAlignment="Center"/>
+         <TextBlock x:Name="LoadingDotsText" FontSize="14" Foreground="#555D66" Margin="0" VerticalAlignment="Center"/>
         </StackPanel>
         <Button x:Name="CancelOperationButton" Content="Прервать процесс" Click="CancelOperation_Click" Style="{StaticResource SecondaryDialogButton}" Foreground="#555D66" BorderBrush="#B8BEC4" Padding="18,9" Margin="0,18,0,0" HorizontalAlignment="Center" Visibility="Collapsed" IsEnabled="False"/>
        </StackPanel>
