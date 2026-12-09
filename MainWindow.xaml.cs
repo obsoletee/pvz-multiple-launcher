@@ -842,16 +842,8 @@ public partial class MainWindow : Window
     {
         if (LoadingRingProgress is not null)
         {
-            LoadingRingProgress.Stroke = new System.Windows.Media.LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(1, 1),
-                GradientStops = new System.Windows.Media.GradientStopCollection
-                {
-                    new(System.Windows.Media.Color.FromRgb(255, 255, 255), 0.0),
-                    new(System.Windows.Media.Color.FromRgb(28, 32, 37), 1.0)
-                }
-            };
+            LoadingRingProgress.Stroke = new SolidColorBrush(
+                System.Windows.Media.Color.FromRgb(12, 12, 12));
         }
 
         if (LoadingRingShimmer is not null)
