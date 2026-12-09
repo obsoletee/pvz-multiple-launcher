@@ -356,6 +356,20 @@
        <RowDefinition Height="Auto"/>
        <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
+      <Grid Grid.RowSpan="2" IsHitTestVisible="False" ClipToBounds="True">
+       <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Canvas x:Name="StartParticleCanvas" Width="1100" Height="650" Loaded="StartParticleCanvas_Loaded" ClipToBounds="True">
+         <Canvas x:Name="StartWireframeMain" Width="1100" Height="650" RenderTransformOrigin="0.5,0.5" Opacity="0.24">
+          <Path Data="M 550,55 L 730,145 L 835,310 L 730,475 L 550,585 L 370,475 L 265,310 L 370,145 Z M 550,55 L 550,245 L 730,145 M 550,55 L 370,145 M 730,145 L 660,310 L 835,310 M 835,310 L 660,410 L 730,475 M 730,475 L 550,410 L 550,585 M 550,585 L 390,410 L 370,475 M 370,475 L 440,310 L 265,310 M 265,310 L 440,210 L 370,145 M 370,145 L 550,245 L 730,145 M 550,245 L 660,310 L 550,410 L 440,310 Z M 440,210 L 550,245 L 660,210 M 660,210 L 730,145 M 660,210 L 660,310 M 660,310 L 660,410 M 660,410 L 550,410 L 440,410 M 440,410 L 440,310 M 440,310 L 440,210 M 440,210 L 370,145 M 550,245 L 550,410 M 550,245 L 550,55 M 550,410 L 550,585 M 440,310 L 265,310 M 660,310 L 835,310" Stroke="#87919C" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent"/>
+          <Path Data="M 550,55 L 660,210 L 835,310 L 660,410 L 550,585 L 440,410 L 265,310 L 440,210 Z M 370,145 L 550,245 L 730,145 M 370,475 L 550,410 L 730,475" Stroke="#A0A8B1" StrokeThickness="1.1" StrokeLineJoin="Round" Fill="Transparent" Opacity="0.65"/>
+          <Ellipse Canvas.Left="542" Canvas.Top="47" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
+          <Ellipse Canvas.Left="827" Canvas.Top="302" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
+          <Ellipse Canvas.Left="542" Canvas.Top="577" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
+          <Ellipse Canvas.Left="257" Canvas.Top="302" Width="16" Height="16" Stroke="#87919C" StrokeThickness="1.2" Fill="#18FFFFFF"/>
+         </Canvas>
+        </Canvas>
+       </Viewbox>
+      </Grid>
       <Grid x:Name="StartNormalView" Grid.Row="0" Opacity="1">
        <Border Background="#F1F1EF" BorderBrush="#DAD9D5" BorderThickness="1" CornerRadius="12"
                Padding="14" Margin="24,18,24,0" HorizontalAlignment="Center">
@@ -381,7 +395,7 @@
         </StackPanel>
        </Border>
       </Grid>
-      <Grid x:Name="StartLoadingView" Grid.Row="1" Visibility="Visible" Opacity="1" Background="#FFFEFC">
+      <Grid x:Name="StartLoadingView" Grid.Row="1" Visibility="Visible" Opacity="1" Background="Transparent">
        <StackPanel Width="620" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Grid Width="220" Height="220" HorizontalAlignment="Center">
          <Ellipse Stroke="#E2E0DA" StrokeThickness="11"/>
