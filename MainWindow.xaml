@@ -347,7 +347,6 @@
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <StackPanel.Effect><DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2" Opacity="0.95"/></StackPanel.Effect>
             <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
-            <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -367,7 +366,6 @@
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
-            <TextBlock Text="STOP  /  SAVE  /  COLLECT" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -387,7 +385,6 @@
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
-            <TextBlock Text="OBS STUDIO  /  REC" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -407,7 +404,6 @@
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
-            <TextBlock Text="STOP ALL  /  SANDBOXIE" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
