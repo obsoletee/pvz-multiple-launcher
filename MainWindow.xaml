@@ -231,7 +231,7 @@
               BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}"
               SnapsToDevicePixels="True">
-       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+       <ContentPresenter Margin="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                          RecognizesAccessKey="True"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -275,8 +275,8 @@
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
          <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#737F8C" Margin=" 54,39 " Click="StartProcess_Click">
           <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border Background="#55000000" IsHitTestVisible="False"/>
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.52" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+           <Border Background="#99000000" IsHitTestVisible="False" CornerRadius="11" Margin="0"/>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
             <TextBlock Text="SANDBOXIE  /  PvZ  /  OBS" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
@@ -285,8 +285,8 @@
          </Button>
          <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#92979D" Margin=" 54,39 " Click="StopRecording_Click">
           <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border Background="#55000000" IsHitTestVisible="False"/>
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.52" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+           <Border Background="#99000000" IsHitTestVisible="False" CornerRadius="11" Margin="0"/>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
             <TextBlock Text="STOP  /  SAVE  /  COLLECT" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
@@ -295,8 +295,8 @@
          </Button>
          <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#858D94" Margin=" 54,39 " Click="StartRecording_Click">
           <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border Background="#55000000" IsHitTestVisible="False"/>
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.52" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+           <Border Background="#99000000" IsHitTestVisible="False" CornerRadius="11" Margin="0"/>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
             <TextBlock Text="OBS STUDIO  /  REC" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
@@ -305,8 +305,8 @@
          </Button>
          <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#777F87" Margin=" 54,39 " Click="Shutdown_Click">
           <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border Background="#55000000" IsHitTestVisible="False"/>
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0.52" ClipToBounds="True" Clip="M 12,0 H 452 Q 464,0 464,12 V 242 Q 464,254 452,254 H 12 Q 0,254 0,242 V 12 Q 0,0 12,0 Z" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+           <Border Background="#99000000" IsHitTestVisible="False" CornerRadius="11" Margin="0"/>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center"/>
             <TextBlock Text="STOP ALL  /  SANDBOXIE" FontSize="10" Foreground="#E0E5EA" Margin="0,12,0,0" HorizontalAlignment="Center"/>
