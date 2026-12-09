@@ -1408,6 +1408,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CardViewportHost_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is not Grid host || host.ActualWidth <= 0 || host.ActualHeight <= 0)
+            return;
+
+        // Keep the entire 3D card surface clipped to the same rounded shape as its frame.
+        host.Clip = new RectangleGeometry(
+            new Rect(0, 0, host.ActualWidth, host.ActualHeight),
+            14,
+            14);
+    }
+
     private void CardContent_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (sender is not Grid content || content.ActualWidth <= 0 || content.ActualHeight <= 0)
