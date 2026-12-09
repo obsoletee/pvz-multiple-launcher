@@ -1425,6 +1425,7 @@ public partial class MainWindow : Window
         if (button.Template.FindName("TileFrame", button) is not Border frame)
             return;
 
+        ResetCardTilt(frame);
         frame.BeginAnimation(Border.BorderThicknessProperty, null);
         frame.BorderThickness = new Thickness(3);
 
@@ -1545,6 +1546,7 @@ public partial class MainWindow : Window
             return;
 
         AnimateCardFrame(button, true, 400);
+        UpdateCardTilt(button, e);
 
         var video = GetCardVideo(button);
         if (video is null)
@@ -1562,6 +1564,7 @@ public partial class MainWindow : Window
             return;
 
         AnimateCardFrame(button, false, 450);
+        AnimateCardTiltToRest(button, 350);
 
         var video = GetCardVideo(button);
         if (video is null)
@@ -1572,6 +1575,101 @@ public partial class MainWindow : Window
             if (!button.IsMouseOver)
                 video.Pause();
         });
+    }
+
+    private void Card_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (sender is Button button &&
+            WindowState != WindowState.Minimized &&
+            IsActive)
+        {
+            UpdateCardTilt(button, e);
+        }
+    }
+
+    private static void UpdateCardTilt(Button button, MouseEventArgs e)
+    {
+        if (button.Template.FindName("TileFrame", button) is not Border frame ||
+            button.ActualWidth <= 0 ||
+            button.ActualHeight <= 0)
+            return;
+
+        var point = e.GetPosition(button);
+        double x = Math.Clamp((point.X / button.ActualWidth) * 2 - 1, -1, 1);
+        double y = Math.Clamp((point.Y / button.ActualHeight) * 2 - 1, -1, 1);
+
+        var transform = GetCardTiltTransform(frame);
+        AnimateTiltValue(transform, SkewTransform.AngleXProperty, -y * 3.2, 90);
+        AnimateTiltValue(transform, SkewTransform.AngleYProperty, x * 3.2, 90);
+        AnimateTiltValue(transform, ScaleTransform.ScaleXProperty, 1.006, 120);
+        AnimateTiltValue(transform, ScaleTransform.ScaleYProperty, 1.006, 120);
+    }
+
+    private static void AnimateCardTiltToRest(Button button, int durationMilliseconds)
+    {
+        if (button.Template.FindName("TileFrame", button) is not Border frame)
+            return;
+
+        var transform = GetCardTiltTransform(frame);
+        AnimateTiltValue(transform, SkewTransform.AngleXProperty, 0, durationMilliseconds);
+        AnimateTiltValue(transform, SkewTransform.AngleYProperty, 0, durationMilliseconds);
+        AnimateTiltValue(transform, ScaleTransform.ScaleXProperty, 1, durationMilliseconds);
+        AnimateTiltValue(transform, ScaleTransform.ScaleYProperty, 1, durationMilliseconds);
+    }
+
+    private static TransformGroup GetCardTiltTransform(Border frame)
+    {
+        if (frame.RenderTransform is TransformGroup existing &&
+            existing.Children.Count == 2 &&
+            existing.Children[0] is ScaleTransform &&
+            existing.Children[1] is SkewTransform)
+            return existing;
+
+        var group = new TransformGroup();
+        group.Children.Add(new ScaleTransform(1, 1));
+        group.Children.Add(new SkewTransform(0, 0));
+        frame.RenderTransformOrigin = new Point(0.5, 0.5);
+        frame.RenderTransform = group;
+        return group;
+    }
+
+    private static void ResetCardTilt(Border frame)
+    {
+        if (frame.RenderTransform is not TransformGroup group ||
+            group.Children.Count != 2)
+            return;
+
+        if (group.Children[0] is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            scale.ScaleX = 1;
+            scale.ScaleY = 1;
+        }
+
+        if (group.Children[1] is SkewTransform skew)
+        {
+            skew.BeginAnimation(SkewTransform.AngleXProperty, null);
+            skew.BeginAnimation(SkewTransform.AngleYProperty, null);
+            skew.AngleX = 0;
+            skew.AngleY = 0;
+        }
+    }
+
+    private static void AnimateTiltValue(
+        Animatable target,
+        DependencyProperty property,
+        double value,
+        int durationMilliseconds)
+    {
+        var animation = new DoubleAnimation
+        {
+            To = value,
+            Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        target.BeginAnimation(property, animation, HandoffBehavior.SnapshotAndReplace);
     }
 
     private static void AnimateCardVideoOpacity(
