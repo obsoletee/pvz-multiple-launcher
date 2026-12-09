@@ -817,6 +817,26 @@ public partial class MainWindow : Window
 
         geometry.Freeze();
         LoadingRingProgress.Data = geometry;
+
+        if (LoadingRingShine is not null)
+        {
+            var shineGeometry = new System.Windows.Media.StreamGeometry();
+            const double shineAngle = 38;
+            double shineStartRadians = -Math.PI / 2;
+            double shineEndRadians = shineStartRadians + shineAngle * Math.PI / 180.0;
+            var shineStart = new Point(centerX + radius * Math.Cos(shineStartRadians), centerY + radius * Math.Sin(shineStartRadians));
+            var shineEnd = new Point(centerX + radius * Math.Cos(shineEndRadians), centerY + radius * Math.Sin(shineEndRadians));
+
+            using (var context = shineGeometry.Open())
+            {
+                context.BeginFigure(shineStart, isFilled: false, isClosed: false);
+                context.ArcTo(shineEnd, new Size(radius, radius), 0, isLargeArc: false,
+                    System.Windows.Media.SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
+            }
+
+            shineGeometry.Freeze();
+            LoadingRingShine.Data = shineGeometry;
+        }
     }
 
 
