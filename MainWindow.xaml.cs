@@ -1,4 +1,5 @@
 using System.IO;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using Microsoft.Win32;
 using PvzMultipleLauncher.Models;
@@ -1285,6 +1286,7 @@ public partial class MainWindow : Window
         SetOperationRunning(true);
         BeginProgress(_config.Game.Instances);
         CancellationToken token = _operationCts!.Token;
+        DispatcherTimer? uiHeartbeat = null;
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
@@ -1319,6 +1321,18 @@ public partial class MainWindow : Window
             {
                 SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
                 AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
+
+                var lastUiTick = Stopwatch.StartNew();
+                uiHeartbeat = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+                uiHeartbeat.Tick += (_, _) =>
+                {
+                    long delayMs = lastUiTick.ElapsedMilliseconds;
+                    lastUiTick.Restart();
+                    if (delayMs >= 1500)
+                        AddLog($"ДИАГНОСТИКА UI: задержка Dispatcher {delayMs} мс во время запуска записи (поток {Environment.CurrentManagedThreadId}).");
+                };
+                uiHeartbeat.Start();
+                AddLog($"ДИАГНОСТИКА UI: запуск записи выполняется в фоне; UI-поток {Environment.CurrentManagedThreadId}.");
 
                 var results = await Task.Run(async () =>
                     await service.StartRecordingAsync(names, message =>
@@ -1364,6 +1378,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            uiHeartbeat?.Stop();
             SetOperationRunning(false);
         }
     }
