@@ -791,12 +791,12 @@ public partial class MainWindow : Window
         if (LoadingRingProgress is null)
             return;
 
-        const double fallbackSize = 220;
+        const double fallbackSize = 280;
         double width = LoadingRingProgress.ActualWidth > 0 ? LoadingRingProgress.ActualWidth : fallbackSize;
         double height = LoadingRingProgress.ActualHeight > 0 ? LoadingRingProgress.ActualHeight : fallbackSize;
         double centerX = width / 2;
         double centerY = height / 2;
-        double radius = Math.Min(width, height) / 2 - 7;
+        double radius = Math.Min(width, height) / 2 - 8;
         double angle = Math.Clamp(value, 0, 100) / 100.0 * 360.0;
 
         var geometry = new System.Windows.Media.StreamGeometry();
