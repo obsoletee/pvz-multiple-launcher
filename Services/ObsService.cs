@@ -411,6 +411,7 @@ public sealed class ObsService
         if (record["outputActive"]?.GetValue<bool>() == true)
             throw new InvalidOperationException($"OBS {box}: запись уже активна.");
 
+        log?.Invoke($"OBS {box}: запрашиваем параметры видео.");
         var video = await client.CallAsync("GetVideoSettings", cancellationToken: token);
         if (video["baseWidth"]?.GetValue<int>() != _settings.Width ||
             video["baseHeight"]?.GetValue<int>() != _settings.Height ||
@@ -427,29 +428,29 @@ public sealed class ObsService
             }, token);
         }
 
-        var scenes = await Step(client, "GetSceneList", null, token);
+        var scenes = await Step(client, box, log, "GetSceneList", null, token);
         if (!(scenes["scenes"]?.AsArray().Any(s => s?["sceneName"]?.GetValue<string>() == scene) ?? false))
-            await Step(client, "CreateScene", new { sceneName = scene }, token);
+            await Step(client, box, log, "CreateScene", new { sceneName = scene }, token);
 
-        var inputs = await Step(client, "GetInputList", null, token);
+        var inputs = await Step(client, box, log, "GetInputList", null, token);
         if (!(inputs["inputs"]?.AsArray().Any(s => s?["inputName"]?.GetValue<string>() == input) ?? false))
-            await Step(client, "CreateInput", new
+            await Step(client, box, log, "CreateInput", new
             {
                 sceneName = scene, inputName = input, inputKind = "window_capture",
                 inputSettings = new { cursor = false, client_area = true }, sceneItemEnabled = true
             }, token);
 
-        var item = await Step(client, "GetSceneItemId", new { sceneName = scene, sourceName = input }, token);
+        var item = await Step(client, box, log, "GetSceneItemId", new { sceneName = scene, sourceName = input }, token);
         string outputDir = Path.GetFullPath(Path.Combine(_settings.RecordingPath, box));
         Directory.CreateDirectory(outputDir);
 
-        await Step(client, "SetInputSettings", new
+        await Step(client, box, log, "SetInputSettings", new
         {
             inputName = input,
             inputSettings = new { window = "Plants vs. Zombies:MainWindow:PlantsVsZombies.exe", cursor = false, client_area = true },
             overlay = true
         }, token);
-        await Step(client, "SetSceneItemTransform", new
+        await Step(client, box, log, "SetSceneItemTransform", new
         {
             sceneName = scene, sceneItemId = item["sceneItemId"]!.GetValue<int>(),
             sceneItemTransform = new
@@ -458,8 +459,8 @@ public sealed class ObsService
                 boundsWidth = _settings.Width, boundsHeight = _settings.Height, boundsAlignment = 5
             }
         }, token);
-        await Step(client, "SetCurrentProgramScene", new { sceneName = scene }, token);
-        await Step(client, "SetProfileParameter", new
+        await Step(client, box, log, "SetCurrentProgramScene", new { sceneName = scene }, token);
+        await Step(client, box, log, "SetProfileParameter", new
         {
             parameterCategory = "SimpleOutput", parameterName = "RecFormat2", parameterValue = _settings.Format
         }, token);
@@ -471,13 +472,14 @@ public sealed class ObsService
             ? $"обнаружен модуль OBS QSV ({qsvPlugin})"
             : "модуль OBS QSV не найден";
 
-        await Step(client, "SetProfileParameter", new
+        await Step(client, box, log, "SetProfileParameter", new
         {
             parameterCategory = "SimpleOutput",
             parameterName = "RecEncoder",
             parameterValue = encoderId
         }, token);
 
+        log?.Invoke($"OBS {box}: проверяем применённый кодировщик.");
         var selectedEncoder = await client.CallAsync("GetProfileParameter", new
         {
             parameterCategory = "SimpleOutput",
@@ -487,7 +489,7 @@ public sealed class ObsService
         if (!string.Equals(actualEncoder, encoderId, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"OBS {box}: не удалось применить кодировщик {encoderId}; OBS вернул {actualEncoder}.");
 
-        await Step(client, "SetRecordDirectory", new { recordDirectory = outputDir }, token);
+        await Step(client, box, log, "SetRecordDirectory", new { recordDirectory = outputDir }, token);
         log?.Invoke($"OBS {box}: сцена и захват окна настроены. Кодировщик записи: {actualEncoder} ({encoderReason}).");
     }
 
@@ -525,9 +527,17 @@ public sealed class ObsService
             lastError);
     }
 
-    private static async Task<JsonObject> Step(ObsWebSocketClient client, string request, object? data, CancellationToken token)
+    private static async Task<JsonObject> Step(
+        ObsWebSocketClient client,
+        string box,
+        Action<string>? log,
+        string request,
+        object? data,
+        CancellationToken token)
     {
+        log?.Invoke($"OBS {box}: выполняем запрос {request}.");
         var result = await client.CallAsync(request, data, token);
+        log?.Invoke($"OBS {box}: запрос {request} выполнен.");
         await Task.Delay(500, token);
         return result;
     }
@@ -644,16 +654,23 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
         await SendAsync(new JsonObject { ["op"] = 6, ["d"] = data }, cancellationToken);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(15));
-        while (true)
+        timeout.CancelAfter(TimeSpan.FromSeconds(45));
+        try
         {
-            JsonObject message = await ReceiveAsync(timeout.Token);
+            while (true)
+            {
+                JsonObject message = await ReceiveAsync(timeout.Token);
             if (message["op"]?.GetValue<int>() != 7) continue;
             var response = message["d"]!.AsObject();
             if (response["requestId"]?.GetValue<string>() != id) continue;
             if (response["requestStatus"]?["result"]?.GetValue<bool>() != true)
                 throw new InvalidOperationException($"{requestType}: {response["requestStatus"]?["comment"]?.GetValue<string>() ?? "OBS вернул ошибку."}");
-            return response["responseData"]?.AsObject() ?? new JsonObject();
+                return response["responseData"]?.AsObject() ?? new JsonObject();
+            }
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException($"OBS не ответил на запрос {requestType} за 45 секунд.");
         }
     }
 
