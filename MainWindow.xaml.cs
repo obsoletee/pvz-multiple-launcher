@@ -908,6 +908,14 @@ public partial class MainWindow : Window
         TransitionStartScreen(running);
     }
 
+    private void TransitionStartScreen(bool showLoading)
+    {
+        StartNormalView.Visibility = showLoading ? Visibility.Collapsed : Visibility.Visible;
+        StartLoadingView.Visibility = showLoading ? Visibility.Visible : Visibility.Collapsed;
+        StartNormalView.Opacity = 1;
+        StartLoadingView.Opacity = 1;
+    }
+
     private void CancelOperation_Click(object sender, RoutedEventArgs e)
     {
         if (!_isOperationRunning || _operationCts is null || _operationCts.IsCancellationRequested)
