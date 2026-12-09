@@ -269,8 +269,21 @@
           <Viewport2DVisual3D.Visual>
            <Grid Width="{Binding ActualWidth, ElementName=CardViewportHost}"
                  Height="{Binding ActualHeight, ElementName=CardViewportHost}"
-                 Background="#171B20"
+                 Background="Transparent"
                  ClipToBounds="True">
+            <Border CornerRadius="10"
+                    BorderThickness="1"
+                    BorderBrush="#69727D"
+                    Background="#171B20"
+                    IsHitTestVisible="False">
+             <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+               <GradientStop Color="#343B44" Offset="0"/>
+               <GradientStop Color="#20262D" Offset="0.48"/>
+               <GradientStop Color="#11161B" Offset="1"/>
+              </LinearGradientBrush>
+             </Border.Background>
+            </Border>
             <ContentPresenter Margin="0"
                               HorizontalAlignment="Stretch"
                               VerticalAlignment="Stretch"
