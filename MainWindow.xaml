@@ -228,9 +228,17 @@
      <ControlTemplate TargetType="Button">
       <Viewport3D ClipToBounds="False">
        <Viewport3D.Camera>
-        <PerspectiveCamera Position="0,0,3.2" LookDirection="0,0,-3.2"
+        <PerspectiveCamera Position="0,0,1.5" LookDirection="0,0,-1.5"
                            UpDirection="0,1,0" FieldOfView="38"/>
        </Viewport3D.Camera>
+       <ModelVisual3D>
+        <ModelVisual3D.Content>
+         <Model3DGroup>
+          <AmbientLight Color="#FFFFFFFF"/>
+          <DirectionalLight Color="#FFFFFFFF" Direction="-0.3,-0.5,-1"/>
+         </Model3DGroup>
+        </ModelVisual3D.Content>
+       </ModelVisual3D>
        <Viewport2DVisual3D>
         <Viewport2DVisual3D.Transform>
          <Transform3DGroup>
