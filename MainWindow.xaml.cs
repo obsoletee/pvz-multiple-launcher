@@ -52,7 +52,7 @@ public partial class MainWindow : Window
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _toastTimer.Tick += (_, _) => HideToast();
 
-        _cardTextShimmerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2500) };
+        _cardTextShimmerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(4500) };
         _cardTextShimmerTimer.Tick += (_, _) => PlayCardTextShimmer();
 
         LoadSettings();
@@ -1592,25 +1592,26 @@ public partial class MainWindow : Window
         var brush = new LinearGradientBrush
         {
             StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 0),
+            EndPoint = new Point(1, 1),
             MappingMode = BrushMappingMode.RelativeToBoundingBox,
             SpreadMethod = GradientSpreadMethod.Pad
         };
 
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.0));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.38));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(145, 157, 169), 0.45));
+        // Светлая серебристая полоса без тёмного контура.
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.00));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.40));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(211, 221, 231), 0.465));
         brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.50));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(145, 157, 169), 0.55));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.62));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 1.0));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(211, 221, 231), 0.535));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 0.60));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(242, 244, 246), 1.00));
 
         var transform = new TranslateTransform(-1.5, 0);
         brush.RelativeTransform = transform;
         title.Foreground = brush;
 
         transform.BeginAnimation(TranslateTransform.XProperty,
-            new DoubleAnimation(-1.5, 1.5, TimeSpan.FromMilliseconds(900))
+            new DoubleAnimation(-1.5, 1.5, TimeSpan.FromMilliseconds(1800))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
             }, HandoffBehavior.SnapshotAndReplace);
