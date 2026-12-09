@@ -286,8 +286,8 @@
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
          <Button x:Name="StartProcessButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="StartProcess_Click">
-          <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" SizeChanged="CardVideo_SizeChanged" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -305,8 +305,8 @@
           </Grid>
          </Button>
          <Button x:Name="StopRecordingButton" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="StopRecording_Click">
-          <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" SizeChanged="CardVideo_SizeChanged" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -323,8 +323,8 @@
           </Grid>
          </Button>
          <Button x:Name="StartRecordingButton" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="StartRecording_Click">
-          <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" SizeChanged="CardVideo_SizeChanged" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -341,8 +341,8 @@
           </Grid>
          </Button>
          <Button x:Name="ShutdownButton" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin=" 54,39 " MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" Click="Shutdown_Click">
-          <Grid ClipToBounds="True">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" SizeChanged="CardVideo_SizeChanged" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
+          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
+           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="UniformToFill" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
            <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
             <Border.Background>
              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
