@@ -25,6 +25,8 @@ namespace PvzMultipleLauncher;
 public partial class MainWindow : Window
 {
     private const int CardTransitionDurationMs = 700;
+    private readonly DispatcherTimer _cardTextShimmerTimer;
+    private TextBlock? _activeCardTitle;
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
     private LauncherConfig _config = new();
@@ -49,6 +51,9 @@ public partial class MainWindow : Window
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _toastTimer.Tick += (_, _) => HideToast();
+
+        _cardTextShimmerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2500) };
+        _cardTextShimmerTimer.Tick += (_, _) => PlayCardTextShimmer();
 
         LoadSettings();
         AddLog("Приложение запущено.");
@@ -1570,6 +1575,58 @@ public partial class MainWindow : Window
         };
     }
 
+    private static TextBlock? GetCardTitle(Button button)
+    {
+        if (button.Content is not Grid content)
+            return null;
+
+        var stack = content.Children.OfType<StackPanel>().FirstOrDefault();
+        return stack?.Children.OfType<TextBlock>().FirstOrDefault();
+    }
+
+    private void PlayCardTextShimmer()
+    {
+        if (_activeCardTitle is not TextBlock title)
+            return;
+
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(-0.7, 0),
+            EndPoint = new Point(-0.3, 0),
+            MappingMode = BrushMappingMode.RelativeToBoundingBox,
+            SpreadMethod = GradientSpreadMethod.Pad
+        };
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 0.0));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 0.40));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.49));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.53));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 0.62));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 1.0));
+        title.Foreground = brush;
+
+        var duration = TimeSpan.FromMilliseconds(700);
+        brush.BeginAnimation(LinearGradientBrush.StartPointProperty,
+            new PointAnimation(new Point(-0.7, 0), new Point(1.3, 0), duration)
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+            }, HandoffBehavior.SnapshotAndReplace);
+        brush.BeginAnimation(LinearGradientBrush.EndPointProperty,
+            new PointAnimation(new Point(-0.3, 0), new Point(1.7, 0), duration)
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+            }, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void StopCardTextShimmer()
+    {
+        _cardTextShimmerTimer.Stop();
+        if (_activeCardTitle is TextBlock title)
+        {
+            title.Foreground = new SolidColorBrush(Color.FromRgb(240, 243, 246));
+        }
+        _activeCardTitle = null;
+    }
+
     private void Card_MouseEnter(object sender, MouseEventArgs e)
     {
         if (GetCardButton(sender) is not Button button ||
@@ -1579,6 +1636,10 @@ public partial class MainWindow : Window
 
         AnimateCardFrame(button, true, CardTransitionDurationMs);
         UpdateCardTilt(button, e);
+
+        StopCardTextShimmer();
+        _activeCardTitle = GetCardTitle(button);
+        _cardTextShimmerTimer.Start();
 
         var video = GetCardVideo(button);
         if (video is null)
@@ -1598,6 +1659,7 @@ public partial class MainWindow : Window
 
         AnimateCardFrame(button, false, CardTransitionDurationMs);
         AnimateCardTiltToRest(button, CardTransitionDurationMs);
+        StopCardTextShimmer();
 
         var video = GetCardVideo(button);
         if (video is null)
