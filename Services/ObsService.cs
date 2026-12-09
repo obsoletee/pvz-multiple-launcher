@@ -660,11 +660,11 @@ internal sealed class ObsWebSocketClient : IAsyncDisposable
             while (true)
             {
                 JsonObject message = await ReceiveAsync(timeout.Token);
-            if (message["op"]?.GetValue<int>() != 7) continue;
-            var response = message["d"]!.AsObject();
-            if (response["requestId"]?.GetValue<string>() != id) continue;
-            if (response["requestStatus"]?["result"]?.GetValue<bool>() != true)
-                throw new InvalidOperationException($"{requestType}: {response["requestStatus"]?["comment"]?.GetValue<string>() ?? "OBS вернул ошибку."}");
+                if (message["op"]?.GetValue<int>() != 7) continue;
+                var response = message["d"]!.AsObject();
+                if (response["requestId"]?.GetValue<string>() != id) continue;
+                if (response["requestStatus"]?["result"]?.GetValue<bool>() != true)
+                    throw new InvalidOperationException($"{requestType}: {response["requestStatus"]?["comment"]?.GetValue<string>() ?? "OBS вернул ошибку."}");
                 return response["responseData"]?.AsObject() ?? new JsonObject();
             }
         }
