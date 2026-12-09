@@ -780,7 +780,7 @@ public partial class MainWindow : Window
         if (LoadingRingProgress is null)
             return;
 
-        const double fallbackSize = 270;
+        const double fallbackSize = 220;
         double width = LoadingRingProgress.ActualWidth > 0 ? LoadingRingProgress.ActualWidth : fallbackSize;
         double height = LoadingRingProgress.ActualHeight > 0 ? LoadingRingProgress.ActualHeight : fallbackSize;
         double centerX = width / 2;
