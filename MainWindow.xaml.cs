@@ -1144,6 +1144,32 @@ public partial class MainWindow : Window
             : Color.FromRgb(40, 180, 99);
         RecordingButtonLabel.Foreground = new SolidColorBrush(accent);
         RecordingAccent.Background = new SolidColorBrush(accent);
+        RecordingToggleButton.BorderThickness = new Thickness(1.5);
+        RecordingToggleButton.BorderBrush = CreateMetallicAccentBrush(accent);
+    }
+
+    private static LinearGradientBrush CreateMetallicAccentBrush(Color accent)
+    {
+        var dark = Color.FromRgb(
+            (byte)(accent.R * 0.55),
+            (byte)(accent.G * 0.55),
+            (byte)(accent.B * 0.55));
+        var light = Color.FromRgb(
+            (byte)Math.Min(255, accent.R + (255 - accent.R) * 0.55),
+            (byte)Math.Min(255, accent.G + (255 - accent.G) * 0.55),
+            (byte)Math.Min(255, accent.B + (255 - accent.B) * 0.55));
+
+        return new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new GradientStop(light, 0),
+                new GradientStop(accent, 0.28),
+                new GradientStop(dark, 0.52),
+                new GradientStop(accent, 0.76),
+                new GradientStop(light, 1)
+            },
+            new Point(0, 0),
+            new Point(1, 1));
     }
 
     private async void RecordingToggle_Click(object sender, RoutedEventArgs e)
