@@ -432,6 +432,18 @@
            </LinearGradientBrush>
           </Path.Stroke>
          </Path>
+         <Path x:Name="LoadingRingShine" StrokeThickness="14" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Opacity="0.9" RenderTransformOrigin="0.5,0.5">
+          <Path.RenderTransform><RotateTransform Angle="0"/></Path.RenderTransform>
+          <Path.Stroke>
+           <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#00FFFFFF" Offset="0"/>
+            <GradientStop Color="#B8FFFFFF" Offset="0.3"/>
+            <GradientStop Color="#FFFFFFFF" Offset="0.5"/>
+            <GradientStop Color="#B8FFFFFF" Offset="0.7"/>
+            <GradientStop Color="#00FFFFFF" Offset="1"/>
+           </LinearGradientBrush>
+          </Path.Stroke>
+         </Path>
          <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="46" FontWeight="Bold" Foreground="#17191D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
         <TextBlock x:Name="LoadingLogText" Text="Ожидание действия..." FontSize="14" Foreground="#555D66" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,22,0,0" MaxWidth="620"/>
@@ -662,6 +674,12 @@
    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,32,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
   </Grid>
   <Window.Triggers>
-  
- </Window.Triggers>
+   <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+    <BeginStoryboard>
+     <Storyboard>
+      <DoubleAnimation Storyboard.TargetName="LoadingRingShine" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:12" RepeatBehavior="Forever"/>
+     </Storyboard>
+    </BeginStoryboard>
+   </EventTrigger>
+  </Window.Triggers>
 </Window>
