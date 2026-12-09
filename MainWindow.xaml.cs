@@ -747,7 +747,7 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
         {
             ProgressStageText.Text = message;
-            LoadingStageText.Text = message;
+            LoadingLogText.Text = message;
         }
     }
 
@@ -756,7 +756,7 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
         {
             ProgressStageText.Text = _lastLogMessage;
-            LoadingStageText.Text = _lastLogMessage;
+            LoadingLogText.Text = _lastLogMessage;
         }
     }
 
@@ -787,7 +787,7 @@ public partial class MainWindow : Window
         if (LoadingRingProgress is null)
             return;
 
-        const double fallbackSize = 390;
+        const double fallbackSize = 270;
         double width = LoadingRingProgress.ActualWidth > 0 ? LoadingRingProgress.ActualWidth : fallbackSize;
         double height = LoadingRingProgress.ActualHeight > 0 ? LoadingRingProgress.ActualHeight : fallbackSize;
         double centerX = width / 2;
@@ -873,7 +873,7 @@ public partial class MainWindow : Window
         ProgressStageText.Text = running
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
-        LoadingStageText.Text = running
+        LoadingLogText.Text = running
             ? _lastLogMessage
             : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
 
@@ -914,15 +914,6 @@ public partial class MainWindow : Window
         StopRecordingButton.Opacity = running ? 0.52 : 1;
         StartRecordingButton.Opacity = running ? 0.52 : 1;
         ShutdownButton.Opacity = running ? 0.52 : 1;
-        TransitionStartScreen(running);
-    }
-
-    private void TransitionStartScreen(bool showLoading)
-    {
-        StartNormalView.Visibility = showLoading ? Visibility.Collapsed : Visibility.Visible;
-        StartLoadingView.Visibility = showLoading ? Visibility.Visible : Visibility.Collapsed;
-        StartNormalView.Opacity = 1;
-        StartLoadingView.Opacity = 1;
     }
 
     private void CancelOperation_Click(object sender, RoutedEventArgs e)
