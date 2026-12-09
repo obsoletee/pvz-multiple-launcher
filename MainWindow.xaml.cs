@@ -1142,7 +1142,7 @@ public partial class MainWindow : Window
         var accent = _isRecording
             ? Color.FromRgb(231, 76, 60)
             : Color.FromRgb(40, 180, 99);
-        RecordingButtonLabel.Foreground = new SolidColorBrush(accent);
+        RecordingButtonLabel.Foreground = Brushes.White;
         RecordingAccent.Background = new SolidColorBrush(accent);
         RecordingToggleButton.BorderThickness = new Thickness(1.5);
         RecordingToggleButton.BorderBrush = CreateMetallicAccentBrush(accent);
