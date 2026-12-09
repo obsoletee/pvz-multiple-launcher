@@ -349,7 +349,7 @@
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
             <StackPanel.Effect><DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2" Opacity="0.95"/></StackPanel.Effect>
-            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" HorizontalAlignment="Center" TextAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" HorizontalAlignment="Center" TextAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -368,7 +368,7 @@
             </Border.Background>
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -387,7 +387,7 @@
             </Border.Background>
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
@@ -406,7 +406,7 @@
             </Border.Background>
            </Border>
            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="12" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="9" FontWeight="SemiBold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
            </StackPanel>
           </Grid>
          </Button>
