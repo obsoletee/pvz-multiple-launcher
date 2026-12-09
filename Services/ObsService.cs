@@ -234,9 +234,9 @@ public sealed class ObsService
                     if (allowInactive)
                     {
                         log?.Invoke($"OBS {name}: запись уже остановлена вручную; повторная остановка не требуется.");
-                        var result = new ObsInstanceResult(name, true, null);
-                        onInstanceCompleted?.Invoke(result);
-                        return result;
+                        var inactiveResult = new ObsInstanceResult(name, true, null);
+                        onInstanceCompleted?.Invoke(inactiveResult);
+                        return inactiveResult;
                     }
                     throw new InvalidOperationException("Запись не активна; OBS не подтвердил файл для сохранения.");
                 }
