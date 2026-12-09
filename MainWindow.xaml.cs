@@ -269,7 +269,7 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(StartWireframeMain, rotationSeconds: 260, driftPixels: 3.5);
+        AnimateLogWireframe(StartWireframeMain, rotationSeconds: 260, driftPixels: 3.5, figureScale: 1.8);
     }
 
     private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
@@ -280,16 +280,18 @@ public partial class MainWindow : Window
         AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
     }
 
-    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels)
+    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double figureScale = 1.0)
     {
         shape.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
 
         var rotation = new System.Windows.Media.RotateTransform();
+        var figureSize = new System.Windows.Media.ScaleTransform(figureScale, figureScale);
         var perspective = new System.Windows.Media.ScaleTransform();
         var horizontalDrift = new System.Windows.Media.TranslateTransform();
         var verticalDrift = new System.Windows.Media.TranslateTransform();
         var transform = new System.Windows.Media.TransformGroup();
         transform.Children.Add(rotation);
+        transform.Children.Add(figureSize);
         transform.Children.Add(perspective);
         transform.Children.Add(horizontalDrift);
         transform.Children.Add(verticalDrift);
