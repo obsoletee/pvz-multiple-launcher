@@ -24,6 +24,7 @@ namespace PvzMultipleLauncher;
 
 public partial class MainWindow : Window
 {
+    private const int CardTransitionDurationMs = 450;
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
     private LauncherConfig _config = new();
@@ -1576,7 +1577,7 @@ public partial class MainWindow : Window
             !IsActive)
             return;
 
-        AnimateCardFrame(button, true, 400);
+        AnimateCardFrame(button, true, CardTransitionDurationMs);
         UpdateCardTilt(button, e);
 
         var video = GetCardVideo(button);
@@ -1584,7 +1585,7 @@ public partial class MainWindow : Window
             return;
 
         video.Play();
-        AnimateCardVideoOpacity(video, 0.88, 400);
+        AnimateCardVideoOpacity(video, 0.88, CardTransitionDurationMs);
     }
 
     private void Card_MouseLeave(object sender, MouseEventArgs e)
@@ -1595,14 +1596,14 @@ public partial class MainWindow : Window
             !IsActive)
             return;
 
-        AnimateCardFrame(button, false, 450);
-        AnimateCardTiltToRest(button, 350);
+        AnimateCardFrame(button, false, CardTransitionDurationMs);
+        AnimateCardTiltToRest(button, CardTransitionDurationMs);
 
         var video = GetCardVideo(button);
         if (video is null)
             return;
 
-        AnimateCardVideoOpacity(video, 0, 450, () =>
+        AnimateCardVideoOpacity(video, 0, CardTransitionDurationMs, () =>
         {
             if (!hoverArea.IsMouseOver)
                 video.Pause();
@@ -1632,15 +1633,37 @@ public partial class MainWindow : Window
             button.Template.FindName("CardTiltYRotation", button) is not AxisAngleRotation3D tiltY)
             return;
 
-        // Update immediately: no per-mouse-move animation or interpolation delay.
+        // Pointer tracking stays immediate; cancel any return animation before applying
+        // the latest cursor position.
+        tiltX.BeginAnimation(AxisAngleRotation3D.AngleProperty, null);
+        tiltY.BeginAnimation(AxisAngleRotation3D.AngleProperty, null);
         tiltX.Angle = -y * 10;
         tiltY.Angle = -x * 10;
     }
 
     private static void AnimateCardTiltToRest(Button button, int durationMilliseconds)
     {
-        // Returning to neutral is immediate as well; pointer tracking has no lag.
-        ResetCardTilt(button);
+        if (button.Template.FindName("CardTiltXRotation", button) is AxisAngleRotation3D tiltX)
+        {
+            var animationX = new DoubleAnimation
+            {
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            tiltX.BeginAnimation(AxisAngleRotation3D.AngleProperty, animationX, HandoffBehavior.SnapshotAndReplace);
+        }
+
+        if (button.Template.FindName("CardTiltYRotation", button) is AxisAngleRotation3D tiltY)
+        {
+            var animationY = new DoubleAnimation
+            {
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(durationMilliseconds),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            tiltY.BeginAnimation(AxisAngleRotation3D.AngleProperty, animationY, HandoffBehavior.SnapshotAndReplace);
+        }
     }
 
     private static void ResetCardTilt(Button button)
@@ -1719,7 +1742,7 @@ public partial class MainWindow : Window
 
             if (GetCardVideo(button) is { } video)
             {
-                AnimateCardFrame(button, true, 400);
+                AnimateCardFrame(button, true, CardTransitionDurationMs);
                 video.Play();
                 AnimateCardVideoOpacity(video, 0.88, 400);
             }
