@@ -326,124 +326,35 @@
       </ControlTemplate>
      </TabControl.Template>
      <TabItem Header="СТАРТ">
-     <Grid Margin="0" ClipToBounds="True">
-      <Grid x:Name="StartNormalView" Opacity="1">
-       <Grid Width="1160" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
-         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Grid x:Name="StartProcessHoverArea" Grid.Row="0" Grid.Column="0" Margin="54,39" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
-          <Button x:Name="StartProcessButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartProcess_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-process.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <StackPanel.Effect><DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2" Opacity="0.95"/></StackPanel.Effect>
-            <TextBlock Text="ЗАПУСТИТЬ ПРОЦЕСС" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" HorizontalAlignment="Center" TextAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
-           </StackPanel>
-          </Grid>
-         </Button>
-         </Grid>
-         <Grid x:Name="StopRecordingHoverArea" Grid.Row="0" Grid.Column="1" Margin="54,39" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
-          <Button x:Name="StopRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StopRecording_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/stop-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ПРЕРВАТЬ ЗАПИСИ" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
-           </StackPanel>
-          </Grid>
-         </Button>
-         </Grid>
-         <Grid x:Name="StartRecordingHoverArea" Grid.Row="1" Grid.Column="0" Margin="54,39" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
-          <Button x:Name="StartRecordingButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="StartRecording_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/start-recording.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="НАЧАТЬ ЗАПИСЬ" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
-           </StackPanel>
-          </Grid>
-         </Button>
-         </Grid>
-         <Grid x:Name="ShutdownHoverArea" Grid.Row="1" Grid.Column="1" Margin="54,39" Background="Transparent" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave" MouseMove="Card_MouseMove">
-          <Button x:Name="ShutdownButton" Style="{StaticResource MetalTileButton}" Background="Transparent" BorderBrush="#AEB7C0" Margin="0" Click="Shutdown_Click">
-          <Grid ClipToBounds="True" SizeChanged="CardContent_SizeChanged">
-           <MediaElement Source="pack://siteoforigin:,,,/Assets/Videos/shutdown.mp4" LoadedBehavior="Manual" UnloadedBehavior="Stop" Loaded="CardVideo_Loaded" Stretch="Uniform" Opacity="0" ClipToBounds="True" IsMuted="True" MediaEnded="CardVideo_MediaEnded"/>
-           <Border IsHitTestVisible="False" CornerRadius="10" Margin="0">
-            <Border.Background>
-             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-              <GradientStop Color="#22000000" Offset="0"/>
-              <GradientStop Color="#44000000" Offset="0.58"/>
-              <GradientStop Color="#66000000" Offset="1"/>
-             </LinearGradientBrush>
-            </Border.Background>
-           </Border>
-           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Panel.ZIndex="2">
-            <TextBlock Text="ЗАВЕРШИТЬ РАБОТУ" FontSize="16" FontWeight="Bold" Foreground="#F2F4F6" SnapsToDevicePixels="True" UseLayoutRounding="True" HorizontalAlignment="Center" TextAlignment="Center"/>
-           </StackPanel>
-          </Grid>
-         </Button>
-         </Grid>
+          <Grid Margin="0" ClipToBounds="True">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="250"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="#F4F3EF" BorderBrush="#E2DFD8" BorderThickness="0,0,1,0" Padding="18,20">
+       <Grid>
+        <Grid.RowDefinitions>
+         <RowDefinition Height="*"/>
+         <RowDefinition Height="*"/>
+         <RowDefinition Height="*"/>
+         <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Button x:Name="StartProcessButton" Grid.Row="0" Content="ЗАПУСТИТЬ&#10;ПРОЦЕСС" Click="StartProcess_Click" Margin="0,7" Padding="12" FontSize="13" Background="#20252B" BorderBrush="#AEB7C0" BorderThickness="1"/>
+        <Button x:Name="StopRecordingButton" Grid.Row="1" Content="ПРЕРВАТЬ&#10;ЗАПИСИ" Click="StopRecording_Click" Margin="0,7" Padding="12" FontSize="13" Background="#20252B" BorderBrush="#AEB7C0" BorderThickness="1"/>
+        <Button x:Name="StartRecordingButton" Grid.Row="2" Content="НАЧАТЬ&#10;ЗАПИСЬ" Click="StartRecording_Click" Margin="0,7" Padding="12" FontSize="13" Background="#20252B" BorderBrush="#AEB7C0" BorderThickness="1"/>
+        <Button x:Name="ShutdownButton" Grid.Row="3" Content="ЗАВЕРШИТЬ&#10;РАБОТУ" Click="Shutdown_Click" Margin="0,7" Padding="12" FontSize="13" Background="#20252B" BorderBrush="#AEB7C0" BorderThickness="1"/>
        </Grid>
-      </Grid>
-      <Grid x:Name="StartLoadingView" Visibility="Collapsed" Opacity="0" Background="#FFFEFC">
-       <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Grid Width="390" Height="390">
+      </Border>
+      <Grid Grid.Column="1" Background="#FFFEFC">
+       <StackPanel Width="620" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid Width="270" Height="270" HorizontalAlignment="Center">
          <Ellipse Stroke="#E2E0DA" StrokeThickness="13"/>
-         <Ellipse Margin="18" Stroke="#F0EFEB" StrokeThickness="1"/>
-         <Path x:Name="LoadingRingProgress" StrokeThickness="13" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-          <Path.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#555D66" Offset="0"/><GradientStop Color="#F7F8F9" Offset="0.34"/><GradientStop Color="#858E98" Offset="0.68"/><GradientStop Color="#30363D" Offset="1"/></LinearGradientBrush></Path.Stroke>
-         </Path>
-         <Ellipse Width="280" Height="280" Stroke="#B8BEC4" StrokeThickness="1.5" StrokeDashArray="2 8" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Ellipse.RenderTransform><RotateTransform x:Name="LoadingOrbitTransform" CenterX="140" CenterY="140"/></Ellipse.RenderTransform>
-         </Ellipse>
-         <Ellipse Width="238" Height="238" Stroke="#D3D6D9" StrokeThickness="1" StrokeDashArray="1 5" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Ellipse.RenderTransform><RotateTransform x:Name="LoadingInnerOrbitTransform" CenterX="119" CenterY="119"/></Ellipse.RenderTransform>
-         </Ellipse>
-         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Grid Width="116" Height="116" HorizontalAlignment="Center" Margin="0,0,0,12">
-           <Ellipse Fill="#20252B" Stroke="#B9C0C7" StrokeThickness="2"/>
-           <Ellipse Margin="9" Stroke="#68727D" StrokeThickness="1" StrokeDashArray="2 4"/>
-           <Path Data="M58,20 L58,58 L91,58" Stroke="#E9ECEF" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent">
-            <Path.RenderTransform><RotateTransform x:Name="LoadingCoreTransform" CenterX="58" CenterY="58"/></Path.RenderTransform>
-           </Path>
-           <Ellipse Width="14" Height="14" Fill="#E8ECEF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Grid>
-          <TextBlock Text="ОБРАБОТКА" FontSize="11" FontWeight="SemiBold" Foreground="#7B838B" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="43" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,5,0,0">
-           <TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#343A40" Offset="0"/><GradientStop Color="#F8FAFB" Offset="0.46"/><GradientStop Color="#737D87" Offset="0.62"/><GradientStop Color="#242A30" Offset="1"/><LinearGradientBrush.RelativeTransform><TranslateTransform X="-1"/></LinearGradientBrush.RelativeTransform></LinearGradientBrush></TextBlock.Foreground>
-          </TextBlock>
-         </StackPanel>
+         <Path x:Name="LoadingRingProgress" Stroke="#59636E" StrokeThickness="13" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
+         <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="43" FontWeight="Bold" Foreground="#343A40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
-        <StackPanel Margin="0,32,0,0" HorizontalAlignment="Center">
-         <TextBlock x:Name="LoadingStageText" Text="Подготовка..." FontSize="13" Foreground="#666D74" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="620"/>
-         <Button x:Name="CancelOperationButton" Content="Прервать процесс" Click="CancelOperation_Click" Style="{StaticResource SecondaryDialogButton}" Foreground="#555D66" BorderBrush="#B8BEC4" Padding="18,9" Margin="0,18,0,0" Visibility="Collapsed" IsEnabled="False"/>
-        </StackPanel>
-       </Grid>
+        <TextBlock x:Name="LoadingLogText" Text="Ожидание действия..." FontSize="14" Foreground="#555D66" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,30,0,0" MaxWidth="620"/>
+        <Button x:Name="CancelOperationButton" Content="Прервать процесс" Click="CancelOperation_Click" Style="{StaticResource SecondaryDialogButton}" Foreground="#555D66" BorderBrush="#B8BEC4" Padding="18,9" Margin="0,22,0,0" HorizontalAlignment="Center" Visibility="Collapsed" IsEnabled="False"/>
+       </StackPanel>
       </Grid>
       <Grid Visibility="Collapsed" Width="1" Height="1">
        <Grid x:Name="OperationProgressTrack" Width="1" Height="1" SizeChanged="OperationProgressTrack_SizeChanged">
