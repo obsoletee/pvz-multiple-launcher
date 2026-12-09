@@ -243,7 +243,7 @@
          <GradientStop Color="#59636D" Offset="1"/>
         </LinearGradientBrush>
        </Border.BorderBrush>
-       <Grid ClipToBounds="True" SizeChanged="CardViewportHost_SizeChanged">
+       <Grid x:Name="CardViewportHost" ClipToBounds="True" SizeChanged="CardViewportHost_SizeChanged">
         <Viewport3D ClipToBounds="True" SnapsToDevicePixels="True">
          <Viewport3D.Camera>
           <PerspectiveCamera Position="0,0,1.5" LookDirection="0,0,-1.5"
@@ -278,7 +278,10 @@
            <DiffuseMaterial Viewport2DVisual3D.IsVisualHostMaterial="True"/>
           </Viewport2DVisual3D.Material>
           <Viewport2DVisual3D.Visual>
-           <Grid Background="#171B20">
+           <Grid Width="{Binding ActualWidth, ElementName=CardViewportHost}"
+                 Height="{Binding ActualHeight, ElementName=CardViewportHost}"
+                 Background="#171B20"
+                 ClipToBounds="True">
             <ContentPresenter Margin="0"
                               HorizontalAlignment="Stretch"
                               VerticalAlignment="Stretch"
