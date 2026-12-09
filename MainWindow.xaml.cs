@@ -1596,12 +1596,12 @@ public partial class MainWindow : Window
             MappingMode = BrushMappingMode.RelativeToBoundingBox,
             SpreadMethod = GradientSpreadMethod.Pad
         };
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 0.0));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 0.40));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.49));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.53));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 0.62));
-        brush.GradientStops.Add(new GradientStop(Color.FromRgb(224, 229, 234), 1.0));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 0.0));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 0.40));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.485));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(255, 255, 255), 0.515));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 0.62));
+        brush.GradientStops.Add(new GradientStop(Color.FromRgb(184, 194, 204), 1.0));
         title.Foreground = brush;
 
         var duration = TimeSpan.FromMilliseconds(700);
@@ -1622,7 +1622,7 @@ public partial class MainWindow : Window
         _cardTextShimmerTimer.Stop();
         if (_activeCardTitle is TextBlock title)
         {
-            title.Foreground = new SolidColorBrush(Color.FromRgb(240, 243, 246));
+            title.Foreground = new SolidColorBrush(Color.FromRgb(184, 194, 204));
         }
         _activeCardTitle = null;
     }
