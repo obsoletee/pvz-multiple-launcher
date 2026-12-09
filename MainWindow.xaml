@@ -409,10 +409,30 @@
       </Grid>
       <Grid x:Name="StartLoadingView" Grid.Row="1" Visibility="Visible" Opacity="1" Background="Transparent">
        <StackPanel Width="620" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Grid Width="220" Height="220" HorizontalAlignment="Center">
-         <Ellipse Stroke="#E2E0DA" StrokeThickness="11"/>
-         <Path x:Name="LoadingRingProgress" Stroke="#59636E" StrokeThickness="11" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
-         <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="38" FontWeight="Bold" Foreground="#343A40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Grid Width="280" Height="280" HorizontalAlignment="Center">
+         <Ellipse StrokeThickness="14">
+          <Ellipse.Stroke>
+           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#24282D" Offset="0"/>
+            <GradientStop Color="#858C94" Offset="0.22"/>
+            <GradientStop Color="#F7F8FA" Offset="0.48"/>
+            <GradientStop Color="#AEB4BB" Offset="0.72"/>
+            <GradientStop Color="#30353B" Offset="1"/>
+           </LinearGradientBrush>
+          </Ellipse.Stroke>
+         </Ellipse>
+         <Path x:Name="LoadingRingProgress" StrokeThickness="14" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent">
+          <Path.Stroke>
+           <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#202428" Offset="0"/>
+            <GradientStop Color="#707780" Offset="0.28"/>
+            <GradientStop Color="#FFFFFF" Offset="0.52"/>
+            <GradientStop Color="#AEB5BD" Offset="0.76"/>
+            <GradientStop Color="#252A30" Offset="1"/>
+           </LinearGradientBrush>
+          </Path.Stroke>
+         </Path>
+         <TextBlock x:Name="LoadingPercentText" Text="0%" FontSize="46" FontWeight="Bold" Foreground="#17191D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
         <TextBlock x:Name="LoadingLogText" Text="Ожидание действия..." FontSize="14" Foreground="#555D66" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,22,0,0" MaxWidth="620"/>
         <Button x:Name="CancelOperationButton" Content="Прервать процесс" Click="CancelOperation_Click" Style="{StaticResource SecondaryDialogButton}" Foreground="#555D66" BorderBrush="#B8BEC4" Padding="18,9" Margin="0,18,0,0" HorizontalAlignment="Center" Visibility="Collapsed" IsEnabled="False"/>
