@@ -219,6 +219,16 @@
   <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Margin" Value="0,0,0,15"/></Style>
   <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#555555"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
   <Style x:Key="MetalTileButton" TargetType="Button">
+   <Style.Resources>
+    <LinearGradientBrush x:Key="DarkMetalBorderBrush" StartPoint="0,0" EndPoint="1,1">
+     <GradientStop Color="#080A0C" Offset="0"/>
+     <GradientStop Color="#626A72" Offset="0.18"/>
+     <GradientStop Color="#20262C" Offset="0.38"/>
+     <GradientStop Color="#747C84" Offset="0.56"/>
+     <GradientStop Color="#252B31" Offset="0.78"/>
+     <GradientStop Color="#080A0C" Offset="1"/>
+    </LinearGradientBrush>
+   </Style.Resources>
    <Setter Property="Foreground" Value="#F4F5F6"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="12"/>
@@ -247,6 +257,9 @@
        </Grid>
       </Border>
       <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="TileFrame" Property="BorderBrush" Value="{StaticResource DarkMetalBorderBrush}"/>
+       </Trigger>
        <Trigger Property="IsPressed" Value="True">
         <Setter TargetName="TileFrame" Property="Opacity" Value="0.9"/>
        </Trigger>
