@@ -327,6 +327,10 @@
      </TabControl.Template>
      <TabItem Header="СТАРТ">
      <Grid Margin="0" ClipToBounds="True">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="278"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
       <Grid x:Name="StartNormalView" Grid.Column="0" Opacity="1">
        <Grid Width="250" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="14,12">
          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
