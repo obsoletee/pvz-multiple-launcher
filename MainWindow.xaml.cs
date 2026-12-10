@@ -1450,7 +1450,7 @@ public partial class MainWindow : Window
             if (_config.Obs.Enabled)
             {
                 SetStatus("Завершение", "Проверка запущенных экземпляров OBS");
-                string obsProcessName = Path.GetFileNameWithoutExtension(_config.Obs.Executable);
+                string obsProcessName = System.IO.Path.GetFileNameWithoutExtension(_config.Obs.Executable);
                 AddLog($"Проверяем, в каких песочницах запущен {obsProcessName}.");
                 var runningObsSandboxes = await sandboxieService.GetSandboxesRunningProcessAsync(
                     names, obsProcessName, AddLog, token);
