@@ -343,7 +343,7 @@
      <Button x:Name="SettingsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Настройки" Click="NavigateSettings_Click"><Path Data="M12,2 L14,4 L17,3 L19,6 L18,9 L20,12 L18,15 L19,18 L16,20 L13,19 L10,21 L8,18 L5,18 L4,15 L5,12 L3,9 L5,6 L8,6 L10,3 Z M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8" Fill="#34383D" Width="19" Height="19" Stretch="Uniform"/></Button>
      <Button x:Name="LogsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Логи" Click="NavigateLogs_Click"><Path Data="M5,6 L19,6 M5,12 L19,12 M5,18 L19,18" Stroke="#34383D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="19" Height="19" Stretch="Uniform"/></Button>
      <Button x:Name="HelpNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Помощь" Click="NavigateHelp_Click"><TextBlock Text="?" FontSize="21" FontWeight="SemiBold" Foreground="#34383D" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
-     <Button x:Name="CreditsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Титры и версии" Click="NavigateCredits_Click"><Path Data="M12,2 L14.8,8.1 L21.5,8.8 L16.5,13.3 L17.9,20 L12,16.5 L6.1,20 L7.5,13.3 L2.5,8.8 L9.2,8.1 Z" Fill="#34383D" Width="19" Height="19" Stretch="Uniform"/></Button>
+     <Button x:Name="CreditsNavButton" Style="{StaticResource SidebarIconButton}" ToolTip="Титры и версии" Click="NavigateCredits_Click"><TextBlock Text="NB" FontSize="15" FontWeight="Bold" Foreground="#34383D" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
     </StackPanel>
    </Border>
   <Border Grid.Column="1" Grid.Row="0" Background="#FFFEFC" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0" Padding="0">
@@ -624,42 +624,38 @@
 
     <TabItem Header="ТИТРЫ И ВЕРСИИ">
      <Grid Background="#FFFEFC" ClipToBounds="True">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Border Grid.Column="0" Background="#17191D" Padding="42,38">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="*"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Grid Grid.Column="0" Margin="38,18,38,18">
        <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <TextBlock Text="ИСТОРИЯ ВЕРСИЙ" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF"/>
-        <Grid Grid.Row="1" Margin="0,28,0,12">
-         <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-         <Grid>
-          <Border Width="2" Background="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Top" Height="280"/>
-          <Ellipse Width="13" Height="13" Fill="#111111" Stroke="#FFFFFF" StrokeThickness="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,273,0,0"/>
-         </Grid>
-         <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="18,258,0,0">
-          <TextBlock Text="v1.00" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF"/>
-         </StackPanel>
-        </Grid>
+        <Border Width="2" Background="#17191D" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,2,0,2"/>
+        <Ellipse Width="15" Height="15" Fill="#17191D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0"/>
        </Grid>
-      </Border>
-      <Grid Grid.Column="1" Margin="34,30">
-       <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="390">
-        <Image Source="Assets/Images/nb-launcher.webp" Width="190" Height="190" Stretch="UniformToFill" HorizontalAlignment="Center" Margin="0,0,0,24">
-         <Image.Clip><RectangleGeometry Rect="0,0,190,190" RadiusX="20" RadiusY="20"/></Image.Clip>
-        </Image>
-        <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,8"/>
-        <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,24"/>
-        <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Center" Margin="0,0,0,12"/>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+       <TextBlock Text="v1.00" FontSize="24" FontWeight="Bold" Foreground="#171715" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,0,0"/>
+      </Grid>
+
+      <Grid Grid.Column="1" Margin="28,24">
+       <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Center">
+        <Border CornerRadius="20" ClipToBounds="True" HorizontalAlignment="Stretch" Margin="0,0,0,26">
+         <Image Source="Assets/Images/nb-launcher.webp" Stretch="UniformToFill" HorizontalAlignment="Stretch" Height="Auto"/>
+        </Border>
+        <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,24"/>
+        <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,12"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
          <Border Background="#171715" CornerRadius="8" Width="32" Height="32" Margin="0,0,8,0"><TextBlock Text="▶" Foreground="#FFFFFF" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
          <TextBlock VerticalAlignment="Center" Margin="0,0,22,0"><Hyperlink NavigateUri="https://www.google.com" RequestNavigate="OfficialSiteLink_RequestNavigate" Foreground="#171715">YouTube</Hyperlink></TextBlock>
          <Border Background="#171715" CornerRadius="8" Width="32" Height="32" Margin="0,0,8,0"><TextBlock Text="➤" Foreground="#FFFFFF" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
          <TextBlock VerticalAlignment="Center"><Hyperlink NavigateUri="https://www.google.com" RequestNavigate="OfficialSiteLink_RequestNavigate" Foreground="#171715">Telegram</Hyperlink></TextBlock>
         </StackPanel>
-        <TextBlock Text="NB Launcher 2026" FontSize="12" Foreground="#77736D" TextAlignment="Center" Margin="0,32,0,0"/>
+        <TextBlock Text="NB Launcher 2026" FontSize="12" Foreground="#77736D" TextAlignment="Left" Margin="0,32,0,0"/>
        </StackPanel>
       </Grid>
      </Grid>
-    </TabItem>
+    </TabItem>tem>
    </TabControl>
   </Border>
   </Grid>
