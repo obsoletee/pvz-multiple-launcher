@@ -636,7 +636,7 @@
         <Border Width="1" Background="#D5D5D5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,2,0,2"/>
         <Ellipse Width="15" Height="15" Fill="#17191D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0"/>
        </Grid>
-       <TextBlock Text="v1.00" FontSize="24" FontWeight="Bold" Foreground="#171715" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,0,0"/>
+       <TextBlock Text="v1.00" FontSize="16" FontWeight="SemiBold" Foreground="#898783" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,88,0"/>
       </Grid>
 
       <Grid Grid.Column="1" Margin="28,60,28,60">
