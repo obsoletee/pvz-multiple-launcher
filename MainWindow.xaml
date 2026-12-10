@@ -674,7 +674,7 @@
       </Border>
      </Grid>
     </Border>
-    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0" Padding="0" Width="330" CornerRadius="8" BorderBrush="#BFC4C9" BorderThickness="1.2" Visibility="Collapsed" Opacity="0" Cursor="Hand" MouseLeftButtonUp="ToastBorder_MouseLeftButtonUp">
+    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0" Padding="0" Width="330" CornerRadius="8" BorderBrush="#BFC4C9" BorderThickness="1.2" Visibility="Collapsed" Opacity="0" Cursor="Hand" PreviewMouseLeftButtonDown="ToastBorder_MouseLeftButtonUp">
      <Border.Background>
       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
        <GradientStop Color="#292B2F" Offset="0"/>
