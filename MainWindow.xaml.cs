@@ -611,15 +611,18 @@ public partial class MainWindow : Window
     {
         _toastTimer.Stop();
         ToastMessage.Text = message;
-        ToastMessage.Foreground = new System.Windows.Media.SolidColorBrush(success
-            ? System.Windows.Media.Color.FromRgb(35, 122, 67)
-            : System.Windows.Media.Color.FromRgb(181, 35, 35));
-        ToastBorder.BorderBrush = new System.Windows.Media.SolidColorBrush(success
-            ? System.Windows.Media.Color.FromRgb(46, 155, 87)
-            : System.Windows.Media.Color.FromRgb(198, 40, 40));
+        ToastAccent.Background = new System.Windows.Media.SolidColorBrush(success
+            ? System.Windows.Media.Color.FromRgb(65, 177, 116)
+            : System.Windows.Media.Color.FromRgb(210, 75, 75));
         ToastBorder.Visibility = Visibility.Visible;
         ToastBorder.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
         _toastTimer.Start();
+    }
+
+    private void ToastBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        HideToast();
+        e.Handled = true;
     }
 
     private void HideToast()
