@@ -99,7 +99,7 @@ public partial class MainWindow : Window
 
             ObsPasswordTextBox.Text = _config.Obs.Password;
             ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
-            ObsAutoStartRecordingCheckBox.IsChecked = _config.Obs.AutoStartRecording;
+            ObsAutoStartRecordingToggle.IsChecked = _config.Obs.AutoStartRecording;
             RecordingPathTextBox.Text = string.IsNullOrWhiteSpace(_config.Obs.RecordingPath) ? "./rec" : _config.Obs.RecordingPath;
 
             AddLog($"Настройки загружены: {_configService.ConfigPath}");
@@ -140,7 +140,7 @@ public partial class MainWindow : Window
             ObsPortTextBox.Text,
             ObsPasswordTextBox.Text,
             ObsBatchSizeTextBox.Text,
-            ObsAutoStartRecordingCheckBox.IsChecked?.ToString() ?? string.Empty,
+            ObsAutoStartRecordingToggle.IsChecked?.ToString() ?? string.Empty,
             RecordingPathTextBox.Text
         });
     }
@@ -537,7 +537,7 @@ public partial class MainWindow : Window
                 BatchSize = obsBatchSize,
                 BasePort = obsPort,
                 Password = password,
-                AutoStartRecording = ObsAutoStartRecordingCheckBox.IsChecked == true,
+                AutoStartRecording = ObsAutoStartRecordingToggle.IsChecked == true,
                 RecordingPath = recordingPath,
                 Format = _config.Obs.Format,
                 Width = _config.Obs.Width,
