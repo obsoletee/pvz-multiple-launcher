@@ -640,7 +640,7 @@ public partial class MainWindow : Window
         _toastTimer.Start();
     }
 
-    private void ToastBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void ToastBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         HideToast();
         e.Handled = true;
