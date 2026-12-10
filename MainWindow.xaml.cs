@@ -14,6 +14,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Imazen.WebP;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
@@ -49,6 +51,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        LoadCreditsImage();
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -66,6 +69,38 @@ public partial class MainWindow : Window
         UpdateRecordingButtonAppearance();
         AddLog("Приложение запущено.");
         AddLog($"Файл runtime-ошибок: {App.ErrorLogPath}");
+    }
+
+
+    private void LoadCreditsImage()
+    {
+        try
+        {
+            string imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "Images", "nb-launcher.webp");
+            byte[] webpData = File.ReadAllBytes(imagePath);
+            byte[] rgbaPixels = WebPDecoder.Decode(webpData, out int width, out int height, WebPPixelFormat.Rgba);
+            byte[] bgraPixels = new byte[rgbaPixels.Length];
+
+            for (int i = 0; i < rgbaPixels.Length; i += 4)
+            {
+                bgraPixels[i] = rgbaPixels[i + 2];
+                bgraPixels[i + 1] = rgbaPixels[i + 1];
+                bgraPixels[i + 2] = rgbaPixels[i];
+                bgraPixels[i + 3] = rgbaPixels[i + 3];
+            }
+
+            BitmapSource bitmap = BitmapSource.Create(
+                width, height, 96, 96,
+                PixelFormats.Bgra32, null,
+                bgraPixels, width * 4);
+
+            bitmap.Freeze();
+            CreditsImage.Source = bitmap;
+        }
+        catch (Exception ex)
+        {
+            AddLog($"Не удалось загрузить изображение страницы титров: {ex.Message}");
+        }
     }
 
     private void LoadSettings()
