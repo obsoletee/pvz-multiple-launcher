@@ -9,10 +9,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Imazen.WebP.AllPlatforms" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="Assets\Videos\*.mp4">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Resource Include="Assets\Images\*.png" />
+    <Content Include="Assets\Images\*.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>
