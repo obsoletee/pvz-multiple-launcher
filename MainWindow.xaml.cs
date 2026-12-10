@@ -99,6 +99,7 @@ public partial class MainWindow : Window
 
             ObsPasswordTextBox.Text = _config.Obs.Password;
             ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
+            ObsAutoStartRecordingCheckBox.IsChecked = _config.Obs.AutoStartRecording;
             RecordingPathTextBox.Text = string.IsNullOrWhiteSpace(_config.Obs.RecordingPath) ? "./rec" : _config.Obs.RecordingPath;
 
             AddLog($"Настройки загружены: {_configService.ConfigPath}");
@@ -139,6 +140,7 @@ public partial class MainWindow : Window
             ObsPortTextBox.Text,
             ObsPasswordTextBox.Text,
             ObsBatchSizeTextBox.Text,
+            ObsAutoStartRecordingCheckBox.IsChecked?.ToString() ?? string.Empty,
             RecordingPathTextBox.Text
         });
     }
@@ -370,6 +372,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ObsAutoStartRecording_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isUiInitialized || _isLoadingSettings)
+            return;
+
+        UpdateSaveButtonState();
+    }
+
     private void ObsEnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
         if (ObsSettingsPanel is null || ObsEnabledToggle is null)
@@ -527,6 +537,7 @@ public partial class MainWindow : Window
                 BatchSize = obsBatchSize,
                 BasePort = obsPort,
                 Password = password,
+                AutoStartRecording = ObsAutoStartRecordingCheckBox.IsChecked == true,
                 RecordingPath = recordingPath,
                 Format = _config.Obs.Format,
                 Width = _config.Obs.Width,
@@ -1140,6 +1151,7 @@ public partial class MainWindow : Window
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
         AddLog("Инициализация конфигурации и проверка доступности Sandboxie.");
 
+        bool launchCompleted = false;
         try
         {
             var sandboxieService = new SandboxieService(_config.Sandboxie);
@@ -1249,6 +1261,7 @@ public partial class MainWindow : Window
                 failed == 0 ? "Готово" : "Завершено с ошибками",
                 $"Команды запуска успешно отправлены: {successful}; ошибок: {failed}"
             );
+            launchCompleted = true;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -1266,6 +1279,12 @@ public partial class MainWindow : Window
         finally
         {
             SetOperationRunning(false);
+        }
+
+        if (launchCompleted && _config.Obs.Enabled && _config.Obs.AutoStartRecording)
+        {
+            AddLog("Автоматический запуск записи включён. Запускаем запись после завершения подготовки процессов...");
+            RecordingToggle_Click(RecordingToggleButton, new RoutedEventArgs());
         }
     }
 

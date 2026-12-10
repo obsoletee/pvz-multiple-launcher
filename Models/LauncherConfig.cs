@@ -35,6 +35,7 @@ public class ObsSettings
     public string Executable { get; set; } = "";
     public double LaunchDelay { get; set; } = 3.0;
     public int BatchSize { get; set; } = 1;
+    public bool AutoStartRecording { get; set; } = false;
     public int BasePort { get; set; } = 4455;
     public string Password { get; set; } = System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 100_000_000).ToString("D8", System.Globalization.CultureInfo.InvariantCulture);
     public string RecordingPath { get; set; } = "./rec";
