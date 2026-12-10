@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     private bool _isOperationRunning;
     private bool _isRecording;
     private CancellationTokenSource? _operationCts;
+    private TaskCompletionSource<bool>? _shutdownRecordingDialogCompletion;
     private bool _isChangingTabProgrammatically;
     private bool _isBypassingUnsavedCheck;
     private int _currentTabIndex;
@@ -729,6 +730,51 @@ public partial class MainWindow : Window
 
     private void AppDialogClose_Click(object sender, RoutedEventArgs e) => HideAppDialog();
 
+    private Task<bool> ShowShutdownRecordingDialogAsync(string message)
+    {
+        ShutdownRecordingMessage.Text = message;
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _shutdownRecordingDialogCompletion = completion;
+
+        ShutdownRecordingOverlay.Visibility = Visibility.Visible;
+        ShutdownRecordingOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        ShutdownRecordingOverlay.Opacity = 0;
+        ShutdownRecordingOverlay.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        ShutdownRecordingDialogCard.RenderTransform = new ScaleTransform(0.96, 0.96);
+        if (ShutdownRecordingDialogCard.RenderTransform is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+
+        return completion.Task;
+    }
+
+    private void CompleteShutdownRecordingDialog(bool force)
+    {
+        var completion = _shutdownRecordingDialogCompletion;
+        _shutdownRecordingDialogCompletion = null;
+
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
+        fade.Completed += (_, _) => ShutdownRecordingOverlay.Visibility = Visibility.Collapsed;
+        ShutdownRecordingOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+        completion?.TrySetResult(force);
+    }
+
+    private void ShutdownRecordingForce_Click(object sender, RoutedEventArgs e)
+        => CompleteShutdownRecordingDialog(true);
+
+    private void ShutdownRecordingCancel_Click(object sender, RoutedEventArgs e)
+        => CompleteShutdownRecordingDialog(false);
+
+
     private void HideUnsavedChangesDialog(Action? completed = null)
     {
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
@@ -1396,37 +1442,64 @@ public partial class MainWindow : Window
             var names = Enumerable.Range(1, _config.Game.Instances)
                 .Select(i => $"PvZ_{i}")
                 .ToArray();
+            var sandboxieService = new SandboxieService(_config.Sandboxie);
 
             SetProgress(0);
             AddLog("Запрошено полное завершение работы.");
-            SetStatus("Завершение", "Остановка записей OBS");
 
             if (_config.Obs.Enabled)
             {
-                var obsService = new ObsService(_config.Obs, _config.Sandboxie);
-                AddLog("Проверяем записи OBS: активные записи будут остановлены, видео сохранены.");
-                var recordingResults = await obsService.StopActiveAndCollectAsync(
-                    names, AddLog, token, _ => AdvanceProgressFromAnyThread());
-                var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
+                SetStatus("Завершение", "Проверка запущенных экземпляров OBS");
+                string obsProcessName = Path.GetFileNameWithoutExtension(_config.Obs.Executable);
+                AddLog($"Проверяем, в каких песочницах запущен {obsProcessName}.");
+                var runningObsSandboxes = await sandboxieService.GetSandboxesRunningProcessAsync(
+                    names, obsProcessName, AddLog, token);
 
-                if (recordingErrors.Length > 0)
+                if (runningObsSandboxes.Count == 0)
                 {
-                    string details = string.Join(Environment.NewLine,
-                        recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
-                    throw new InvalidOperationException(
-                        "Не удалось гарантированно сохранить все записи. Песочницы оставлены без изменений, чтобы не потерять видео." +
-                        Environment.NewLine + details);
+                    AddLog("Запущенных экземпляров OBS нет. Остановка записей пропущена.");
                 }
+                else
+                {
+                    SetStatus("Завершение", $"Остановка записей в {runningObsSandboxes.Count} экземплярах OBS");
+                    var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                    AddLog($"Найдено OBS: {string.Join(", ", runningObsSandboxes)}. Останавливаем активные записи.");
+                    var recordingResults = await obsService.StopActiveAndCollectAsync(
+                        runningObsSandboxes, AddLog, token, _ => AdvanceProgressFromAnyThread());
+                    var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
 
-                AddLog("Все записи OBS остановлены или уже были остановлены ранее.");
+                    if (recordingErrors.Length > 0)
+                    {
+                        string details = string.Join(Environment.NewLine,
+                            recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
+                        AddLog($"Не удалось остановить записи в {recordingErrors.Length} экземплярах OBS.");
+
+                        bool forceShutdown = await ShowShutdownRecordingDialogAsync(
+                            "Не удалось остановить запись во всех экземплярах OBS. Если продолжить, несохранённые видео могут быть потеряны."
+                            + Environment.NewLine + Environment.NewLine + details);
+
+                        if (!forceShutdown)
+                        {
+                            SetProgress(0);
+                            SetStatus("Завершение отменено", "Программы оставлены запущенными");
+                            AddLog("Пользователь отменил завершение работы. Остальные приложения не остановлены.");
+                            return;
+                        }
+
+                        AddLog("Пользователь подтвердил принудительное завершение, несмотря на ошибки остановки записи.");
+                    }
+                    else
+                    {
+                        AddLog("Все записи OBS остановлены или уже были остановлены ранее.");
+                    }
+                }
             }
             else
             {
-                AddLog("OBS отключён в настройках: этап остановки записи пропущен.");
+                AddLog("OBS отключён в настройках: этап проверки и остановки записей пропущен.");
             }
 
             SetStatus("Завершение", "Остановка игры, читов и OBS");
-            var sandboxieService = new SandboxieService(_config.Sandboxie);
             await sandboxieService.CheckInstallationAsync(token);
             await sandboxieService.StopProcessesAsync(names, AddLog, token, _ => AdvanceProgressFromAnyThread());
 
