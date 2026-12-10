@@ -241,8 +241,12 @@ public sealed class ObsService
         Validate(sandboxNames, requireExecutable: false, requireStartExe: false);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
         {
-            int port = _settings.BasePort + index;
-            string password = $"{_settings.Password}_{index + 1}";
+            int instanceNumber = name.StartsWith("PvZ_", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(name["PvZ_".Length..], out int parsedNumber) && parsedNumber > 0
+                    ? parsedNumber
+                    : index + 1;
+            int port = _settings.BasePort + instanceNumber - 1;
+            string password = $"{_settings.Password}_{instanceNumber}";
             await using var client = new ObsWebSocketClient(name, log);
             try
             {
