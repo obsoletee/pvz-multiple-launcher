@@ -674,7 +674,13 @@
       </Border>
      </Grid>
     </Border>
-    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,76,32,0" Padding="16,12" Width="310" CornerRadius="9" Background="#FFFFFF" BorderBrush="#2E9B57" BorderThickness="1.5" Visibility="Collapsed" Opacity="0"><TextBlock x:Name="ToastMessage" Text="Настройки сохранены" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#237A43"/></Border>
+    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,24,0" Padding="0" Width="330" CornerRadius="8" Background="#171717" BorderBrush="#777777" BorderThickness="1" Visibility="Collapsed" Opacity="0" Cursor="Hand" MouseLeftButtonUp="ToastBorder_MouseLeftButtonUp">
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border x:Name="ToastAccent" Grid.Column="0" Background="#35A66A" CornerRadius="8,0,0,8"/>
+      <TextBlock x:Name="ToastMessage" Grid.Column="1" Text="Настройки сохранены" Margin="14,13,16,13" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#F2F2F2"/>
+     </Grid>
+    </Border>
   </Grid>
   <Window.Triggers>
   </Window.Triggers>
