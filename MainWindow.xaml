@@ -631,7 +631,7 @@
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Grid Grid.Column="0" Margin="38,28,38,24">
+      <Grid Grid.Column="0" Margin="38,28,38,12">
        <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
@@ -646,7 +646,7 @@
        </Border>
       </Grid>
 
-      <Grid Grid.Column="1" Margin="28,28,28,24">
+      <Grid Grid.Column="1" Margin="28,28,28,12">
        <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
