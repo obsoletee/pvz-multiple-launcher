@@ -1474,9 +1474,18 @@ public partial class MainWindow : Window
                             recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
                         AddLog($"Не удалось остановить записи в {recordingErrors.Length} экземплярах OBS.");
 
-                        bool forceShutdown = await ShowShutdownRecordingDialogAsync(
-                            "Не удалось остановить запись во всех экземплярах OBS. Если продолжить, несохранённые видео могут быть потеряны."
-                            + Environment.NewLine + Environment.NewLine + details);
+                        CancelOperationButton.IsEnabled = false;
+                        bool forceShutdown;
+                        try
+                        {
+                            forceShutdown = await ShowShutdownRecordingDialogAsync(
+                                "Не удалось остановить запись во всех экземплярах OBS. Если продолжить, несохранённые видео могут быть потеряны."
+                                + Environment.NewLine + Environment.NewLine + details);
+                        }
+                        finally
+                        {
+                            CancelOperationButton.IsEnabled = true;
+                        }
 
                         if (!forceShutdown)
                         {
