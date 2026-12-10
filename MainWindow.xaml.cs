@@ -51,7 +51,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        LoadCreditsImage();
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -65,6 +64,7 @@ public partial class MainWindow : Window
             LoadingDotsText.Text = new string('.', _loadingDotCount);
         };
 
+        LoadCreditsImage();
         LoadSettings();
         UpdateRecordingButtonAppearance();
         AddLog("Приложение запущено.");
