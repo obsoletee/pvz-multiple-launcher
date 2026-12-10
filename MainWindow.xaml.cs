@@ -655,6 +655,8 @@ public partial class MainWindow : Window
                 int exitCode = result.Process.ExitCode;
                 AddLog($"Установщик Sandboxie Plus завершил работу с кодом {exitCode}.");
                 ShowToast(exitCode == 0 ? "Установка Sandboxie Plus завершена." : "Установщик Sandboxie Plus закрыт.", success: exitCode == 0);
+                if (exitCode == 0)
+                    SaveDetectedSandboxiePath();
             }
         }
         catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
@@ -693,6 +695,8 @@ public partial class MainWindow : Window
                 int exitCode = result.Process.ExitCode;
                 AddLog($"Установщик OBS Studio завершил работу с кодом {exitCode}.");
                 ShowToast(exitCode == 0 ? "Установка OBS Studio завершена." : "Установщик OBS Studio закрыт.", success: exitCode == 0);
+                if (exitCode == 0)
+                    SaveDetectedObsPath();
             }
         }
         catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
@@ -712,6 +716,102 @@ public partial class MainWindow : Window
             InstallObsButton.Content = "Скачать и установить OBS Studio 33.0.3";
             InstallObsButton.IsEnabled = true;
         }
+    }
+
+
+    private async void InstallToolkit_Click(object sender, RoutedEventArgs e)
+    {
+        string configuredPath = CheatsPathTextBox.Text.Trim();
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+        {
+            if (File.Exists(configuredPath))
+            {
+                ShowToast("Путь к PvZ Toolkit уже указан. Установка не требуется.", success: true);
+                return;
+            }
+
+            AddLog($"Установка PvZ Toolkit не запущена: указанный путь не найден: {configuredPath}");
+            ShowToast("Указанный путь к PvZ Toolkit не найден. Исправьте путь в настройках или очистите поле, чтобы установить Toolkit.", success: false);
+            return;
+        }
+
+        InstallToolkitButton.IsEnabled = false;
+        using var animationCancellation = new CancellationTokenSource();
+        var animationTask = AnimateInstallerButtonAsync(InstallToolkitButton, animationCancellation.Token);
+        AddLog("Запрошена загрузка и распаковка PvZ Toolkit.");
+        try
+        {
+            var result = await new ToolkitInstallerService().DownloadAndExtractAsync(
+                status => AddLog($"PvZ Toolkit: {status}"));
+
+            bool hadUnsavedSettings = HasUnsavedSettings();
+            _config.Cheats.Executable = result.ExecutablePath;
+            _configService.Save(_config);
+            CheatsPathTextBox.Text = result.ExecutablePath;
+
+            if (!hadUnsavedSettings)
+                _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+
+            UpdateSaveButtonState();
+            AddLog($"PvZ Toolkit {result.Version} распакован: {result.ExecutablePath}");
+            ShowToast("PvZ Toolkit установлен. Путь сохранён в настройках.", success: true);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка установки PvZ Toolkit: {exception}");
+            ShowToast($"Не удалось установить PvZ Toolkit: {exception.Message}", success: false);
+        }
+        finally
+        {
+            animationCancellation.Cancel();
+            await animationTask;
+            InstallToolkitButton.Content = "Скачать и установить PvZ Toolkit v1.22.0";
+            InstallToolkitButton.IsEnabled = true;
+        }
+    }
+
+    private void SaveDetectedSandboxiePath()
+    {
+        string? detectedPath = InstalledApplicationLocator.FindSandboxieDirectory();
+        if (string.IsNullOrWhiteSpace(detectedPath))
+        {
+            AddLog("Автоопределение Sandboxie Plus: папка с Start.exe и SbieIni.exe не найдена.");
+            return;
+        }
+
+        if (string.Equals(SandboxiePathTextBox.Text.Trim(), detectedPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        bool hadUnsavedSettings = HasUnsavedSettings();
+        _config.Sandboxie.Path = detectedPath;
+        _configService.Save(_config);
+        SandboxiePathTextBox.Text = detectedPath;
+        if (!hadUnsavedSettings)
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+        UpdateSaveButtonState();
+        AddLog($"Путь к Sandboxie Plus автоматически определён и сохранён: {detectedPath}");
+    }
+
+    private void SaveDetectedObsPath()
+    {
+        string? detectedPath = InstalledApplicationLocator.FindObsExecutable();
+        if (string.IsNullOrWhiteSpace(detectedPath))
+        {
+            AddLog("Автоопределение OBS Studio: obs64.exe не найден.");
+            return;
+        }
+
+        if (string.Equals(ObsPathTextBox.Text.Trim(), detectedPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        bool hadUnsavedSettings = HasUnsavedSettings();
+        _config.Obs.Executable = detectedPath;
+        _configService.Save(_config);
+        ObsPathTextBox.Text = detectedPath;
+        if (!hadUnsavedSettings)
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+        UpdateSaveButtonState();
+        AddLog($"Путь к OBS Studio автоматически определён и сохранён: {detectedPath}");
     }
 
     private async Task AnimateInstallerButtonAsync(Button button, CancellationToken cancellationToken)
