@@ -75,7 +75,7 @@ public sealed class ObsInstallerService
             using var process = Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true, Verb = "runas" });
             if (process is null)
                 throw new InvalidOperationException("Windows не смогла запустить установщик OBS Studio.");
-            return new ObsInstallResult(version, path);
+            return new ObsInstallResult(version, path, process);
         }
         catch
         {
@@ -94,4 +94,4 @@ public sealed class ObsInstallerService
     }
 }
 
-public sealed record ObsInstallResult(string Version, string InstallerPath);
+public sealed record ObsInstallResult(string Version, string InstallerPath, Process Process);

@@ -113,8 +113,7 @@ public sealed class SandboxieInstallerService
             if (process is null)
                 throw new InvalidOperationException("Windows не смогла запустить установщик Sandboxie Plus.");
 
-            process.Dispose();
-            return new SandboxieInstallResult(version, installerPath);
+            return new SandboxieInstallResult(version, installerPath, process);
         }
         catch
         {
@@ -144,4 +143,4 @@ public sealed class SandboxieInstallerService
     }
 }
 
-public sealed record SandboxieInstallResult(string Version, string InstallerPath);
+public sealed record SandboxieInstallResult(string Version, string InstallerPath, Process Process);

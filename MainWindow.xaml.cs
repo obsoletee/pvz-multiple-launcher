@@ -641,13 +641,21 @@ public partial class MainWindow : Window
     private async void InstallSandboxie_Click(object sender, RoutedEventArgs e)
     {
         InstallSandboxieButton.IsEnabled = false;
+        using var animationCancellation = new CancellationTokenSource();
+        var animationTask = AnimateInstallerButtonAsync(InstallSandboxieButton, animationCancellation.Token);
         AddLog("Запрошена загрузка и установка Sandboxie Plus.");
         try
         {
             var result = await new SandboxieInstallerService().DownloadAndLaunchAsync(
                 status => AddLog($"Sandboxie Plus: {status}"));
-            AddLog($"Sandboxie Plus {result.Version}: установщик загружен, SHA-256 проверен, запуск выполнен.");
-            ShowToast("Установщик Sandboxie Plus запущен.", success: true);
+            AddLog($"Sandboxie Plus {result.Version}: установщик запущен. Ожидание завершения установки...");
+            using (result.Process)
+            {
+                await result.Process.WaitForExitAsync();
+                int exitCode = result.Process.ExitCode;
+                AddLog($"Установщик Sandboxie Plus завершил работу с кодом {exitCode}.");
+                ShowToast(exitCode == 0 ? "Установка Sandboxie Plus завершена." : "Установщик Sandboxie Plus закрыт.", success: exitCode == 0);
+            }
         }
         catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
         {
@@ -659,19 +667,33 @@ public partial class MainWindow : Window
             AddLog($"Ошибка установки Sandboxie Plus: {exception}");
             ShowToast($"Не удалось установить Sandboxie Plus: {exception.Message}", success: false);
         }
-        finally { InstallSandboxieButton.IsEnabled = true; }
+        finally
+        {
+            animationCancellation.Cancel();
+            await animationTask;
+            InstallSandboxieButton.Content = "Скачать и установить Sandboxie Plus";
+            InstallSandboxieButton.IsEnabled = true;
+        }
     }
 
     private async void InstallObs_Click(object sender, RoutedEventArgs e)
     {
         InstallObsButton.IsEnabled = false;
+        using var animationCancellation = new CancellationTokenSource();
+        var animationTask = AnimateInstallerButtonAsync(InstallObsButton, animationCancellation.Token);
         AddLog("Запрошена загрузка и установка OBS Studio.");
         try
         {
             var result = await new ObsInstallerService().DownloadAndLaunchAsync(
                 status => AddLog($"OBS Studio: {status}"));
-            AddLog($"OBS Studio {result.Version}: установщик загружен, SHA-256 проверен, запуск выполнен.");
-            ShowToast("Установщик OBS Studio запущен.", success: true);
+            AddLog($"OBS Studio {result.Version}: установщик запущен. Ожидание завершения установки...");
+            using (result.Process)
+            {
+                await result.Process.WaitForExitAsync();
+                int exitCode = result.Process.ExitCode;
+                AddLog($"Установщик OBS Studio завершил работу с кодом {exitCode}.");
+                ShowToast(exitCode == 0 ? "Установка OBS Studio завершена." : "Установщик OBS Studio закрыт.", success: exitCode == 0);
+            }
         }
         catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
         {
@@ -683,7 +705,37 @@ public partial class MainWindow : Window
             AddLog($"Ошибка установки OBS Studio: {exception}");
             ShowToast($"Не удалось установить OBS Studio: {exception.Message}", success: false);
         }
-        finally { InstallObsButton.IsEnabled = true; }
+        finally
+        {
+            animationCancellation.Cancel();
+            await animationTask;
+            InstallObsButton.Content = "Скачать и установить OBS Studio";
+            InstallObsButton.IsEnabled = true;
+        }
+    }
+
+    private async Task AnimateInstallerButtonAsync(Button button, CancellationToken cancellationToken)
+    {
+        int dots = 1;
+        try
+        {
+            while (true)
+            {
+                button.Content = $"Установка{new string('.', dots)}";
+                await Task.Delay(400, cancellationToken);
+                dots = dots % 3 + 1;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Animation ends when the installer closes or the launch is cancelled.
+        }
+    }
+
+    private void OfficialSiteLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        e.Handled = true;
     }
 
     private void HelpLink_Click(object sender, RoutedEventArgs e)
