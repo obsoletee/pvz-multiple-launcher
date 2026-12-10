@@ -655,14 +655,22 @@ public partial class MainWindow : Window
         int animationVersion = ++_toastAnimationVersion;
         var transform = (TranslateTransform)ToastBorder.RenderTransform;
 
+        // Считываем значения до удаления предыдущих animation clocks.
+        double currentOpacity = ToastBorder.Opacity;
+        double currentY = transform.Y;
+
         ToastBorder.BeginAnimation(UIElement.OpacityProperty, null);
         transform.BeginAnimation(TranslateTransform.YProperty, null);
 
-        var fadeOut = new DoubleAnimation(ToastBorder.Opacity, 0, TimeSpan.FromMilliseconds(380))
+        // Фиксируем текущее визуальное состояние как базовое для fade-out.
+        ToastBorder.Opacity = currentOpacity;
+        transform.Y = currentY;
+
+        var fadeOut = new DoubleAnimation(currentOpacity, 0, TimeSpan.FromMilliseconds(420))
         {
             EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseIn }
         };
-        var slideUp = new DoubleAnimation(transform.Y, -18, TimeSpan.FromMilliseconds(400))
+        var slideUp = new DoubleAnimation(currentY, -18, TimeSpan.FromMilliseconds(440))
         {
             EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseIn }
         };
