@@ -1313,9 +1313,6 @@ public partial class MainWindow : Window
                 AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
                 SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
                     $"Видео сохранено: {saved}; ошибок: {errors}");
-                MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {System.IO.Path.GetFullPath(_config.Obs.RecordingPath)}",
-                    "Остановка записей OBS", MessageBoxButton.OK,
-                    errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
             }
             else
             {
@@ -1356,9 +1353,6 @@ public partial class MainWindow : Window
                 SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
                     $"Активных записей: {started}; ошибок: {errors}");
                 AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
-                MessageBox.Show($"Запись запущена: {started} из {names.Length}\nОшибок: {errors}",
-                    "Запуск OBS", MessageBoxButton.OK,
-                    errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
