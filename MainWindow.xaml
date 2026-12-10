@@ -625,33 +625,48 @@
     </TabItem>
 
     <TabItem Header="ТИТРЫ И ВЕРСИИ">
-     <Grid Background="#FFFEFC" ClipToBounds="True">
+     <Grid Background="#FFFEFC">
       <Grid.ColumnDefinitions>
        <ColumnDefinition Width="*"/>
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Grid Grid.Column="0" Margin="38,60,38,60">
-       <Grid>
+      <Grid Grid.Column="0" Margin="38,60,38,24">
+       <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+       </Grid.RowDefinitions>
+       <Grid Grid.Row="0">
         <Border Width="1" Background="#D5D5D5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,2,0,2"/>
         <Ellipse Width="15" Height="15" Fill="#17191D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0"/>
+        <TextBlock Text="v1.00" FontSize="16" FontWeight="SemiBold" Foreground="#77736D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,64,0"/>
        </Grid>
-       <TextBlock Text="v1.00" FontSize="16" FontWeight="SemiBold" Foreground="#77736D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,64,0"/>
+       <TextBlock Grid.Row="1" Text="NB Launcher 2026" FontSize="12" Foreground="#77736D" TextAlignment="Left" VerticalAlignment="Bottom"/>
       </Grid>
 
-      <Grid Grid.Column="1" Margin="28,60,28,60">
-       <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Center">
-        <Border x:Name="CreditsImageBorder" Width="400" Height="400" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,26"/>
-        <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,8"/>
-        <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,24"/>
-        <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,12"/>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-         <Border Background="#171715" CornerRadius="8" Width="32" Height="32" Margin="0,0,8,0"><TextBlock Text="▶" Foreground="#FFFFFF" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-         <TextBlock VerticalAlignment="Center" Margin="0,0,22,0"><Hyperlink NavigateUri="https://www.google.com" RequestNavigate="OfficialSiteLink_RequestNavigate" Foreground="#171715">YouTube</Hyperlink></TextBlock>
-         <Border Background="#171715" CornerRadius="8" Width="32" Height="32" Margin="0,0,8,0"><TextBlock Text="➤" Foreground="#FFFFFF" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-         <TextBlock VerticalAlignment="Center"><Hyperlink NavigateUri="https://www.google.com" RequestNavigate="OfficialSiteLink_RequestNavigate" Foreground="#171715">Telegram</Hyperlink></TextBlock>
+      <Grid Grid.Column="1" Margin="28,28,28,24">
+       <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+       </Grid.RowDefinitions>
+       <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
+         <Border x:Name="CreditsImageBorder" Width="400" Height="400" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,26"/>
+         <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,8"/>
+         <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,24"/>
+         <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,12"/>
         </StackPanel>
-        <TextBlock Text="NB Launcher 2026" FontSize="12" Foreground="#77736D" TextAlignment="Left" Margin="0,32,0,0"/>
+       </ScrollViewer>
+       <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,16,0,0">
+        <Button Width="36" Height="36" Margin="0,0,10,0" Padding="0" Background="#171715" BorderThickness="0" Cursor="Hand" Tag="https://www.youtube.com/@nikolettebreakdown" Click="HelpLink_Click" ToolTip="YouTube">
+         <Path Fill="#FFFFFF" Data="M 4,10 C 4,7.8 5.8,6 8,6 H 28 C 30.2,6 32,7.8 32,10 V 26 C 32,28.2 30.2,30 28,30 H 8 C 5.8,30 4,28.2 4,26 Z M 15,12 L 15,24 L 25,18 Z"/>
+        </Button>
+        <Button Width="36" Height="36" Margin="0,0,10,0" Padding="0" Background="#171715" BorderThickness="0" Cursor="Hand" Tag="https://t.me/obso1etee" Click="HelpLink_Click" ToolTip="Telegram">
+         <Path Fill="#FFFFFF" Data="M 4,17 L 31,6 C 33,5 34,7 33,9 L 27,30 C 26.5,32 25,32 23.5,31 L 16,25 L 12,29 C 11,30 10,29.5 10,28 L 10.5,21 L 25,10 L 8,19 L 4,18 C 2,17.5 2.5,17 4,17 Z"/>
+        </Button>
+        <Button Width="36" Height="36" Padding="0" Background="#171715" BorderThickness="0" Cursor="Hand" Tag="https://github.com/obsoletee" Click="HelpLink_Click" ToolTip="GitHub">
+         <Path Fill="#FFFFFF" Data="M 18,3 C 9.7,3 3,9.7 3,18 C 3,24.6 7.3,30.2 13.3,32 C 14.1,32.1 14.4,31.6 14.4,31.2 V 28.5 C 9.5,29.6 8.5,26.4 8.5,26.4 C 7.8,24.6 6.6,24.1 6.6,24.1 C 5,23 6.7,23 6.7,23 C 8.4,23.1 9.3,24.8 9.3,24.8 C 10.8,27.3 13.2,26.6 14.4,26.2 C 14.5,25.1 15,24.4 15.5,24 C 11.6,23.6 7.5,22 7.5,15.9 C 7.5,14.2 8.1,12.8 9.3,11.7 C 9.1,11.2 8.6,9.6 9.5,7.5 C 9.5,7.5 10.9,7.1 14.4,9.5 C 15.6,9.2 16.8,9 18,9 C 19.2,9 20.4,9.2 21.6,9.5 C 25.1,7.1 26.5,7.5 26.5,7.5 C 27.4,9.6 26.9,11.2 26.7,11.7 C 27.9,12.8 28.5,14.2 28.5,15.9 C 28.5,22 24.4,23.6 20.5,24 C 21.2,24.6 21.6,25.5 21.6,26.9 V 31.2 C 21.6,31.6 21.9,32.1 22.7,32 C 28.7,30.2 33,24.6 33,18 C 33,9.7 26.3,3 18,3 Z"/>
+        </Button>
        </StackPanel>
       </Grid>
      </Grid>
