@@ -674,7 +674,8 @@
       </Border>
      </Grid>
     </Border>
-    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,24,0" Padding="0" Width="330" CornerRadius="8" Background="#171717" BorderBrush="#777777" BorderThickness="1" Visibility="Collapsed" Opacity="0" Cursor="Hand" MouseLeftButtonUp="ToastBorder_MouseLeftButtonUp">
+    <Border x:Name="ToastBorder" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0" Padding="0" Width="330" CornerRadius="8" Background="#171717" BorderBrush="#BFC4C9" BorderThickness="1.2" Visibility="Collapsed" Opacity="1" Cursor="Hand" MouseLeftButtonUp="ToastBorder_MouseLeftButtonUp">
+     <Border.RenderTransform><TranslateTransform Y="-28"/></Border.RenderTransform>
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <Border x:Name="ToastAccent" Grid.Column="0" Background="#35A66A" CornerRadius="8,0,0,8"/>
