@@ -653,9 +653,10 @@
        </Grid.RowDefinitions>
        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,18">
         <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
-         <Border x:Name="CreditsImageBorder" Width="400" Height="400" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,26"/>
-         <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,8"/>
-         <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,24"/>
+         <Border x:Name="CreditsImageBorder" Width="400" Height="400" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+         <TextBlock Text="NB LAUNCHER" FontSize="18" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,8"/>
+         <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,4"/>
+         <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,18"/>
          <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,12"/>
         </StackPanel>
        </ScrollViewer>
