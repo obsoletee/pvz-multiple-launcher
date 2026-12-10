@@ -537,9 +537,9 @@
        </Border>
        <StackPanel Margin="0,0,0,22">
           <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus v1.19.1" Click="InstallSandboxie_Click" Width="360" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,2"/>
-          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Приложение Sandboxie Plus версия v1.19.1 · "/><Hyperlink NavigateUri="https://sandboxie-plus.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
+          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Sandboxie Plus v1.19.1 · "/><Hyperlink NavigateUri="https://sandboxie-plus.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
           <Button x:Name="InstallObsButton" Content="Скачать и установить OBS Studio 33.0.3" Click="InstallObs_Click" Width="360" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,2"/>
-          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Приложение OBS Studio версия 33.0.3 · "/><Hyperlink NavigateUri="https://obsproject.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
+          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="OBS Studio 33.0.3 · "/><Hyperlink NavigateUri="https://obsproject.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
         <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" Width="360" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Скачать PvZ O.G. Version (GAMEJOLT)" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" Width="360" HorizontalAlignment="Left" Padding="14,10"/>
        </StackPanel>
