@@ -95,7 +95,8 @@ public sealed class SandboxieService
                         break;
                     }
                 }
-                catch (ArgumentException)
+                catch (Exception exception) when (
+                    exception is ArgumentException or InvalidOperationException)
                 {
                     // Процесс мог завершиться между получением списка PID и проверкой.
                 }
