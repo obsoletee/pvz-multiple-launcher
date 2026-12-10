@@ -536,7 +536,8 @@
         </StackPanel>
        </Border>
        <StackPanel Margin="0,0,0,22">
-        <Button Content="Скачать Sandboxie Plus — официальный GitHub" Tag="https://github.com/sandboxie-plus/Sandboxie/releases/latest" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus" Click="InstallSandboxie_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,4"/>
+         <TextBlock x:Name="SandboxieInstallStatusText" Text="Установщик будет загружен с официального GitHub." FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"/>
         <Button Content="Скачать OBS Studio — официальный сайт" Tag="https://obsproject.com/download" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Скачать PvZ O.G. Version (GAMEJOLT)" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10"/>
@@ -546,9 +547,9 @@
        <Border Style="{StaticResource PanelCard}" CornerRadius="10" Margin="0,0,0,12">
         <StackPanel>
          <TextBlock Text="Шаг 1. Скачайте и установите Sandboxie Plus" FontSize="14" FontWeight="Bold" Margin="0,0,0,7"/>
-         <TextBlock Text="На странице релизов откройте версию, помеченную Latest, и скачайте установщик Sandboxie-Plus." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+         <TextBlock Text="Нажмите кнопку «Скачать и установить Sandboxie Plus» выше. Лаунчер загрузит актуальный установщик и запустит его после проверки файла." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
          <Border Background="#F5F4F0" CornerRadius="8" Padding="14" Margin="0,12,0,0">
-          <TextBlock Text="Не скачивайте Source code (zip) — это исходный код, а не установщик. Устанавливайте именно Sandboxie-Plus, а не Classic или прочие версии." FontSize="12" Foreground="#55514B" TextWrapping="Wrap"/>
+          <TextBlock Text="Лаунчер автоматически выбирает установщик Sandboxie Plus для архитектуры вашего компьютера и проверяет его контрольную сумму перед запуском." FontSize="12" Foreground="#55514B" TextWrapping="Wrap"/>
          </Border>
          <TextBlock Text="Шаг 2. Скачайте и установите Plants vs. Zombies" FontSize="14" FontWeight="Bold" Margin="0,18,0,7"/>
          <TextBlock Text="Установите удобную Вам версию игры и укажите в настройках путь к .exe файлу. Рекомендуется использовать O.G. версию игры 2009 года." FontSize="13" TextWrapping="Wrap" LineHeight="20"/>

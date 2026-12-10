@@ -638,6 +638,44 @@ public partial class MainWindow : Window
 
     private void NavigateHelp_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 3;
 
+    private async void InstallSandboxie_Click(object sender, RoutedEventArgs e)
+    {
+        InstallSandboxieButton.IsEnabled = false;
+        InstallSandboxieButton.Content = "Подготовка установщика...";
+        SandboxieInstallStatusText.Text = "Получение информации о последнем релизе Sandboxie Plus...";
+        AddLog("Запрошена загрузка и установка Sandboxie Plus.");
+
+        try
+        {
+            var installerService = new SandboxieInstallerService();
+            var result = await installerService.DownloadAndLaunchAsync(
+                status => SandboxieInstallStatusText.Text = status);
+
+            SandboxieInstallStatusText.Text = $"Установщик {result.Version} запущен. Завершите установку в открывшемся окне.";
+            InstallSandboxieButton.Content = "Запустить установщик Sandboxie Plus ещё раз";
+            AddLog($"Sandboxie Plus {result.Version}: установщик загружен, SHA-256 проверен, запуск выполнен.");
+            ShowToast("Установщик Sandboxie Plus запущен.", success: true);
+        }
+        catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
+        {
+            SandboxieInstallStatusText.Text = "Запуск установщика отменён пользователем.";
+            InstallSandboxieButton.Content = "Повторить установку Sandboxie Plus";
+            AddLog("Пользователь отменил запрос UAC для установщика Sandboxie Plus.");
+            ShowToast("Запуск установщика отменён.", success: false);
+        }
+        catch (Exception exception)
+        {
+            SandboxieInstallStatusText.Text = "Не удалось скачать или запустить установщик. Подробности — в логах.";
+            InstallSandboxieButton.Content = "Повторить установку Sandboxie Plus";
+            AddLog($"Ошибка установки Sandboxie Plus: {exception}");
+            ShowToast($"Не удалось установить Sandboxie Plus: {exception.Message}", success: false);
+        }
+        finally
+        {
+            InstallSandboxieButton.IsEnabled = true;
+        }
+    }
+
     private void HelpLink_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string address } ||
