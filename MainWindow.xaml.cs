@@ -1512,6 +1512,9 @@ public partial class MainWindow : Window
             await sandboxieService.CheckInstallationAsync(token);
             await sandboxieService.StopProcessesAsync(names, AddLog, token, _ => AdvanceProgressFromAnyThread());
 
+            _isRecording = false;
+            UpdateRecordingButtonAppearance();
+
             SetProgress(100);
             SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
             AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
