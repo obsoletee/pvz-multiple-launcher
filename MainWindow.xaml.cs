@@ -626,9 +626,6 @@ public partial class MainWindow : Window
         ToastBorder.Opacity = 0;
         transform.Y = -18;
 
-        // Complete the initial layout before starting the entrance animation.
-        ToastBorder.UpdateLayout();
-
         var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(460))
         {
             EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseOut }
