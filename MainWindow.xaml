@@ -641,7 +641,9 @@
         <Ellipse Width="15" Height="15" Fill="#17191D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0"/>
         <TextBlock Text="v1.00" FontSize="16" FontWeight="SemiBold" Foreground="#77736D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,64,0"/>
        </Grid>
-       <TextBlock Grid.Row="1" Text="NB Launcher 2026" FontSize="12" Foreground="#77736D" TextAlignment="Center" VerticalAlignment="Bottom"/>
+       <Border Grid.Row="1" Height="42" VerticalAlignment="Bottom">
+        <TextBlock Text="NB Launcher 2026" FontSize="12" Foreground="#77736D" TextAlignment="Center" VerticalAlignment="Center"/>
+       </Border>
       </Grid>
 
       <Grid Grid.Column="1" Margin="28,28,28,24">
