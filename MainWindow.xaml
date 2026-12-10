@@ -190,7 +190,7 @@
    </Setter>
   </Style>
   <Style x:Key="SidebarIconButton" TargetType="Button">
-   <Setter Property="Width" Value="42"/><Setter Property="Height" Value="42"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,10"/>
+   <Setter Property="Width" Value="42"/><Setter Property="Height" Value="42"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,6"/>
    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
     <Border x:Name="IconSurface" CornerRadius="12" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" ClipToBounds="True">
@@ -631,7 +631,7 @@
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Grid Grid.Column="0" Margin="38,28,38,12">
+      <Grid Grid.Column="0" Margin="38,22,38,12">
        <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
@@ -646,7 +646,7 @@
        </Border>
       </Grid>
 
-      <Grid Grid.Column="1" Margin="28,28,28,12">
+      <Grid Grid.Column="1" Margin="28,22,28,12">
        <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
@@ -657,7 +657,8 @@
          <TextBlock Text="NB LAUNCHER" FontSize="18" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,8"/>
          <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,4"/>
          <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,18"/>
-         <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,12"/>
+         <TextBlock Text="Связь с разработчиком:" FontSize="13" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,4"/>
+         <TextBlock Text="ilzmamedov@gmail.com" FontSize="13" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,12"/>
         </StackPanel>
        </ScrollViewer>
        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,16,0,0">
