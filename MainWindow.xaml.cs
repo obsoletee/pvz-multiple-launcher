@@ -1,4 +1,5 @@
 using System.IO;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using Microsoft.Win32;
 using PvzMultipleLauncher.Models;
@@ -11,7 +12,12 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
+using System.Windows.Shapes;
+using System.Collections.Generic;
 using System.Windows.Threading;
 
 namespace PvzMultipleLauncher;
@@ -20,11 +26,18 @@ public partial class MainWindow : Window
 {
     private readonly ConfigService _configService = new();
     private readonly DispatcherTimer _toastTimer;
+    private readonly DispatcherTimer _loadingDotsTimer;
+    private int _loadingDotCount;
+    private int _progressTotalSteps;
+    private int _progressCompletedSteps;
+    private string _operationFinalStatus = string.Empty;
     private LauncherConfig _config = new();
     private bool _isLoadingSettings = true;
     private bool _isUiInitialized;
     private bool _isOperationRunning;
+    private bool _isRecording;
     private CancellationTokenSource? _operationCts;
+    private TaskCompletionSource<bool>? _shutdownRecordingDialogCompletion;
     private bool _isChangingTabProgrammatically;
     private bool _isBypassingUnsavedCheck;
     private int _currentTabIndex;
@@ -41,7 +54,15 @@ public partial class MainWindow : Window
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _toastTimer.Tick += (_, _) => HideToast();
 
+        _loadingDotsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _loadingDotsTimer.Tick += (_, _) =>
+        {
+            _loadingDotCount = (_loadingDotCount + 1) % 3;
+            LoadingDotsText.Text = new string('.', _loadingDotCount);
+        };
+
         LoadSettings();
+        UpdateRecordingButtonAppearance();
         AddLog("Приложение запущено.");
         AddLog($"Файл runtime-ошибок: {App.ErrorLogPath}");
     }
@@ -257,6 +278,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void StartParticleCanvas_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Canvas)
+            return;
+
+        AnimateLogWireframe(StartWireframeMain, rotationSeconds: 260, driftPixels: 3.5, minOpacity: 0.08, maxOpacity: 0.14, rotationLimit: 10, rotationDurationSeconds: 60);
+    }
+
     private void LogParticleCanvas_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is not Canvas)
@@ -265,7 +294,7 @@ public partial class MainWindow : Window
         AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
     }
 
-    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels)
+    private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double minOpacity = 0.25, double maxOpacity = 0.39, double rotationLimit = 180, double rotationDurationSeconds = 0)
     {
         shape.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
 
@@ -282,9 +311,12 @@ public partial class MainWindow : Window
 
         rotation.BeginAnimation(
             System.Windows.Media.RotateTransform.AngleProperty,
-            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(rotationSeconds))
+            new DoubleAnimation(-rotationLimit, rotationLimit, TimeSpan.FromSeconds(
+                rotationDurationSeconds > 0 ? rotationDurationSeconds : rotationSeconds))
             {
-                RepeatBehavior = RepeatBehavior.Forever
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
             });
 
         perspective.BeginAnimation(
@@ -313,7 +345,7 @@ public partial class MainWindow : Window
 
         shape.BeginAnimation(
             UIElement.OpacityProperty,
-            new DoubleAnimation(0.25, 0.39, TimeSpan.FromSeconds(rotationSeconds * 0.18))
+            new DoubleAnimation(minOpacity, maxOpacity, TimeSpan.FromSeconds(rotationSeconds * 0.18))
             {
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever
@@ -666,6 +698,83 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ShowAppDialog(string title, string message)
+    {
+        AppDialogTitle.Text = title;
+        AppDialogMessage.Text = message;
+        AppDialogOverlay.Visibility = Visibility.Visible;
+        AppDialogOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        AppDialogOverlay.Opacity = 0;
+        AppDialogOverlay.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        AppDialogCard.RenderTransform = new ScaleTransform(0.96, 0.96);
+        if (AppDialogCard.RenderTransform is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+    }
+
+    private void HideAppDialog()
+    {
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
+        fade.Completed += (_, _) => AppDialogOverlay.Visibility = Visibility.Collapsed;
+        AppDialogOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    private void AppDialogClose_Click(object sender, RoutedEventArgs e) => HideAppDialog();
+
+    private Task<bool> ShowShutdownRecordingDialogAsync(string message)
+    {
+        ShutdownRecordingMessage.Text = message;
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _shutdownRecordingDialogCompletion = completion;
+
+        ShutdownRecordingOverlay.Visibility = Visibility.Visible;
+        ShutdownRecordingOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        ShutdownRecordingOverlay.Opacity = 0;
+        ShutdownRecordingOverlay.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+
+        ShutdownRecordingDialogCard.RenderTransform = new ScaleTransform(0.96, 0.96);
+        if (ShutdownRecordingDialogCard.RenderTransform is ScaleTransform scale)
+        {
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(210))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+
+        return completion.Task;
+    }
+
+    private void CompleteShutdownRecordingDialog(bool force)
+    {
+        var completion = _shutdownRecordingDialogCompletion;
+        _shutdownRecordingDialogCompletion = null;
+
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
+        fade.Completed += (_, _) => ShutdownRecordingOverlay.Visibility = Visibility.Collapsed;
+        ShutdownRecordingOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+        completion?.TrySetResult(force);
+    }
+
+    private void ShutdownRecordingForce_Click(object sender, RoutedEventArgs e)
+        => CompleteShutdownRecordingDialog(true);
+
+    private void ShutdownRecordingCancel_Click(object sender, RoutedEventArgs e)
+        => CompleteShutdownRecordingDialog(false);
+
+
     private void HideUnsavedChangesDialog(Action? completed = null)
     {
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(140));
@@ -730,67 +839,134 @@ public partial class MainWindow : Window
         string line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         LogTextBlock.Text += line + Environment.NewLine;
         LogTextBlock.ScrollToEnd();
-        if (_isOperationRunning) ProgressStageText.Text = message;
+        if (_isOperationRunning)
+        {
+            ProgressStageText.Text = message;
+            LoadingLogText.Text = message;
+        }
+    }
+
+    private void BeginProgress(int totalSteps)
+    {
+        _operationFinalStatus = string.Empty;
+        _progressTotalSteps = Math.Max(1, totalSteps);
+        _progressCompletedSteps = 0;
+        SetProgress(0);
+    }
+
+    private void AdvanceProgress()
+    {
+        if (_progressTotalSteps <= 0)
+            return;
+
+        _progressCompletedSteps = Math.Min(_progressCompletedSteps + 1, _progressTotalSteps);
+        SetProgress(100.0 * _progressCompletedSteps / _progressTotalSteps);
+    }
+
+    private void AdvanceProgressFromAnyThread()
+    {
+        if (Dispatcher.CheckAccess())
+            AdvanceProgress();
+        else
+            Dispatcher.BeginInvoke(new Action(AdvanceProgress));
     }
 
     private void SetStatus(string status, string stage)
     {
-        if (_isOperationRunning) ProgressStageText.Text = _lastLogMessage;
+        if (_isOperationRunning)
+        {
+            ProgressStageText.Text = _lastLogMessage;
+            LoadingLogText.Text = _lastLogMessage;
+        }
     }
 
     private void SetProgress(double value)
     {
         value = Math.Clamp(value, OperationProgress.Minimum, OperationProgress.Maximum);
-        double current = OperationProgress.Value;
-        OperationProgress.BeginAnimation(
-            System.Windows.Controls.Primitives.RangeBase.ValueProperty,
-            new DoubleAnimation(current, value, TimeSpan.FromMilliseconds(320))
+        if (_isOperationRunning && value >= 99.9)
+            _operationFinalStatus = "Процесс завершен";
+        double currentValue = OperationProgress.Value;
+        OperationProgress.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, null);
+
+        var animation = new System.Windows.Media.Animation.DoubleAnimation
+        {
+            From = currentValue,
+            To = value,
+            Duration = TimeSpan.FromMilliseconds(Math.Clamp(Math.Abs(value - currentValue) * 12, 160, 360)),
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                FillBehavior = FillBehavior.Stop
-            });
-        OperationProgress.Value = value;
-        double targetWidth = OperationProgressTrack.ActualWidth * value / 100.0;
+                EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut
+            },
+            FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop
+        };
+        animation.Completed += (_, _) => OperationProgress.Value = value;
+        OperationProgress.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, animation);
+
         OperationProgressFill.BeginAnimation(FrameworkElement.WidthProperty, null);
-        OperationProgressFill.BeginAnimation(
-            FrameworkElement.WidthProperty,
-            new DoubleAnimation(OperationProgressFill.ActualWidth, targetWidth, TimeSpan.FromMilliseconds(320))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                FillBehavior = FillBehavior.Stop
-            });
-        OperationProgressFill.Width = targetWidth;
+        OperationProgressFill.Width = OperationProgressTrack.ActualWidth * value / 100.0;
     }
 
     private void OperationProgress_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (ProgressText is not null)
             ProgressText.Text = $"{e.NewValue:0}%";
-        if (!_isOperationRunning && ProgressStageText is not null && e.NewValue >= 99.9)
-            ProgressStageText.Text = "Процесс завершен";
+        if (LoadingPercentText is not null)
+        {
+            LoadingPercentText.Text = $"{e.NewValue:0}%";
+            UpdateLoadingRing(e.NewValue);
+        }
+        if (!_isOperationRunning && ProgressStageText is not null)
+        {
+            string finalStatus = !string.IsNullOrEmpty(_operationFinalStatus)
+                ? _operationFinalStatus
+                : e.NewValue >= 99.9 ? "Процесс завершен" : string.Empty;
+            ProgressStageText.Text = finalStatus;
+            if (LoadingLogText is not null)
+                LoadingLogText.Text = finalStatus;
+        }
+    }
+
+    private void UpdateLoadingRing(double value)
+    {
+        if (LoadingRingProgress is null)
+            return;
+
+        const double fallbackSize = 280;
+        double width = LoadingRingProgress.ActualWidth > 0 ? LoadingRingProgress.ActualWidth : fallbackSize;
+        double height = LoadingRingProgress.ActualHeight > 0 ? LoadingRingProgress.ActualHeight : fallbackSize;
+        double centerX = width / 2;
+        double centerY = height / 2;
+        double radius = Math.Min(width, height) / 2 - 4;
+        double angle = Math.Clamp(value, 0, 100) / 100.0 * 360.0;
+
+        double startRadians = -Math.PI / 2;
+        double endRadians = startRadians + Math.Min(angle, 359.99) * Math.PI / 180.0;
+        var geometry = new System.Windows.Media.StreamGeometry();
+        if (angle > 0.01)
+        {
+            var start = new Point(centerX + radius * Math.Cos(startRadians), centerY + radius * Math.Sin(startRadians));
+            var end = new Point(centerX + radius * Math.Cos(endRadians), centerY + radius * Math.Sin(endRadians));
+
+            using (var context = geometry.Open())
+            {
+                context.BeginFigure(start, isFilled: false, isClosed: false);
+                context.ArcTo(end, new Size(radius, radius), 0, angle > 180,
+                    System.Windows.Media.SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
+            }
+        }
+
+        geometry.Freeze();
+        LoadingRingProgress.Data = geometry;
+
     }
 
     private void ConfigureProgressVisuals()
     {
-        var brush = new System.Windows.Media.LinearGradientBrush
+        if (LoadingRingProgress is not null)
         {
-            StartPoint = new Point(0, 0.5),
-            EndPoint = new Point(1, 0.5),
-            MappingMode = System.Windows.Media.BrushMappingMode.RelativeToBoundingBox,
-            GradientStops = new System.Windows.Media.GradientStopCollection
-            {
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.0),
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.36),
-                new(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.47),
-                new(System.Windows.Media.Color.FromArgb(220, 255, 255, 255), 0.50),
-                new(System.Windows.Media.Color.FromArgb(105, 255, 255, 255), 0.53),
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 0.64),
-                new(System.Windows.Media.Color.FromRgb(18, 18, 18), 1.0)
-            },
-            RelativeTransform = new System.Windows.Media.TranslateTransform(-1, 0)
-        };
-        OperationProgressFill.Background = brush;
-        UpdateProgressFillWidth();
+            LoadingRingProgress.Stroke = new SolidColorBrush(
+                System.Windows.Media.Color.FromRgb(12, 12, 12));
+        }
     }
 
     private void OperationProgressTrack_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -824,9 +1000,29 @@ public partial class MainWindow : Window
         CancelOperationButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         CancelOperationButton.IsEnabled = running;
         CancelOperationButton.Content = "Прервать процесс";
-        ProgressStageText.Text = running
-            ? _lastLogMessage
-            : (OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty);
+        string finalStatus = !string.IsNullOrEmpty(_operationFinalStatus)
+            ? _operationFinalStatus
+            : OperationProgress.Value >= 99.9 ? "Процесс завершен" : string.Empty;
+        ProgressStageText.Text = running ? _lastLogMessage : finalStatus;
+        LoadingLogText.Text = running ? _lastLogMessage : finalStatus;
+
+
+        if (running)
+        {
+            _loadingDotCount = -1;
+            LoadingDotsText.Text = string.Empty;
+            _loadingDotsTimer.Start();
+            OperationProgress.BeginAnimation(RangeBase.ValueProperty, null);
+            OperationProgress.Value = 0;
+            UpdateLoadingRing(0);
+        }
+        else
+        {
+            _loadingDotsTimer.Stop();
+            LoadingDotsText.Text = string.Empty;
+            _progressTotalSteps = 0;
+            _progressCompletedSteps = 0;
+        }
 
         if (OperationProgressFill.Background is System.Windows.Media.LinearGradientBrush brush &&
             brush.RelativeTransform is System.Windows.Media.TranslateTransform transform)
@@ -850,13 +1046,11 @@ public partial class MainWindow : Window
         }
 
         StartProcessButton.IsEnabled = !running;
-        StopRecordingButton.IsEnabled = !running;
-        StartRecordingButton.IsEnabled = !running;
+        RecordingToggleButton.IsEnabled = !running;
         ShutdownButton.IsEnabled = !running;
         CancelOperationButton.IsEnabled = running && !(_operationCts?.IsCancellationRequested ?? true);
         StartProcessButton.Opacity = running ? 0.52 : 1;
-        StopRecordingButton.Opacity = running ? 0.52 : 1;
-        StartRecordingButton.Opacity = running ? 0.52 : 1;
+        RecordingToggleButton.Opacity = running ? 0.52 : 1;
         ShutdownButton.Opacity = running ? 0.52 : 1;
     }
 
@@ -938,12 +1132,13 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        BeginProgress(4 + _config.Game.Instances +
+            (_config.Cheats.Enabled ? 1 + _config.Game.Instances : 0) +
+            (_config.Obs.Enabled ? _config.Game.Instances : 0));
         CancellationToken token = _operationCts!.Token;
         AddLog("Запрошена подготовка песочниц Sandboxie.");
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
-        SetProgress(2);
         AddLog("Инициализация конфигурации и проверка доступности Sandboxie.");
-        SetProgress(5);
 
         try
         {
@@ -951,28 +1146,27 @@ public partial class MainWindow : Window
             AddLog("Проверка установки Sandboxie Plus...");
             await sandboxieService.CheckInstallationAsync(token);
             AddLog("Sandboxie отвечает. Проверяем службу и доступность API.");
-            SetProgress(12);
+            AdvanceProgress();
             AddLog("Установка Sandboxie найдена. Получение списка песочниц...");
-            SetProgress(16);
 
             AddLog("Отправлен запрос списка существующих песочниц.");
-            SetProgress(20);
             var existingBoxes = await sandboxieService.QueryBoxesAsync(token);
+            AdvanceProgress();
             AddLog(existingBoxes.Count == 0
                 ? "Существующие песочницы не обнаружены."
                 : $"Найдено песочниц: {existingBoxes.Count}. " + string.Join(", ", existingBoxes));
 
             SetStatus("Подготовка", $"Создание/проверка {_config.Game.Instances} песочниц");
             AddLog($"Проверяем и при необходимости создаём {_config.Game.Instances} песочниц.");
-            SetProgress(22);
             var sandboxes = await sandboxieService.EnsureSandboxesAsync(_config.Game.Instances, token);
+            AdvanceProgress();
             AddLog("Список песочниц сформирован. Проверяем пути запуска.");
-            SetProgress(30);
             AddLog($"Подготовка завершена. Готовы песочницы: {string.Join(", ", sandboxes)}");
 
             var gameService = new GameService(_config.Game, _config.Sandboxie);
             AddLog($"Проверка файла игры: {_config.Game.Executable}");
             await gameService.ValidateGameAsync();
+            AdvanceProgress();
 
             SetStatus("Запуск игры", $"Запуск экземпляров: {sandboxes.Count}");
             AddLog("Начинаем последовательный запуск Plants vs. Zombies...");
@@ -985,7 +1179,7 @@ public partial class MainWindow : Window
                         ? $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                         : $"[{result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                    SetProgress(30 + (30.0 * (result.Index - 0.35) / sandboxes.Count));
+                    AdvanceProgress();
                 },
                 token
             );
@@ -1001,8 +1195,8 @@ public partial class MainWindow : Window
 
                 AddLog($"Проверка файла чита: {_config.Cheats.Executable}");
                 await cheatService.ValidateCheatAsync();
+                AdvanceProgress();
 
-                SetProgress(60);
                 SetStatus("Запуск читов", $"Запуск читов: {sandboxes.Count}");
                 AddLog("Начинаем последовательный запуск читов...");
 
@@ -1014,7 +1208,7 @@ public partial class MainWindow : Window
                             ? $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: команда запуска отправлена."
                             : $"[Читы {result.Index}/{sandboxes.Count}] {result.BoxName}: ошибка запуска — {result.Error}");
 
-                        SetProgress(60 + (20.0 * (result.Index - 0.35) / sandboxes.Count));
+                        AdvanceProgress();
                     },
                     token
                 );
@@ -1028,7 +1222,6 @@ public partial class MainWindow : Window
             }
             else
             {
-                SetProgress(80);
                 AddLog("Запуск читов отключён в настройках.");
             }
 
@@ -1037,10 +1230,10 @@ public partial class MainWindow : Window
                 if (string.IsNullOrWhiteSpace(_config.Obs.Executable))
                     throw new InvalidOperationException("OBS включён, но путь к OBS Studio не указан. Укажите путь в настройках.");
                 var obsService = new ObsService(_config.Obs, _config.Sandboxie);
-                SetProgress(80);
                 SetStatus("Подготовка OBS", $"Запуск и настройка {sandboxes.Count} экземпляров");
                 AddLog("Запускаем OBS в песочницах и полностью настраиваем сцены. Запись пока не запускается.");
-                var obsResults = await obsService.PrepareAsync(sandboxes, AddLog, token);
+                var obsResults = await obsService.PrepareAsync(
+                    sandboxes, AddLog, token, _ => AdvanceProgressFromAnyThread());
                 int obsReady = obsResults.Count(x => x.Success);
                 AddLog($"Подготовка OBS завершена: готово {obsReady} из {sandboxes.Count}.");
                 if (obsReady != sandboxes.Count)
@@ -1059,6 +1252,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            _operationFinalStatus = "Процесс прерван";
             SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
             AddLog("Текущий процесс прерван пользователем.");
         }
@@ -1067,7 +1261,7 @@ public partial class MainWindow : Window
             SetProgress(0);
             AddLog($"Ошибка запуска процесса: {exception.Message}");
             SetStatus("Ошибка", "Не удалось подготовить или запустить игру");
-            MessageBox.Show(exception.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowAppDialog("Ошибка запуска", exception.Message);
         }
         finally
         {
@@ -1075,122 +1269,156 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void StopRecording_Click(object sender, RoutedEventArgs e)
+    private void UpdateRecordingButtonAppearance()
     {
-        if (_isOperationRunning)
+        if (RecordingButtonLabel is null || RecordingAccent is null)
             return;
 
-        if (!ApplySettingsFromUi())
-        {
-            AddLog("Остановка записей отменена: проверьте настройки.");
-            return;
-        }
-
-        if (!_config.Obs.Enabled)
-        {
-            AddLog("Остановка записей невозможна: OBS отключён в настройках.");
-            return;
-        }
-
-        SetOperationRunning(true);
-        CancellationToken token = _operationCts!.Token;
-        try
-        {
-            var names = Enumerable.Range(1, _config.Game.Instances)
-                .Select(i => $"PvZ_{i}")
-                .ToArray();
-            var service = new ObsService(_config.Obs, _config.Sandboxie);
-            SetStatus("Остановка записи", "Подключение к экземплярам OBS");
-            AddLog("Подключаемся к OBS и останавливаем все активные записи...");
-            SetProgress(0);
-            var results = await service.StopAndCollectAsync(names, AddLog, token);
-            SetProgress(100);
-            int saved = results.Count(x => x.Success);
-            int errors = results.Count - saved;
-            AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
-            SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
-                $"Видео сохранено: {saved}; ошибок: {errors}");
-            MessageBox.Show($"Видео сохранено: {saved}\nОшибок: {errors}\nПапка: {Path.GetFullPath(_config.Obs.RecordingPath)}",
-                "Остановка записей OBS", MessageBoxButton.OK,
-                errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
-            AddLog("Текущий процесс прерван пользователем.");
-        }
-        catch (Exception exception)
-        {
-            AddLog($"Ошибка остановки OBS: {exception.Message}");
-            SetStatus("Ошибка", "Не удалось остановить или сохранить записи");
-            MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            SetOperationRunning(false);
-        }
+        RecordingButtonLabel.Text = _isRecording ? "ОСТАНОВИТЬ ЗАПИСЬ" : "НАЧАТЬ ЗАПИСЬ";
+        var accent = _isRecording
+            ? Color.FromRgb(231, 76, 60)
+            : Color.FromRgb(40, 180, 99);
+        RecordingButtonLabel.Foreground = Brushes.White;
+        RecordingAccent.Background = new SolidColorBrush(accent);
+        RecordingToggleButton.BorderThickness = new Thickness(1.5);
+        RecordingToggleButton.BorderBrush = CreateMetallicAccentBrush(accent);
     }
 
-    private async void StartRecording_Click(object sender, RoutedEventArgs e)
+    private static LinearGradientBrush CreateMetallicAccentBrush(Color accent)
+    {
+        var dark = Color.FromRgb(
+            (byte)(accent.R * 0.55),
+            (byte)(accent.G * 0.55),
+            (byte)(accent.B * 0.55));
+        var light = Color.FromRgb(
+            (byte)Math.Min(255, accent.R + (255 - accent.R) * 0.55),
+            (byte)Math.Min(255, accent.G + (255 - accent.G) * 0.55),
+            (byte)Math.Min(255, accent.B + (255 - accent.B) * 0.55));
+
+        return new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new GradientStop(light, 0),
+                new GradientStop(accent, 0.28),
+                new GradientStop(dark, 0.52),
+                new GradientStop(accent, 0.76),
+                new GradientStop(light, 1)
+            },
+            new Point(0, 0),
+            new Point(1, 1));
+    }
+
+    private async void RecordingToggle_Click(object sender, RoutedEventArgs e)
     {
         if (_isOperationRunning)
             return;
 
         if (!ApplySettingsFromUi())
         {
-            AddLog("Запуск OBS отменён: проверьте настройки.");
+            AddLog(_isRecording
+                ? "Остановка записей отменена: проверьте настройки."
+                : "Запуск OBS отменён: проверьте настройки.");
             return;
         }
 
         if (!_config.Obs.Enabled)
         {
-            AddLog("Запуск OBS отменён: OBS отключён в настройках.");
+            AddLog(_isRecording
+                ? "Остановка записей невозможна: OBS отключён в настройках."
+                : "Запуск OBS отменён: OBS отключён в настройках.");
             return;
         }
 
         SetOperationRunning(true);
+        BeginProgress(_config.Game.Instances);
         CancellationToken token = _operationCts!.Token;
+        DispatcherTimer? uiHeartbeat = null;
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
                 .Select(i => $"PvZ_{i}")
                 .ToArray();
             var service = new ObsService(_config.Obs, _config.Sandboxie);
-            SetProgress(0);
-            SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
-            AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
-            var results = await Task.Run(async () =>
-                await service.StartRecordingAsync(names, message =>
+
+            if (_isRecording)
+            {
+                SetStatus("Остановка записи", "Подключение к экземплярам OBS");
+                AddLog("Подключаемся к OBS и останавливаем все активные записи...");
+                var results = await service.StopAndCollectAsync(
+                    names, AddLog, token, _ => AdvanceProgressFromAnyThread());
+                SetProgress(100);
+                int saved = results.Count(x => x.Success);
+                int errors = results.Count - saved;
+
+                if (errors == 0)
                 {
-                    Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
-                }, token), token);
-            int started = results.Where(x => x.Success)
-                .Select(x => x.Name)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
-            int errors = names.Length - started;
-            SetProgress(100);
-            SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
-                $"Активных записей: {started}; ошибок: {errors}");
-            AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
-            MessageBox.Show($"Запись запущена: {started} из {names.Length}\nОшибок: {errors}",
-                "Запуск OBS", MessageBoxButton.OK,
-                errors == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                    _isRecording = false;
+                    UpdateRecordingButtonAppearance();
+                }
+
+                AddLog($"Сохранение записей завершено. Успешно: {saved}; ошибок: {errors}.");
+                SetStatus(errors == 0 ? "Готово" : "Завершено с ошибками",
+                    $"Видео сохранено: {saved}; ошибок: {errors}");
+            }
+            else
+            {
+                SetStatus("Запуск записи", $"Подключение к {names.Length} подготовленным экземплярам OBS");
+                AddLog("Подключаемся к уже запущенным экземплярам OBS и отправляем только команду запуска записи...");
+
+                var lastUiTick = Stopwatch.StartNew();
+                uiHeartbeat = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+                uiHeartbeat.Tick += (_, _) =>
+                {
+                    long delayMs = lastUiTick.ElapsedMilliseconds;
+                    lastUiTick.Restart();
+                    if (delayMs >= 1500)
+                        AddLog($"ДИАГНОСТИКА UI: задержка Dispatcher {delayMs} мс во время запуска записи (поток {Environment.CurrentManagedThreadId}).");
+                };
+                uiHeartbeat.Start();
+                AddLog($"ДИАГНОСТИКА UI: запуск записи выполняется в фоне; UI-поток {Environment.CurrentManagedThreadId}.");
+
+                var results = await Task.Run(async () =>
+                    await service.StartRecordingAsync(names, message =>
+                    {
+                        Dispatcher.BeginInvoke(new Action(() => AddLog(message)));
+                    }, token, _ => AdvanceProgressFromAnyThread()), token);
+
+                int started = results.Where(x => x.Success)
+                    .Select(x => x.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+                int errors = names.Length - started;
+
+                if (started > 0)
+                {
+                    _isRecording = true;
+                    UpdateRecordingButtonAppearance();
+                }
+
+                SetProgress(100);
+                SetStatus(errors == 0 ? "Запись активна" : "Запись запущена с ошибками",
+                    $"Активных записей: {started}; ошибок: {errors}");
+                AddLog($"Итог запуска OBS: активных записей {started} из {names.Length}; ошибок {errors}.");
+            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            _operationFinalStatus = "Процесс прерван";
             SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
             AddLog("Текущий процесс прерван пользователем.");
         }
         catch (Exception exception)
         {
             SetProgress(0);
-            AddLog($"Ошибка запуска OBS: {exception.Message}");
-            SetStatus("Ошибка OBS", "Не удалось подключиться или запустить запись");
-            MessageBox.Show(exception.Message, "Ошибка OBS", MessageBoxButton.OK, MessageBoxImage.Error);
+            AddLog($"Ошибка OBS: {exception.Message}");
+            SetStatus("Ошибка OBS", _isRecording
+                ? "Не удалось остановить или сохранить записи"
+                : "Не удалось подключиться или запустить запись");
+            ShowAppDialog("Ошибка OBS", exception.Message);
         }
         finally
         {
+            uiHeartbeat?.Stop();
             SetOperationRunning(false);
         }
     }
@@ -1207,44 +1435,85 @@ public partial class MainWindow : Window
         }
 
         SetOperationRunning(true);
+        BeginProgress(_config.Game.Instances * (_config.Obs.Enabled ? 2 : 1));
         CancellationToken token = _operationCts!.Token;
         try
         {
             var names = Enumerable.Range(1, _config.Game.Instances)
                 .Select(i => $"PvZ_{i}")
                 .ToArray();
+            var sandboxieService = new SandboxieService(_config.Sandboxie);
 
             SetProgress(0);
             AddLog("Запрошено полное завершение работы.");
-            SetStatus("Завершение", "Остановка записей OBS");
 
             if (_config.Obs.Enabled)
             {
-                var obsService = new ObsService(_config.Obs, _config.Sandboxie);
-                AddLog("Проверяем записи OBS: активные записи будут остановлены, видео сохранены.");
-                var recordingResults = await obsService.StopActiveAndCollectAsync(names, AddLog, token);
-                var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
+                SetStatus("Завершение", "Проверка запущенных экземпляров OBS");
+                string obsProcessName = System.IO.Path.GetFileNameWithoutExtension(_config.Obs.Executable);
+                AddLog($"Проверяем, в каких песочницах запущен {obsProcessName}.");
+                var runningObsSandboxes = await sandboxieService.GetSandboxesRunningProcessAsync(
+                    names, obsProcessName, AddLog, token);
 
-                if (recordingErrors.Length > 0)
+                if (runningObsSandboxes.Count == 0)
                 {
-                    string details = string.Join(Environment.NewLine,
-                        recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
-                    throw new InvalidOperationException(
-                        "Не удалось гарантированно сохранить все записи. Песочницы оставлены без изменений, чтобы не потерять видео." +
-                        Environment.NewLine + details);
+                    AddLog("Запущенных экземпляров OBS нет. Остановка записей пропущена.");
                 }
+                else
+                {
+                    SetStatus("Завершение", $"Остановка записей в {runningObsSandboxes.Count} экземплярах OBS");
+                    var obsService = new ObsService(_config.Obs, _config.Sandboxie);
+                    AddLog($"Найдено OBS: {string.Join(", ", runningObsSandboxes)}. Останавливаем активные записи.");
+                    var recordingResults = await obsService.StopActiveAndCollectAsync(
+                        runningObsSandboxes, AddLog, token, _ => AdvanceProgressFromAnyThread());
+                    var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
 
-                AddLog("Все записи OBS остановлены или уже были остановлены ранее.");
+                    if (recordingErrors.Length > 0)
+                    {
+                        string details = string.Join(Environment.NewLine,
+                            recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
+                        AddLog($"Не удалось остановить записи в {recordingErrors.Length} экземплярах OBS.");
+
+                        CancelOperationButton.IsEnabled = false;
+                        bool forceShutdown;
+                        try
+                        {
+                            forceShutdown = await ShowShutdownRecordingDialogAsync(
+                                "Не удалось остановить запись во всех экземплярах OBS. Если продолжить, несохранённые видео могут быть потеряны."
+                                + Environment.NewLine + Environment.NewLine + details);
+                        }
+                        finally
+                        {
+                            CancelOperationButton.IsEnabled = true;
+                        }
+
+                        if (!forceShutdown)
+                        {
+                            SetProgress(0);
+                            SetStatus("Завершение отменено", "Программы оставлены запущенными");
+                            AddLog("Пользователь отменил завершение работы. Остальные приложения не остановлены.");
+                            return;
+                        }
+
+                        AddLog("Пользователь подтвердил принудительное завершение, несмотря на ошибки остановки записи.");
+                    }
+                    else
+                    {
+                        AddLog("Все записи OBS остановлены или уже были остановлены ранее.");
+                    }
+                }
             }
             else
             {
-                AddLog("OBS отключён в настройках: этап остановки записи пропущен.");
+                AddLog("OBS отключён в настройках: этап проверки и остановки записей пропущен.");
             }
 
             SetStatus("Завершение", "Остановка игры, читов и OBS");
-            var sandboxieService = new SandboxieService(_config.Sandboxie);
             await sandboxieService.CheckInstallationAsync(token);
-            await sandboxieService.StopProcessesAsync(names, AddLog, token);
+            await sandboxieService.StopProcessesAsync(names, AddLog, token, _ => AdvanceProgressFromAnyThread());
+
+            _isRecording = false;
+            UpdateRecordingButtonAppearance();
 
             SetProgress(100);
             SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
@@ -1252,6 +1521,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
+            _operationFinalStatus = "Процесс прерван";
             SetStatus("Прервано", "Процесс остановлен по запросу пользователя");
             AddLog("Текущий процесс прерван пользователем.");
         }
@@ -1332,4 +1602,5 @@ public partial class MainWindow : Window
             AddLog($"Выбрана папка записей: {dialog.FolderName}");
         }
     }
+
 }

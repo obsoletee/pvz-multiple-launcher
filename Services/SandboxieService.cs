@@ -53,6 +53,69 @@ public sealed class SandboxieService
             .ToArray();
     }
 
+    public async Task<IReadOnlyList<string>> GetSandboxesRunningProcessAsync(
+        IReadOnlyList<string> sandboxNames,
+        string processName,
+        Action<string>? log = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sandboxNames);
+        if (string.IsNullOrWhiteSpace(processName))
+            throw new ArgumentException("Не указано имя процесса для проверки.", nameof(processName));
+
+        string expectedName = Path.GetFileNameWithoutExtension(processName);
+        var running = new List<string>();
+
+        foreach (string box in sandboxNames.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = await RunProcessAsync(_startPath, [$"/box:{box}", "/listpids"], cancellationToken);
+            string[] lines = result.StandardOutput
+                .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            if (lines.Length == 0 || !int.TryParse(lines[0], out int processCount) || processCount < 0 ||
+                lines.Length - 1 < processCount)
+            {
+                throw new InvalidOperationException(
+                    $"Sandboxie не вернул корректный список процессов песочницы {box}. Завершение отменено для безопасности.");
+            }
+
+            bool found = false;
+            foreach (string line in lines.Skip(1).Take(processCount))
+            {
+                if (!int.TryParse(line, out int processId) || processId <= 0)
+                    throw new InvalidOperationException($"Sandboxie вернул некорректный PID в песочнице {box}: {line}");
+
+                try
+                {
+                    using var process = Process.GetProcessById(processId);
+                    if (process.ProcessName.Equals(expectedName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                catch (Exception exception) when (
+                    exception is ArgumentException or InvalidOperationException)
+                {
+                    // Процесс мог завершиться между получением списка PID и проверкой.
+                }
+            }
+
+            if (found)
+            {
+                running.Add(box);
+                log?.Invoke($"Sandboxie {box}: найден запущенный процесс {expectedName}.");
+            }
+            else
+            {
+                log?.Invoke($"Sandboxie {box}: процесс {expectedName} не запущен.");
+            }
+        }
+
+        return running;
+    }
+
     public async Task<IReadOnlyList<string>> EnsureSandboxesAsync(
         int instances,
         CancellationToken cancellationToken = default)
@@ -91,7 +154,8 @@ public sealed class SandboxieService
     public async Task StopProcessesAsync(
         IReadOnlyList<string> sandboxNames,
         Action<string>? log = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<string>? onSandboxCompleted = null)
     {
         ArgumentNullException.ThrowIfNull(sandboxNames);
         if (sandboxNames.Count == 0)
@@ -107,13 +171,18 @@ public sealed class SandboxieService
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        foreach (string name in targets)
+        foreach (string name in sandboxNames.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            log?.Invoke($"Sandboxie {name}: отправляем запрос на завершение всех процессов.");
-            await RunProcessAsync(_startPath, [$"/box:{name}", "/terminate"], cancellationToken);
-            log?.Invoke($"Sandboxie {name}: запрос на завершение процессов выполнен.");
+            if (existing.Contains(name))
+            {
+                log?.Invoke($"Sandboxie {name}: отправляем запрос на завершение всех процессов.");
+                await RunProcessAsync(_startPath, [$"/box:{name}", "/terminate"], cancellationToken);
+                log?.Invoke($"Sandboxie {name}: запрос на завершение процессов выполнен.");
+            }
+
+            onSandboxCompleted?.Invoke(name);
         }
 
         log?.Invoke(targets.Length == 0
