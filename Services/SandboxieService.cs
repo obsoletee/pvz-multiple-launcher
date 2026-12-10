@@ -71,7 +71,7 @@ public sealed class SandboxieService
             cancellationToken.ThrowIfCancellationRequested();
             var result = await RunProcessAsync(_startPath, [$"/box:{box}", "/listpids"], cancellationToken);
             string[] lines = result.StandardOutput
-                .Split(["\\r\\n", "\\n"], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                .Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             if (lines.Length == 0 || !int.TryParse(lines[0], out int processCount) || processCount < 0 ||
                 lines.Length - 1 < processCount)
