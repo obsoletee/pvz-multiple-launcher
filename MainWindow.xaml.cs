@@ -614,8 +614,18 @@ public partial class MainWindow : Window
         ToastAccent.Background = new System.Windows.Media.SolidColorBrush(success
             ? System.Windows.Media.Color.FromRgb(65, 177, 116)
             : System.Windows.Media.Color.FromRgb(210, 75, 75));
+
         ToastBorder.Visibility = Visibility.Visible;
-        ToastBorder.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+        var transform = (TranslateTransform)ToastBorder.RenderTransform;
+        transform.BeginAnimation(TranslateTransform.YProperty, null);
+        transform.Y = -28;
+        transform.BeginAnimation(
+            TranslateTransform.YProperty,
+            new DoubleAnimation(-28, 0, TimeSpan.FromMilliseconds(240))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
+
         _toastTimer.Start();
     }
 
@@ -628,9 +638,18 @@ public partial class MainWindow : Window
     private void HideToast()
     {
         _toastTimer.Stop();
-        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(180));
-        fade.Completed += (_, _) => ToastBorder.Visibility = Visibility.Collapsed;
-        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fade);
+        var transform = (TranslateTransform)ToastBorder.RenderTransform;
+        transform.BeginAnimation(TranslateTransform.YProperty, null);
+        var slideUp = new DoubleAnimation(transform.Y, -28, TimeSpan.FromMilliseconds(200))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+        };
+        slideUp.Completed += (_, _) =>
+        {
+            ToastBorder.Visibility = Visibility.Collapsed;
+            transform.Y = -28;
+        };
+        transform.BeginAnimation(TranslateTransform.YProperty, slideUp);
     }
 
     private void NavigateStart_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 0;
