@@ -671,7 +671,7 @@ public partial class MainWindow : Window
         {
             animationCancellation.Cancel();
             await animationTask;
-            InstallSandboxieButton.Content = "Скачать и установить Sandboxie Plus";
+            InstallSandboxieButton.Content = "Скачать и установить Sandboxie Plus v1.19.1";
             InstallSandboxieButton.IsEnabled = true;
         }
     }
@@ -709,7 +709,7 @@ public partial class MainWindow : Window
         {
             animationCancellation.Cancel();
             await animationTask;
-            InstallObsButton.Content = "Скачать и установить OBS Studio";
+            InstallObsButton.Content = "Скачать и установить OBS Studio 33.0.3";
             InstallObsButton.IsEnabled = true;
         }
     }

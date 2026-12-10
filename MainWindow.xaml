@@ -75,7 +75,7 @@
     <ControlTemplate.Triggers>
      <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.24"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.12"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="StartPoint" From="-1.4,0" To="1.4,0" Duration="0:0:1.05"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="EndPoint" From="-0.4,1" To="2.4,1" Duration="0:0:1.05"/></Storyboard></BeginStoryboard></EventTrigger>
      <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.28"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></EventTrigger>
-     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.4"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Background" Value="#858585"/><Setter TargetName="B" Property="BorderBrush" Value="#858585"/><Setter TargetName="B" Property="Opacity" Value="1"/></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
@@ -536,12 +536,12 @@
         </StackPanel>
        </Border>
        <StackPanel Margin="0,0,0,22">
-          <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus" Click="InstallSandboxie_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,2"/>
-          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Версия v1.19.1 · "/><Hyperlink NavigateUri="https://sandboxie-plus.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
-          <Button x:Name="InstallObsButton" Content="Скачать и установить OBS Studio" Click="InstallObs_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,2"/>
-          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Версия 33.0.3 · "/><Hyperlink NavigateUri="https://obsproject.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
-        <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
-        <Button Content="Скачать PvZ O.G. Version (GAMEJOLT)" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10"/>
+          <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus v1.19.1" Click="InstallSandboxie_Click" Width="360" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,2"/>
+          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Приложение Sandboxie Plus версия v1.19.1 · "/><Hyperlink NavigateUri="https://sandboxie-plus.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
+          <Button x:Name="InstallObsButton" Content="Скачать и установить OBS Studio 33.0.3" Click="InstallObs_Click" Width="360" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,2"/>
+          <TextBlock FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"><Run Text="Приложение OBS Studio версия 33.0.3 · "/><Hyperlink NavigateUri="https://obsproject.com/" RequestNavigate="OfficialSiteLink_RequestNavigate">Официальный сайт</Hyperlink></TextBlock>
+        <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" Width="360" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+        <Button Content="Скачать PvZ O.G. Version (GAMEJOLT)" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" Width="360" HorizontalAlignment="Left" Padding="14,10"/>
        </StackPanel>
 
        <TextBlock Text="02 УСТАНОВКА НЕОБХОДИМЫХ ПРИЛОЖЕНИЙ" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
