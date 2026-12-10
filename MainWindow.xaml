@@ -636,7 +636,7 @@
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
        </Grid.RowDefinitions>
-       <Grid Grid.Row="0" Margin="0,7.5,0,18">
+       <Grid Grid.Row="0" Margin="0,15,0,18">
         <Border Width="1" Background="#D5D5D5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,2,0,2"/>
         <Ellipse Width="15" Height="15" Fill="#17191D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0"/>
         <TextBlock Text="v1.00" FontSize="16" FontWeight="SemiBold" Foreground="#77736D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,64,0"/>
@@ -653,7 +653,7 @@
        </Grid.RowDefinitions>
        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,18">
         <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
-         <Border x:Name="CreditsImageBorder" Width="400" Height="400" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+         <Border x:Name="CreditsImageBorder" Width="400" Height="400" CornerRadius="24" HorizontalAlignment="Left" Margin="0,0,0,12"/>
          <TextBlock Text="NB LAUNCHER" FontSize="18" FontWeight="Bold" Foreground="#171715" TextAlignment="Left" Margin="0,0,0,8"/>
          <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,4"/>
          <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,18"/>
