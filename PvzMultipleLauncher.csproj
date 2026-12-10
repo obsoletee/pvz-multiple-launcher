@@ -12,7 +12,7 @@
     <Content Include="Assets\Videos\*.mp4">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Resource Include="Assets\Images\*.webp" />
+    <Resource Include="Assets\Images\*.png" />
   </ItemGroup>
 
 </Project>
