@@ -75,7 +75,7 @@
     <ControlTemplate.Triggers>
      <EventTrigger RoutedEvent="MouseEnter"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.24"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.012" Duration="0:0:0.16"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0.92" Duration="0:0:0.12"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="StartPoint" From="-1.4,0" To="1.4,0" Duration="0:0:1.05"/><PointAnimation Storyboard.TargetName="MetallicSweep" Storyboard.TargetProperty="EndPoint" From="-0.4,1" To="2.4,1" Duration="0:0:1.05"/></Storyboard></BeginStoryboard></EventTrigger>
      <EventTrigger RoutedEvent="MouseLeave"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.28"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="B" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="ButtonGloss" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></EventTrigger>
-     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Background" Value="#858585"/><Setter TargetName="B" Property="BorderBrush" Value="#858585"/><Setter TargetName="B" Property="Opacity" Value="1"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Background" Value="#707070"/><Setter TargetName="B" Property="BorderBrush" Value="#707070"/><Setter TargetName="B" Property="Opacity" Value="1"/></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
@@ -113,7 +113,7 @@
   </Style>
   <Style TargetType="TextBox">
    <EventSetter Event="GotKeyboardFocus" Handler="TextBox_GotKeyboardFocus"/>
-   <Setter Property="Cursor" Value="Arrow"/><Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#111111"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#D2CFC8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10,6"/><Setter Property="Height" Value="38"/><Setter Property="MinHeight" Value="38"/><Setter Property="FontSize" Value="13"/><Setter Property="CaretBrush" Value="#111111"/><Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
     <Border x:Name="TextFieldBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" UseLayoutRounding="True">
      <ScrollViewer x:Name="PART_ContentHost" Margin="2,1" Padding="{TemplateBinding Padding}" Background="Transparent" Focusable="False" VerticalAlignment="Stretch" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -434,7 +434,7 @@
      </Grid>
     </TabItem>
     <TabItem Header="НАСТРОЙКИ"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ><StackPanel Margin="20,22">
-     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button x:Name="SaveSettingsButton" Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" IsEnabled="False" Background="#DCDCDC" BorderBrush="#DCDCDC" Foreground="#787878" Padding="18,11" Margin="16,0,0,0"/></Grid>
+     <Grid Margin="0,0,0,26"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Настройки приложения" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/><Button x:Name="SaveSettingsButton" Grid.Column="1" Content="Сохранить настройки" Click="SaveSettings_Click" IsEnabled="False" Background="#707070" BorderBrush="#707070" Foreground="#FFFFFF" Padding="18,11" Margin="16,0,0,0"/></Grid>
      
      <TextBlock Text="ОБЩИЕ" Style="{StaticResource SectionTitle}"/>
      <StackPanel Margin="0,0,0,24">
@@ -454,22 +454,22 @@
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="SANDBOXIE PLUS" Style="{StaticResource SectionTitle}"/>
      <TextBlock x:Name="SandboxiePathLabel" Text="Папка установки Sandboxie Plus *" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxie_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxiePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <DockPanel Margin="0,0,0,17"><Button Content="Обзор" DockPanel.Dock="Right" Click="BrowseSandboxie_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxiePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="SandboxiePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <TextBlock x:Name="SandboxRootLabel" Text="Корневая папка песочниц *" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseSandboxRoot_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxRootTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <DockPanel Margin="0,0,0,17"><Button Content="Обзор" DockPanel.Dock="Right" Click="BrowseSandboxRoot_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="SandboxRootTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="SandboxRootError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <TextBlock Text="ИГРА" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="GamePathLabel" Text="Путь к .exe файлу игры *" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <DockPanel Margin="0,0,0,17"><Button Content="Обзор" DockPanel.Dock="Right" Click="BrowseGame_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="GamePathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="GamePathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,24"/>
      <Grid Height="42" Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions><TextBlock Text="Читы (PvZ Toolkit / PvZ Tools)" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/><ToggleButton x:Name="CheatsEnabledToggle" Grid.Column="1" Content="" Width="54" Height="34" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0" Loaded="SettingsToggle_Loaded" Checked="CheatsEnabledToggle_Changed" Unchecked="CheatsEnabledToggle_Changed" IsChecked="False"/></Grid>
       <Border x:Name="CheatsSettingsPanel" Visibility="Collapsed" Opacity="0" Margin="0,0,0,22" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0">
       <StackPanel>
        <TextBlock x:Name="CheatsPathLabel" Text="Путь к .exe файлу чита *" Style="{StaticResource FieldLabel}"/>
-       <DockPanel><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+       <DockPanel><Button Content="Обзор" DockPanel.Dock="Right" Click="BrowseCheats_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="CheatsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="CheatsPathError" Foreground="#C62828" FontSize="11" Margin="0,8,0,0"/>
       </StackPanel>
      </Border>
@@ -478,13 +478,13 @@
       <Border x:Name="ObsSettingsPanel" Visibility="Visible" Opacity="1" Margin="0,0,0,22" Padding="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" CornerRadius="0">
       <StackPanel>
      <TextBlock x:Name="ObsPathLabel" Text="Путь к .exe файлу OBS Studio *" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,17"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseObs_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="ObsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <DockPanel Margin="0,0,0,17"><Button Content="Обзор" DockPanel.Dock="Right" Click="BrowseObs_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="ObsPathTextBox" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="ObsPathError" Foreground="#C62828" FontSize="11" Margin="0,-10,0,12"/>
      <Grid Margin="0,0,0,17"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Margin="0,0,14,0"><TextBlock Text="Базовый порт WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPortTextBox" Text="4455" TextChanged="SettingsTextBox_TextChanged"/><TextBlock x:Name="ObsPortError" Foreground="#C62828" FontSize="10" TextWrapping="Wrap"/></StackPanel><StackPanel Grid.Column="1" Margin="0,0,14,0"><TextBlock Text="Размер пакета запуска" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsBatchSizeTextBox" Text="1" TextChanged="SettingsTextBox_TextChanged"/><TextBlock x:Name="ObsBatchSizeError" Foreground="#C62828" FontSize="10" TextWrapping="Wrap"/></StackPanel></Grid>
      <TextBlock Text="Пароль WebSocket" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ObsPasswordTextBox" Width="280" HorizontalAlignment="Left" Margin="0,0,0,17" TextChanged="SettingsTextBox_TextChanged"/>
      <Grid Height="42" Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ToggleButton x:Name="ObsAutoStartRecordingToggle" Grid.Column="0" Content="" Width="54" Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0" Loaded="SettingsToggle_Loaded" Checked="ObsAutoStartRecording_Changed" Unchecked="ObsAutoStartRecording_Changed"/><TextBlock Grid.Column="1" Text="Начинать запись сразу после запуска процессов" FontSize="13" Foreground="#171715" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0"/></Grid>
      <TextBlock x:Name="RecordingPathLabel" Text="Папка сохранения записей *" Style="{StaticResource FieldLabel}"/>
-     <DockPanel Margin="0,0,0,8"><Button Content="ОБЗОР" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="./rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
+     <DockPanel Margin="0,0,0,8"><Button Content="Обзор" DockPanel.Dock="Right" Click="BrowseRecording_Click" Padding="15,9" Margin="10,0,0,0"/><TextBox x:Name="RecordingPathTextBox" Text="./rec" TextChanged="SettingsTextBox_TextChanged"/></DockPanel>
      <TextBlock x:Name="RecordingPathError" Foreground="#C62828" FontSize="11" Margin="0,0,0,8"/>
       </StackPanel>
      </Border>

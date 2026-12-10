@@ -163,7 +163,7 @@ public partial class MainWindow : Window
         SaveSettingsButton.Background = new System.Windows.Media.SolidColorBrush(
             hasChanges
                 ? System.Windows.Media.Color.FromRgb(17, 17, 17)
-                : System.Windows.Media.Color.FromRgb(220, 220, 220));
+                : System.Windows.Media.Color.FromRgb(112, 112, 112));
         SaveSettingsButton.BorderBrush = new System.Windows.Media.SolidColorBrush(
             hasChanges
                 ? System.Windows.Media.Color.FromRgb(17, 17, 17)
@@ -171,7 +171,7 @@ public partial class MainWindow : Window
         SaveSettingsButton.Foreground = new System.Windows.Media.SolidColorBrush(
             hasChanges
                 ? System.Windows.Media.Colors.White
-                : System.Windows.Media.Color.FromRgb(120, 120, 120));
+                : System.Windows.Media.Colors.White);
     }
 
     private void TextBox_GotKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
