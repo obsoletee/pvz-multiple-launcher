@@ -294,7 +294,7 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
+        AnimateLogWireframe(LogWireframeMain, rotationSeconds: 260, driftPixels: 3.5, minOpacity: 0.08, maxOpacity: 0.14, rotationLimit: 10, rotationDurationSeconds: 60);
     }
 
     private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double minOpacity = 0.25, double maxOpacity = 0.39, double rotationLimit = 180, double rotationDurationSeconds = 0)
