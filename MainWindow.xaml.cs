@@ -130,7 +130,7 @@ public partial class MainWindow : Window
             }
 
             bitmap.Freeze();
-            CreditsImage.Source = bitmap;
+            CreditsImageBorder.Background = new ImageBrush(bitmap)\n            {\n                Stretch = Stretch.UniformToFill\n            };
         }
         catch (Exception ex)
         {
