@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private int _pendingTabIndex = -1;
     private string _lastSavedSettingsSnapshot = string.Empty;
     private string _lastLogMessage = "Ожидание действий.";
+    private int _toastAnimationVersion;
 
     public MainWindow()
     {
@@ -610,22 +611,32 @@ public partial class MainWindow : Window
     private void ShowToast(string message, bool success)
     {
         _toastTimer.Stop();
+        int animationVersion = ++_toastAnimationVersion;
+
         ToastMessage.Text = message;
         ToastAccent.Background = new System.Windows.Media.SolidColorBrush(success
             ? System.Windows.Media.Color.FromRgb(65, 177, 116)
             : System.Windows.Media.Color.FromRgb(210, 75, 75));
 
-        ToastBorder.Visibility = Visibility.Visible;
         var transform = (TranslateTransform)ToastBorder.RenderTransform;
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, null);
         transform.BeginAnimation(TranslateTransform.YProperty, null);
-        transform.Y = -28;
-        transform.BeginAnimation(
-            TranslateTransform.YProperty,
-            new DoubleAnimation(-28, 0, TimeSpan.FromMilliseconds(240))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            });
 
+        ToastBorder.Visibility = Visibility.Visible;
+        ToastBorder.Opacity = 0;
+        transform.Y = -18;
+
+        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(460))
+        {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseOut }
+        };
+        var slideDown = new DoubleAnimation(-18, 0, TimeSpan.FromMilliseconds(480))
+        {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseOut }
+        };
+
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+        transform.BeginAnimation(TranslateTransform.YProperty, slideDown);
         _toastTimer.Start();
     }
 
@@ -638,17 +649,35 @@ public partial class MainWindow : Window
     private void HideToast()
     {
         _toastTimer.Stop();
+        if (ToastBorder.Visibility != Visibility.Visible)
+            return;
+
+        int animationVersion = ++_toastAnimationVersion;
         var transform = (TranslateTransform)ToastBorder.RenderTransform;
+
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, null);
         transform.BeginAnimation(TranslateTransform.YProperty, null);
-        var slideUp = new DoubleAnimation(transform.Y, -28, TimeSpan.FromMilliseconds(200))
+
+        var fadeOut = new DoubleAnimation(ToastBorder.Opacity, 0, TimeSpan.FromMilliseconds(380))
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseIn }
         };
-        slideUp.Completed += (_, _) =>
+        var slideUp = new DoubleAnimation(transform.Y, -18, TimeSpan.FromMilliseconds(400))
         {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseIn }
+        };
+
+        fadeOut.Completed += (_, _) =>
+        {
+            if (animationVersion != _toastAnimationVersion)
+                return;
+
             ToastBorder.Visibility = Visibility.Collapsed;
-            transform.Y = -28;
+            transform.Y = -18;
+            ToastBorder.Opacity = 0;
         };
+
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fadeOut);
         transform.BeginAnimation(TranslateTransform.YProperty, slideUp);
     }
 
