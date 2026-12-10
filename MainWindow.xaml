@@ -631,12 +631,12 @@
        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Grid Grid.Column="0" Margin="38,60,38,24">
+      <Grid Grid.Column="0" Margin="38,28,38,24">
        <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
        </Grid.RowDefinitions>
-       <Grid Grid.Row="0">
+       <Grid Grid.Row="0" Margin="0,0,0,18">
         <Border Width="1" Background="#D5D5D5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,2,0,2"/>
         <Ellipse Width="15" Height="15" Fill="#17191D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,0"/>
         <TextBlock Text="v1.00" FontSize="16" FontWeight="SemiBold" Foreground="#77736D" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,64,0"/>
