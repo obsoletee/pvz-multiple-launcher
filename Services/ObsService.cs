@@ -144,9 +144,6 @@ public sealed class ObsService
                     return result;
                 }
 
-                await SetCaptureEnabledAsync(client, name, true, log, cancellationToken);
-                log?.Invoke($"OBS {name}: источник захвата включён перед началом записи.");
-
                 try
                 {
                     var startTimer = Stopwatch.StartNew();
@@ -251,8 +248,7 @@ public sealed class ObsService
                 {
                     if (allowInactive)
                     {
-                        log?.Invoke($"OBS {name}: запись уже остановлена вручную; отключаем источник захвата.");
-                        await SetCaptureEnabledAsync(client, name, false, log, cancellationToken);
+                        log?.Invoke($"OBS {name}: запись уже остановлена вручную.");
                         var inactiveResult = new ObsInstanceResult(name, true, null);
                         onInstanceCompleted?.Invoke(inactiveResult);
                         return inactiveResult;
@@ -272,9 +268,6 @@ public sealed class ObsService
                     if (current["outputActive"]?.GetValue<bool>() == false) { isStopped = true; break; }
                 }
                 if (!isStopped) throw new TimeoutException("OBS не подтвердил остановку записи за 60 секунд.");
-
-                await SetCaptureEnabledAsync(client, name, false, log, cancellationToken);
-                log?.Invoke($"OBS {name}: источник захвата отключён после остановки записи.");
 
                 string source = ResolveSandboxedPath(name, outputPath);
                 await WaitForStableFileAsync(source, cancellationToken);
@@ -334,6 +327,7 @@ public sealed class ObsService
         await File.WriteAllTextAsync(boxPath, JsonSerializer.Serialize(websocketConfig, new JsonSerializerOptions { WriteIndented = true }), token);
         log?.Invoke($"OBS {box}: WebSocket-конфигурация сохранена.");
         await ConfigureRecordingAccessAsync(box, token);
+        await DisablePreviewAsync(box, log, token);
 
         var start = new ProcessStartInfo
         {
@@ -513,37 +507,51 @@ public sealed class ObsService
 
         await Step(client, box, log, "SetRecordDirectory", new { recordDirectory = outputDir }, token);
 
-        await Step(client, box, log, "SetSceneItemEnabled", new
-        {
-            sceneName = scene,
-            sceneItemId = item["sceneItemId"]!.GetValue<int>(),
-            sceneItemEnabled = false
-        }, token);
-        log?.Invoke($"OBS {box}: источник захвата отключён после подготовки; включится непосредственно перед записью.");
+        log?.Invoke($"OBS {box}: источник захвата оставлен включённым; предпросмотр отключён настройкой user.ini.");
         log?.Invoke($"OBS {box}: сцена и захват окна настроены. Кодировщик записи: {actualEncoder} ({encoderReason}).");
     }
 
-    private async Task SetCaptureEnabledAsync(
-        ObsWebSocketClient client,
-        string box,
-        bool enabled,
-        Action<string>? log,
-        CancellationToken token)
+    private async Task DisablePreviewAsync(string box, Action<string>? log, CancellationToken token)
     {
-        string scene = $"PvZ_Recording_{box}";
-        string input = $"PvZ_Window_{box}";
-        var item = await Step(client, box, log, "GetSceneItemId", new
-        {
-            sceneName = scene,
-            sourceName = input
-        }, token);
+        string userIni = Path.Combine(_sandboxie.Root, Environment.UserName, box, "user", "current",
+            "AppData", "Roaming", "obs-studio", "user.ini");
+        string? directory = Path.GetDirectoryName(userIni);
+        if (directory is null) throw new InvalidOperationException($"Не удалось определить папку настроек OBS {box}.");
+        Directory.CreateDirectory(directory);
 
-        await Step(client, box, log, "SetSceneItemEnabled", new
+        var lines = File.Exists(userIni)
+            ? (await File.ReadAllLinesAsync(userIni, token)).ToList()
+            : new List<string>();
+
+        int sectionStart = lines.FindIndex(line => line.Trim().Equals("[BasicWindow]", StringComparison.OrdinalIgnoreCase));
+        if (sectionStart < 0)
         {
-            sceneName = scene,
-            sceneItemId = item["sceneItemId"]!.GetValue<int>(),
-            sceneItemEnabled = enabled
-        }, token);
+            if (lines.Count > 0 && !string.IsNullOrWhiteSpace(lines[^1]))
+                lines.Add(string.Empty);
+            lines.Add("[BasicWindow]");
+            lines.Add("PreviewEnabled=false");
+        }
+        else
+        {
+            int sectionEnd = lines.FindIndex(sectionStart + 1, line =>
+                line.TrimStart().StartsWith("[", StringComparison.Ordinal) &&
+                line.TrimEnd().EndsWith("]", StringComparison.Ordinal));
+            if (sectionEnd < 0) sectionEnd = lines.Count;
+
+            int previewLine = lines.FindIndex(sectionStart + 1, sectionEnd - sectionStart - 1, line =>
+                line.TrimStart().StartsWith("PreviewEnabled=", StringComparison.OrdinalIgnoreCase));
+            if (previewLine >= 0)
+            {
+                lines[previewLine] = "PreviewEnabled=false";
+            }
+            else
+            {
+                lines.Insert(sectionEnd, "PreviewEnabled=false");
+            }
+        }
+
+        await File.WriteAllLinesAsync(userIni, lines, token);
+        log?.Invoke($"OBS {box}: предпросмотр отключён через [BasicWindow] PreviewEnabled=false в {userIni}.");
     }
 
     private static async Task<JsonObject> WaitUntilObsReadyAsync(
