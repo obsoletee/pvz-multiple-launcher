@@ -82,30 +82,52 @@ public partial class MainWindow : Window
             if (resource is null)
                 throw new FileNotFoundException("Ресурс Assets/Images/nb-launcher.webp не найден.");
 
-            byte[] webpData;
-            using (Stream stream = resource.Stream)
-            using (var memory = new MemoryStream())
+            using Stream stream = resource.Stream;
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            byte[] imageData = memory.ToArray();
+
+            // Проверяем сигнатуру WebP: RIFF....WEBP.
+            bool isWebP = imageData.Length >= 12
+                && imageData[0] == (byte)'R'
+                && imageData[1] == (byte)'I'
+                && imageData[2] == (byte)'F'
+                && imageData[3] == (byte)'F'
+                && imageData[8] == (byte)'W'
+                && imageData[9] == (byte)'E'
+                && imageData[10] == (byte)'B'
+                && imageData[11] == (byte)'P';
+
+            BitmapSource bitmap;
+
+            if (isWebP)
             {
-                stream.CopyTo(memory);
-                webpData = memory.ToArray();
+                byte[] rgbaPixels = WebPDecoder.Decode(
+                    imageData, out int width, out int height, WebPPixelFormat.Rgba);
+                byte[] bgraPixels = new byte[rgbaPixels.Length];
+
+                for (int i = 0; i < rgbaPixels.Length; i += 4)
+                {
+                    bgraPixels[i] = rgbaPixels[i + 2];
+                    bgraPixels[i + 1] = rgbaPixels[i + 1];
+                    bgraPixels[i + 2] = rgbaPixels[i];
+                    bgraPixels[i + 3] = rgbaPixels[i + 3];
+                }
+
+                bitmap = BitmapSource.Create(
+                    width, height, 96, 96,
+                    PixelFormats.Bgra32, null,
+                    bgraPixels, width * 4);
             }
-
-            byte[] rgbaPixels = WebPDecoder.Decode(
-                webpData, out int width, out int height, WebPPixelFormat.Rgba);
-            byte[] bgraPixels = new byte[rgbaPixels.Length];
-
-            for (int i = 0; i < rgbaPixels.Length; i += 4)
+            else
             {
-                bgraPixels[i] = rgbaPixels[i + 2];
-                bgraPixels[i + 1] = rgbaPixels[i + 1];
-                bgraPixels[i + 2] = rgbaPixels[i];
-                bgraPixels[i + 3] = rgbaPixels[i + 3];
+                // В текущем файле обнаружена JPEG-сигнатура, несмотря на расширение .webp.
+                memory.Position = 0;
+                var decoder = new JpegBitmapDecoder(
+                    memory, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                bitmap = decoder.Frames[0];
+                AddLog("Предупреждение: nb-launcher.webp содержит JPEG, а не WebP. Изображение загружено через JPEG-декодер.");
             }
-
-            BitmapSource bitmap = BitmapSource.Create(
-                width, height, 96, 96,
-                PixelFormats.Bgra32, null,
-                bgraPixels, width * 4);
 
             bitmap.Freeze();
             CreditsImage.Source = bitmap;
