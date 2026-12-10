@@ -374,6 +374,9 @@ public partial class MainWindow : Window
 
     private void ObsAutoStartRecording_Changed(object sender, RoutedEventArgs e)
     {
+        if (sender is ToggleButton toggle)
+            AnimateSettingsToggle(toggle, animate: !_isLoadingSettings);
+
         if (!_isUiInitialized || _isLoadingSettings)
             return;
 
