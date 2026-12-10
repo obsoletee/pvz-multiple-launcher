@@ -1428,42 +1428,56 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
             return;
 
+        // Для завершения процессов не нужны путь к игре и остальные настройки запуска.
+        // Если текущие поля заполнены корректно, используем их; иначе сохраняем ранее загруженную конфигурацию.
         if (!ApplySettingsFromUi())
-        {
-            AddLog("Завершение отменено: сначала исправьте настройки.");
-            return;
-        }
+            AddLog("Некоторые поля настроек некорректны. Для завершения используются последние корректные настройки.");
 
         SetOperationRunning(true);
-        BeginProgress(_config.Game.Instances * (_config.Obs.Enabled ? 2 : 1));
         CancellationToken token = _operationCts!.Token;
+
         try
         {
-            var names = Enumerable.Range(1, _config.Game.Instances)
-                .Select(i => $"PvZ_{i}")
-                .ToArray();
             var sandboxieService = new SandboxieService(_config.Sandboxie);
 
             SetProgress(0);
             AddLog("Запрошено полное завершение работы.");
+            SetStatus("Завершение", "Поиск существующих PvZ-песочниц");
 
-            if (_config.Obs.Enabled)
+            await sandboxieService.CheckInstallationAsync(token);
+            var names = await sandboxieService.QueryPvzSandboxNamesAsync(token);
+
+            if (names.Count == 0)
+            {
+                SetProgress(100);
+                SetStatus("Готово", "Запущенные PvZ-песочницы не найдены");
+                AddLog("Sandboxie: песочницы с именами PvZ_1, PvZ_2 и т. д. не найдены. Другие песочницы не затронуты.");
+                return;
+            }
+
+            BeginProgress(names.Count * (_config.Obs.Enabled ? 2 : 1) + 1);
+            AddLog($"Найдено PvZ-песочниц: {names.Count}. Список: {string.Join(", ", names)}.");
+
+            if (_config.Obs.Enabled &&
+                !string.IsNullOrWhiteSpace(_config.Obs.Executable))
             {
                 SetStatus("Завершение", "Проверка запущенных экземпляров OBS");
                 string obsProcessName = System.IO.Path.GetFileNameWithoutExtension(_config.Obs.Executable);
-                AddLog($"Проверяем, в каких песочницах запущен {obsProcessName}.");
+                AddLog($"Проверяем, в каких PvZ-песочницах запущен {obsProcessName}.");
+
                 var runningObsSandboxes = await sandboxieService.GetSandboxesRunningProcessAsync(
                     names, obsProcessName, AddLog, token);
 
                 if (runningObsSandboxes.Count == 0)
                 {
-                    AddLog("Запущенных экземпляров OBS нет. Остановка записей пропущена.");
+                    AddLog("Запущенные экземпляры OBS не обнаружены. Остановка записей пропущена.");
                 }
                 else
                 {
                     SetStatus("Завершение", $"Остановка записей в {runningObsSandboxes.Count} экземплярах OBS");
                     var obsService = new ObsService(_config.Obs, _config.Sandboxie);
-                    AddLog($"Найдено OBS: {string.Join(", ", runningObsSandboxes)}. Останавливаем активные записи.");
+                    AddLog($"Найдено OBS: {string.Join(", ", runningObsSandboxes)}. Отправляем штатные команды остановки записи.");
+
                     var recordingResults = await obsService.StopActiveAndCollectAsync(
                         runningObsSandboxes, AddLog, token, _ => AdvanceProgressFromAnyThread());
                     var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
@@ -1472,7 +1486,7 @@ public partial class MainWindow : Window
                     {
                         string details = string.Join(Environment.NewLine,
                             recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
-                        AddLog($"Не удалось остановить записи в {recordingErrors.Length} экземплярах OBS.");
+                        AddLog($"Не удалось штатно остановить запись в {recordingErrors.Length} экземплярах OBS.");
 
                         CancelOperationButton.IsEnabled = false;
                         bool forceShutdown;
@@ -1495,7 +1509,7 @@ public partial class MainWindow : Window
                             return;
                         }
 
-                        AddLog("Пользователь подтвердил принудительное завершение, несмотря на ошибки остановки записи.");
+                        AddLog("Пользователь подтвердил завершение, несмотря на ошибки остановки записи.");
                     }
                     else
                     {
@@ -1505,19 +1519,19 @@ public partial class MainWindow : Window
             }
             else
             {
-                AddLog("OBS отключён в настройках: этап проверки и остановки записей пропущен.");
+                AddLog("Штатная остановка OBS пропущена: OBS отключён или путь к нему не указан. Процессы в PvZ-песочницах всё равно будут завершены.");
             }
 
-            SetStatus("Завершение", "Остановка игры, читов и OBS");
-            await sandboxieService.CheckInstallationAsync(token);
-            await sandboxieService.StopProcessesAsync(names, AddLog, token, _ => AdvanceProgressFromAnyThread());
+            SetStatus("Завершение", $"Остановка процессов в {names.Count} PvZ-песочницах");
+            await sandboxieService.StopProcessesAsync(
+                names, AddLog, token, _ => AdvanceProgressFromAnyThread());
 
             _isRecording = false;
             UpdateRecordingButtonAppearance();
 
             SetProgress(100);
-            SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
-            AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
+            SetStatus("Завершено", "Процессы во всех PvZ-песочницах остановлены");
+            AddLog("Завершение выполнено. Обрабатывались только найденные PvZ-песочницы; DefaultBox и остальные песочницы не затронуты.");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {

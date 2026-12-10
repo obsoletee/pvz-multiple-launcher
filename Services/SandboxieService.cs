@@ -53,6 +53,20 @@ public sealed class SandboxieService
             .ToArray();
     }
 
+    public async Task<IReadOnlyList<string>> QueryPvzSandboxNamesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var boxes = await QueryBoxesAsync(cancellationToken);
+
+        return boxes
+            .Where(name =>
+                name.StartsWith("PvZ_", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(name.AsSpan(4), out int instanceNumber) &&
+                instanceNumber > 0)
+            .OrderBy(name => int.Parse(name.AsSpan(4)))
+            .ToArray();
+    }
+
     public async Task<IReadOnlyList<string>> GetSandboxesRunningProcessAsync(
         IReadOnlyList<string> sandboxNames,
         string processName,
