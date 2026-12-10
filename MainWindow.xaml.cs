@@ -697,6 +697,8 @@ public partial class MainWindow : Window
 
     private void NavigateHelp_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 3;
 
+    private void NavigateCredits_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 4;
+
     private async void InstallSandboxie_Click(object sender, RoutedEventArgs e)
     {
         InstallSandboxieButton.IsEnabled = false;
@@ -939,6 +941,7 @@ public partial class MainWindow : Window
         SettingsNavButton.Tag = selectedIndex == 1 ? "Active" : null;
         LogsNavButton.Tag = selectedIndex == 2 ? "Active" : null;
         HelpNavButton.Tag = selectedIndex == 3 ? "Active" : null;
+        CreditsNavButton.Tag = selectedIndex == 4 ? "Active" : null;
 
         MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
         MainTabs.Opacity = 0;
