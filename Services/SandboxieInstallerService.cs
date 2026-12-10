@@ -76,21 +76,21 @@ public sealed class SandboxieInstallerService
         Directory.CreateDirectory(downloadDirectory);
         string installerPath = Path.Combine(downloadDirectory, Path.GetFileName(assetName));
 
-        reportStatus?.Invoke($"Скачивание Sandboxie Plus {version}...");
-        using (var downloadResponse = await HttpClient.GetAsync(
-            downloadUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
-        {
-            downloadResponse.EnsureSuccessStatusCode();
-
-            await using var input = await downloadResponse.Content.ReadAsStreamAsync(cancellationToken);
-            await using var output = new FileStream(
-                installerPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
-            await input.CopyToAsync(output, cancellationToken);
-            await output.FlushAsync(cancellationToken);
-        }
-
         try
         {
+            reportStatus?.Invoke($"Скачивание Sandboxie Plus {version}...");
+            using (var downloadResponse = await HttpClient.GetAsync(
+                downloadUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+            {
+                downloadResponse.EnsureSuccessStatusCode();
+
+                await using var input = await downloadResponse.Content.ReadAsStreamAsync(cancellationToken);
+                await using var output = new FileStream(
+                    installerPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+                await input.CopyToAsync(output, cancellationToken);
+                await output.FlushAsync(cancellationToken);
+            }
+
             reportStatus?.Invoke("Проверка целостности установщика (SHA-256)...");
             await using var installerStream = new FileStream(
                 installerPath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
