@@ -676,4 +676,6 @@
   </Grid>
   <Window.Triggers>
   </Window.Triggers>
-</Window>
+</Window         <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus" Click="InstallSandboxie_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+         <Button x:Name="InstallObsButton" Content="Скачать и установить OBS Studio" Click="InstallObs_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+>

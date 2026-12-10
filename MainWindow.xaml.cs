@@ -641,39 +641,49 @@ public partial class MainWindow : Window
     private async void InstallSandboxie_Click(object sender, RoutedEventArgs e)
     {
         InstallSandboxieButton.IsEnabled = false;
-        InstallSandboxieButton.Content = "Подготовка установщика...";
-        SandboxieInstallStatusText.Text = "Получение информации о последнем релизе Sandboxie Plus...";
         AddLog("Запрошена загрузка и установка Sandboxie Plus.");
-
         try
         {
-            var installerService = new SandboxieInstallerService();
-            var result = await installerService.DownloadAndLaunchAsync(
-                status => SandboxieInstallStatusText.Text = status);
-
-            SandboxieInstallStatusText.Text = $"Установщик {result.Version} запущен. Завершите установку в открывшемся окне.";
-            InstallSandboxieButton.Content = "Запустить установщик Sandboxie Plus ещё раз";
+            var result = await new SandboxieInstallerService().DownloadAndLaunchAsync(
+                status => AddLog($"Sandboxie Plus: {status}"));
             AddLog($"Sandboxie Plus {result.Version}: установщик загружен, SHA-256 проверен, запуск выполнен.");
             ShowToast("Установщик Sandboxie Plus запущен.", success: true);
         }
         catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
         {
-            SandboxieInstallStatusText.Text = "Запуск установщика отменён пользователем.";
-            InstallSandboxieButton.Content = "Повторить установку Sandboxie Plus";
             AddLog("Пользователь отменил запрос UAC для установщика Sandboxie Plus.");
             ShowToast("Запуск установщика отменён.", success: false);
         }
         catch (Exception exception)
         {
-            SandboxieInstallStatusText.Text = "Не удалось скачать или запустить установщик. Подробности — в логах.";
-            InstallSandboxieButton.Content = "Повторить установку Sandboxie Plus";
             AddLog($"Ошибка установки Sandboxie Plus: {exception}");
             ShowToast($"Не удалось установить Sandboxie Plus: {exception.Message}", success: false);
         }
-        finally
+        finally { InstallSandboxieButton.IsEnabled = true; }
+    }
+
+    private async void InstallObs_Click(object sender, RoutedEventArgs e)
+    {
+        InstallObsButton.IsEnabled = false;
+        AddLog("Запрошена загрузка и установка OBS Studio.");
+        try
         {
-            InstallSandboxieButton.IsEnabled = true;
+            var result = await new ObsInstallerService().DownloadAndLaunchAsync(
+                status => AddLog($"OBS Studio: {status}"));
+            AddLog($"OBS Studio {result.Version}: установщик загружен, SHA-256 проверен, запуск выполнен.");
+            ShowToast("Установщик OBS Studio запущен.", success: true);
         }
+        catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
+        {
+            AddLog("Пользователь отменил запрос UAC для установщика OBS Studio.");
+            ShowToast("Запуск установщика отменён.", success: false);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка установки OBS Studio: {exception}");
+            ShowToast($"Не удалось установить OBS Studio: {exception.Message}", success: false);
+        }
+        finally { InstallObsButton.IsEnabled = true; }
     }
 
     private void HelpLink_Click(object sender, RoutedEventArgs e)
