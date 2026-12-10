@@ -51,6 +51,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loaded += (_, _) => LoadCreditsImage();
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -64,7 +65,6 @@ public partial class MainWindow : Window
             LoadingDotsText.Text = new string('.', _loadingDotCount);
         };
 
-        LoadCreditsImage();
         LoadSettings();
         UpdateRecordingButtonAppearance();
         AddLog("Приложение запущено.");
@@ -76,9 +76,22 @@ public partial class MainWindow : Window
     {
         try
         {
-            string imagePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Images", "nb-launcher.webp");
-            byte[] webpData = File.ReadAllBytes(imagePath);
-            byte[] rgbaPixels = WebPDecoder.Decode(webpData, out int width, out int height, WebPPixelFormat.Rgba);
+            var resource = Application.GetResourceStream(
+                new Uri("pack://application:,,,/Assets/Images/nb-launcher.webp", UriKind.Absolute));
+
+            if (resource is null)
+                throw new FileNotFoundException("Ресурс Assets/Images/nb-launcher.webp не найден.");
+
+            byte[] webpData;
+            using (Stream stream = resource.Stream)
+            using (var memory = new MemoryStream())
+            {
+                stream.CopyTo(memory);
+                webpData = memory.ToArray();
+            }
+
+            byte[] rgbaPixels = WebPDecoder.Decode(
+                webpData, out int width, out int height, WebPPixelFormat.Rgba);
             byte[] bgraPixels = new byte[rgbaPixels.Length];
 
             for (int i = 0; i < rgbaPixels.Length; i += 4)
@@ -99,7 +112,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            AddLog($"Не удалось загрузить изображение страницы титров: {ex.Message}");
+            AddLog($"Не удалось загрузить изображение страницы титров: {ex}");
         }
     }
 
