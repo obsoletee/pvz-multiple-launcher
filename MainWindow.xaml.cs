@@ -611,7 +611,7 @@ public partial class MainWindow : Window
     private void ShowToast(string message, bool success)
     {
         _toastTimer.Stop();
-        int animationVersion = ++_toastAnimationVersion;
+        ++_toastAnimationVersion;
 
         ToastMessage.Text = message;
         ToastAccent.Background = new System.Windows.Media.SolidColorBrush(success
