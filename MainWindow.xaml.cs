@@ -76,7 +76,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            string imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "Images", "nb-launcher.webp");
+            string imagePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Images", "nb-launcher.webp");
             byte[] webpData = File.ReadAllBytes(imagePath);
             byte[] rgbaPixels = WebPDecoder.Decode(webpData, out int width, out int height, WebPPixelFormat.Rgba);
             byte[] bgraPixels = new byte[rgbaPixels.Length];
