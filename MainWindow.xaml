@@ -536,9 +536,8 @@
         </StackPanel>
        </Border>
        <StackPanel Margin="0,0,0,22">
-        <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus" Click="InstallSandboxie_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,4"/>
-         <TextBlock x:Name="SandboxieInstallStatusText" Text="Установщик будет загружен с официального GitHub." FontSize="11" Foreground="#77736D" TextWrapping="Wrap" Margin="0,0,0,12"/>
-        <Button Content="Скачать OBS Studio — официальный сайт" Tag="https://obsproject.com/download" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+         <Button x:Name="InstallSandboxieButton" Content="Скачать и установить Sandboxie Plus" Click="InstallSandboxie_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
+         <Button x:Name="InstallObsButton" Content="Скачать и установить OBS Studio" Click="InstallObs_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Открыть релиз PvZ Toolkit v1.22.0" Tag="https://github.com/lmintlcx/pvztoolkit/releases/tag/v1.22.0" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10" Margin="0,0,0,8"/>
         <Button Content="Скачать PvZ O.G. Version (GAMEJOLT)" Tag="https://gamejolt.com/games/PlantsvsZombies2009/790115" Click="HelpLink_Click" HorizontalAlignment="Left" Padding="14,10"/>
        </StackPanel>
