@@ -640,7 +640,7 @@
       <Grid Grid.Column="1" Margin="28,24">
        <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Center">
         <Border CornerRadius="20" ClipToBounds="True" HorizontalAlignment="Stretch" Margin="0,0,0,26">
-         <Image Source="Assets/Images/nb-launcher.png" Stretch="UniformToFill" HorizontalAlignment="Stretch" Height="Auto"/>
+         <Image Source="Assets/Images/nb-launcher.png" Stretch="UniformToFill" HorizontalAlignment="Stretch" Height="400"/>
         </Border>
         <TextBlock Text="Разработка NB Launcher: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,8"/>
         <TextBlock Text="NB Launcher OST: Nikolette Breakdown" FontSize="13" Foreground="#171715" TextAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,24"/>
@@ -655,7 +655,7 @@
        </StackPanel>
       </Grid>
      </Grid>
-    </TabItem>tem>
+    </TabItem>
    </TabControl>
   </Border>
   </Grid>
