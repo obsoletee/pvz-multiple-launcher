@@ -14,6 +14,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Imazen.WebP;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
@@ -44,10 +46,12 @@ public partial class MainWindow : Window
     private int _pendingTabIndex = -1;
     private string _lastSavedSettingsSnapshot = string.Empty;
     private string _lastLogMessage = "Ожидание действий.";
+    private int _toastAnimationVersion;
 
     public MainWindow()
     {
         InitializeComponent();
+        Loaded += (_, _) => LoadCreditsImage();
         _isUiInitialized = true;
         ConfigureProgressVisuals();
 
@@ -65,6 +69,76 @@ public partial class MainWindow : Window
         UpdateRecordingButtonAppearance();
         AddLog("Приложение запущено.");
         AddLog($"Файл runtime-ошибок: {App.ErrorLogPath}");
+    }
+
+
+    private void LoadCreditsImage()
+    {
+        try
+        {
+            var resource = Application.GetResourceStream(
+                new Uri("pack://application:,,,/Assets/Images/nb-launcher.webp", UriKind.Absolute));
+
+            if (resource is null)
+                throw new FileNotFoundException("Ресурс Assets/Images/nb-launcher.webp не найден.");
+
+            using Stream stream = resource.Stream;
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            byte[] imageData = memory.ToArray();
+
+            // Проверяем сигнатуру WebP: RIFF....WEBP.
+            bool isWebP = imageData.Length >= 12
+                && imageData[0] == (byte)'R'
+                && imageData[1] == (byte)'I'
+                && imageData[2] == (byte)'F'
+                && imageData[3] == (byte)'F'
+                && imageData[8] == (byte)'W'
+                && imageData[9] == (byte)'E'
+                && imageData[10] == (byte)'B'
+                && imageData[11] == (byte)'P';
+
+            BitmapSource bitmap;
+
+            if (isWebP)
+            {
+                byte[] rgbaPixels = WebPDecoder.Decode(
+                    imageData, out int width, out int height, WebPPixelFormat.Rgba);
+                byte[] bgraPixels = new byte[rgbaPixels.Length];
+
+                for (int i = 0; i < rgbaPixels.Length; i += 4)
+                {
+                    bgraPixels[i] = rgbaPixels[i + 2];
+                    bgraPixels[i + 1] = rgbaPixels[i + 1];
+                    bgraPixels[i + 2] = rgbaPixels[i];
+                    bgraPixels[i + 3] = rgbaPixels[i + 3];
+                }
+
+                bitmap = BitmapSource.Create(
+                    width, height, 96, 96,
+                    PixelFormats.Bgra32, null,
+                    bgraPixels, width * 4);
+            }
+            else
+            {
+                // В текущем файле обнаружена JPEG-сигнатура, несмотря на расширение .webp.
+                memory.Position = 0;
+                var decoder = new JpegBitmapDecoder(
+                    memory, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                bitmap = decoder.Frames[0];
+                AddLog("Предупреждение: nb-launcher.webp содержит JPEG, а не WebP. Изображение загружено через JPEG-декодер.");
+            }
+
+            bitmap.Freeze();
+            CreditsImageBorder.Background = new ImageBrush(bitmap)
+            {
+                Stretch = Stretch.Uniform
+            };
+        }
+        catch (Exception ex)
+        {
+            AddLog($"Не удалось загрузить изображение страницы титров: {ex}");
+        }
     }
 
     private void LoadSettings()
@@ -99,6 +173,7 @@ public partial class MainWindow : Window
 
             ObsPasswordTextBox.Text = _config.Obs.Password;
             ObsBatchSizeTextBox.Text = _config.Obs.BatchSize.ToString(CultureInfo.InvariantCulture);
+            ObsAutoStartRecordingToggle.IsChecked = _config.Obs.AutoStartRecording;
             RecordingPathTextBox.Text = string.IsNullOrWhiteSpace(_config.Obs.RecordingPath) ? "./rec" : _config.Obs.RecordingPath;
 
             AddLog($"Настройки загружены: {_configService.ConfigPath}");
@@ -139,6 +214,7 @@ public partial class MainWindow : Window
             ObsPortTextBox.Text,
             ObsPasswordTextBox.Text,
             ObsBatchSizeTextBox.Text,
+            ObsAutoStartRecordingToggle.IsChecked?.ToString() ?? string.Empty,
             RecordingPathTextBox.Text
         });
     }
@@ -161,7 +237,7 @@ public partial class MainWindow : Window
         SaveSettingsButton.Background = new System.Windows.Media.SolidColorBrush(
             hasChanges
                 ? System.Windows.Media.Color.FromRgb(17, 17, 17)
-                : System.Windows.Media.Color.FromRgb(220, 220, 220));
+                : System.Windows.Media.Color.FromRgb(112, 112, 112));
         SaveSettingsButton.BorderBrush = new System.Windows.Media.SolidColorBrush(
             hasChanges
                 ? System.Windows.Media.Color.FromRgb(17, 17, 17)
@@ -169,7 +245,7 @@ public partial class MainWindow : Window
         SaveSettingsButton.Foreground = new System.Windows.Media.SolidColorBrush(
             hasChanges
                 ? System.Windows.Media.Colors.White
-                : System.Windows.Media.Color.FromRgb(120, 120, 120));
+                : System.Windows.Media.Colors.White);
     }
 
     private void TextBox_GotKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
@@ -291,7 +367,7 @@ public partial class MainWindow : Window
         if (sender is not Canvas)
             return;
 
-        AnimateLogWireframe(WireframeMain, rotationSeconds: 300, driftPixels: 2.5);
+        AnimateLogWireframe(LogWireframeMain, rotationSeconds: 260, driftPixels: 3.5, minOpacity: 0.08, maxOpacity: 0.14, rotationLimit: 10, rotationDurationSeconds: 60);
     }
 
     private static void AnimateLogWireframe(Canvas shape, double rotationSeconds, double driftPixels, double minOpacity = 0.25, double maxOpacity = 0.39, double rotationLimit = 180, double rotationDurationSeconds = 0)
@@ -368,6 +444,17 @@ public partial class MainWindow : Window
         {
             ReportRuntimeException("Ошибка переключателя читов", exception);
         }
+    }
+
+    private void ObsAutoStartRecording_Changed(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton toggle)
+            AnimateSettingsToggle(toggle, animate: !_isLoadingSettings);
+
+        if (!_isUiInitialized || _isLoadingSettings)
+            return;
+
+        UpdateSaveButtonState();
     }
 
     private void ObsEnabledToggle_Changed(object sender, RoutedEventArgs e)
@@ -527,6 +614,7 @@ public partial class MainWindow : Window
                 BatchSize = obsBatchSize,
                 BasePort = obsPort,
                 Password = password,
+                AutoStartRecording = ObsAutoStartRecordingToggle.IsChecked == true,
                 RecordingPath = recordingPath,
                 Format = _config.Obs.Format,
                 Width = _config.Obs.Width,
@@ -596,24 +684,82 @@ public partial class MainWindow : Window
     private void ShowToast(string message, bool success)
     {
         _toastTimer.Stop();
+        ++_toastAnimationVersion;
+
         ToastMessage.Text = message;
-        ToastMessage.Foreground = new System.Windows.Media.SolidColorBrush(success
-            ? System.Windows.Media.Color.FromRgb(35, 122, 67)
-            : System.Windows.Media.Color.FromRgb(181, 35, 35));
-        ToastBorder.BorderBrush = new System.Windows.Media.SolidColorBrush(success
-            ? System.Windows.Media.Color.FromRgb(46, 155, 87)
-            : System.Windows.Media.Color.FromRgb(198, 40, 40));
+        ToastAccent.Background = new System.Windows.Media.SolidColorBrush(success
+            ? System.Windows.Media.Color.FromRgb(65, 177, 116)
+            : System.Windows.Media.Color.FromRgb(210, 75, 75));
+
+        var transform = (TranslateTransform)ToastBorder.RenderTransform;
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, null);
+        transform.BeginAnimation(TranslateTransform.YProperty, null);
+
         ToastBorder.Visibility = Visibility.Visible;
-        ToastBorder.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+        ToastBorder.Opacity = 0;
+        transform.Y = -18;
+
+        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(460))
+        {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseOut }
+        };
+        var slideDown = new DoubleAnimation(-18, 0, TimeSpan.FromMilliseconds(480))
+        {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseOut }
+        };
+
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+        transform.BeginAnimation(TranslateTransform.YProperty, slideDown);
         _toastTimer.Start();
+    }
+
+    private void ToastBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        HideToast();
+        e.Handled = true;
     }
 
     private void HideToast()
     {
         _toastTimer.Stop();
-        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(180));
-        fade.Completed += (_, _) => ToastBorder.Visibility = Visibility.Collapsed;
-        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fade);
+        if (ToastBorder.Visibility != Visibility.Visible)
+            return;
+
+        int animationVersion = ++_toastAnimationVersion;
+        var transform = (TranslateTransform)ToastBorder.RenderTransform;
+
+        // Считываем значения до удаления предыдущих animation clocks.
+        double currentOpacity = ToastBorder.Opacity;
+        double currentY = transform.Y;
+
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, null);
+        transform.BeginAnimation(TranslateTransform.YProperty, null);
+
+        // Фиксируем текущее визуальное состояние как базовое для fade-out.
+        ToastBorder.Opacity = currentOpacity;
+        transform.Y = currentY;
+
+        var fadeOut = new DoubleAnimation(currentOpacity, 0, TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseIn }
+        };
+        var slideUp = new DoubleAnimation(currentY, -18, TimeSpan.FromMilliseconds(440))
+        {
+            EasingFunction = new PowerEase { Power = 3, EasingMode = EasingMode.EaseIn }
+        };
+
+        fadeOut.Completed += (_, _) =>
+        {
+            if (animationVersion != _toastAnimationVersion)
+                return;
+
+            ToastBorder.Visibility = Visibility.Collapsed;
+            transform.Y = -18;
+            ToastBorder.Opacity = 0;
+        };
+
+        ToastBorder.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+        transform.BeginAnimation(TranslateTransform.YProperty, slideUp);
     }
 
     private void NavigateStart_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 0;
@@ -623,6 +769,208 @@ public partial class MainWindow : Window
     private void NavigateLogs_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 2;
 
     private void NavigateHelp_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 3;
+
+    private void NavigateCredits_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedIndex = 4;
+
+    private async void InstallSandboxie_Click(object sender, RoutedEventArgs e)
+    {
+        InstallSandboxieButton.IsEnabled = false;
+        using var animationCancellation = new CancellationTokenSource();
+        var animationTask = AnimateInstallerButtonAsync(InstallSandboxieButton, animationCancellation.Token);
+        AddLog("Запрошена загрузка и установка Sandboxie Plus.");
+        try
+        {
+            var result = await new SandboxieInstallerService().DownloadAndLaunchAsync(
+                status => AddLog($"Sandboxie Plus: {status}"));
+            AddLog($"Sandboxie Plus {result.Version}: установщик запущен. Ожидание завершения установки...");
+            using (result.Process)
+            {
+                await result.Process.WaitForExitAsync();
+                int exitCode = result.Process.ExitCode;
+                AddLog($"Установщик Sandboxie Plus завершил работу с кодом {exitCode}.");
+                ShowToast(exitCode == 0 ? "Установка Sandboxie Plus завершена." : "Установщик Sandboxie Plus закрыт.", success: exitCode == 0);
+                if (exitCode == 0)
+                    SaveDetectedSandboxiePath();
+            }
+        }
+        catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
+        {
+            AddLog("Пользователь отменил запрос UAC для установщика Sandboxie Plus.");
+            ShowToast("Запуск установщика отменён.", success: false);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка установки Sandboxie Plus: {exception}");
+            ShowToast($"Не удалось установить Sandboxie Plus: {exception.Message}", success: false);
+        }
+        finally
+        {
+            animationCancellation.Cancel();
+            await animationTask;
+            InstallSandboxieButton.Content = "Скачать и установить Sandboxie Plus v1.19.1";
+            InstallSandboxieButton.IsEnabled = true;
+        }
+    }
+
+    private async void InstallObs_Click(object sender, RoutedEventArgs e)
+    {
+        InstallObsButton.IsEnabled = false;
+        using var animationCancellation = new CancellationTokenSource();
+        var animationTask = AnimateInstallerButtonAsync(InstallObsButton, animationCancellation.Token);
+        AddLog("Запрошена загрузка и установка OBS Studio.");
+        try
+        {
+            var result = await new ObsInstallerService().DownloadAndLaunchAsync(
+                status => AddLog($"OBS Studio: {status}"));
+            AddLog($"OBS Studio {result.Version}: установщик запущен. Ожидание завершения установки...");
+            using (result.Process)
+            {
+                await result.Process.WaitForExitAsync();
+                int exitCode = result.Process.ExitCode;
+                AddLog($"Установщик OBS Studio завершил работу с кодом {exitCode}.");
+                ShowToast(exitCode == 0 ? "Установка OBS Studio завершена." : "Установщик OBS Studio закрыт.", success: exitCode == 0);
+                if (exitCode == 0)
+                    SaveDetectedObsPath();
+            }
+        }
+        catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
+        {
+            AddLog("Пользователь отменил запрос UAC для установщика OBS Studio.");
+            ShowToast("Запуск установщика отменён.", success: false);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка установки OBS Studio: {exception}");
+            ShowToast($"Не удалось установить OBS Studio: {exception.Message}", success: false);
+        }
+        finally
+        {
+            animationCancellation.Cancel();
+            await animationTask;
+            InstallObsButton.Content = "Скачать и установить OBS Studio 33.0.3";
+            InstallObsButton.IsEnabled = true;
+        }
+    }
+
+
+    private async void InstallToolkit_Click(object sender, RoutedEventArgs e)
+    {
+        string configuredPath = CheatsPathTextBox.Text.Trim();
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+        {
+            if (File.Exists(configuredPath))
+            {
+                ShowToast("Путь к PvZ Toolkit уже указан. Установка не требуется.", success: true);
+                return;
+            }
+
+            AddLog($"Установка PvZ Toolkit не запущена: указанный путь не найден: {configuredPath}");
+            ShowToast("Указанный путь к PvZ Toolkit не найден. Исправьте путь в настройках или очистите поле, чтобы установить Toolkit.", success: false);
+            return;
+        }
+
+        InstallToolkitButton.IsEnabled = false;
+        using var animationCancellation = new CancellationTokenSource();
+        var animationTask = AnimateInstallerButtonAsync(InstallToolkitButton, animationCancellation.Token);
+        AddLog("Запрошена загрузка и распаковка PvZ Toolkit.");
+        try
+        {
+            var result = await new ToolkitInstallerService().DownloadAndExtractAsync(
+                status => AddLog($"PvZ Toolkit: {status}"));
+
+            bool hadUnsavedSettings = HasUnsavedSettings();
+            _config.Cheats.Executable = result.ExecutablePath;
+            _configService.Save(_config);
+            CheatsPathTextBox.Text = result.ExecutablePath;
+
+            if (!hadUnsavedSettings)
+                _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+
+            UpdateSaveButtonState();
+            AddLog($"PvZ Toolkit {result.Version} распакован: {result.ExecutablePath}");
+            ShowToast("PvZ Toolkit установлен. Путь сохранён в настройках.", success: true);
+        }
+        catch (Exception exception)
+        {
+            AddLog($"Ошибка установки PvZ Toolkit: {exception}");
+            ShowToast($"Не удалось установить PvZ Toolkit: {exception.Message}", success: false);
+        }
+        finally
+        {
+            animationCancellation.Cancel();
+            await animationTask;
+            InstallToolkitButton.Content = "Скачать и установить PvZ Toolkit v1.22.0";
+            InstallToolkitButton.IsEnabled = true;
+        }
+    }
+
+    private void SaveDetectedSandboxiePath()
+    {
+        string? detectedPath = InstalledApplicationLocator.FindSandboxieDirectory();
+        if (string.IsNullOrWhiteSpace(detectedPath))
+        {
+            AddLog("Автоопределение Sandboxie Plus: папка с Start.exe и SbieIni.exe не найдена.");
+            return;
+        }
+
+        if (string.Equals(SandboxiePathTextBox.Text.Trim(), detectedPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        bool hadUnsavedSettings = HasUnsavedSettings();
+        _config.Sandboxie.Path = detectedPath;
+        _configService.Save(_config);
+        SandboxiePathTextBox.Text = detectedPath;
+        if (!hadUnsavedSettings)
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+        UpdateSaveButtonState();
+        AddLog($"Путь к Sandboxie Plus автоматически определён и сохранён: {detectedPath}");
+    }
+
+    private void SaveDetectedObsPath()
+    {
+        string? detectedPath = InstalledApplicationLocator.FindObsExecutable();
+        if (string.IsNullOrWhiteSpace(detectedPath))
+        {
+            AddLog("Автоопределение OBS Studio: obs64.exe не найден.");
+            return;
+        }
+
+        if (string.Equals(ObsPathTextBox.Text.Trim(), detectedPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        bool hadUnsavedSettings = HasUnsavedSettings();
+        _config.Obs.Executable = detectedPath;
+        _configService.Save(_config);
+        ObsPathTextBox.Text = detectedPath;
+        if (!hadUnsavedSettings)
+            _lastSavedSettingsSnapshot = CaptureSettingsSnapshot();
+        UpdateSaveButtonState();
+        AddLog($"Путь к OBS Studio автоматически определён и сохранён: {detectedPath}");
+    }
+
+    private async Task AnimateInstallerButtonAsync(Button button, CancellationToken cancellationToken)
+    {
+        int dots = 1;
+        try
+        {
+            while (true)
+            {
+                button.Content = $"Установка{new string('.', dots)}";
+                await Task.Delay(400, cancellationToken);
+                dots = dots % 3 + 1;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Animation ends when the installer closes or the launch is cancelled.
+        }
+    }
+
+    private void OfficialSiteLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        e.Handled = true;
+    }
 
     private void HelpLink_Click(object sender, RoutedEventArgs e)
     {
@@ -666,6 +1014,7 @@ public partial class MainWindow : Window
         SettingsNavButton.Tag = selectedIndex == 1 ? "Active" : null;
         LogsNavButton.Tag = selectedIndex == 2 ? "Active" : null;
         HelpNavButton.Tag = selectedIndex == 3 ? "Active" : null;
+        CreditsNavButton.Tag = selectedIndex == 4 ? "Active" : null;
 
         MainTabs.BeginAnimation(UIElement.OpacityProperty, null);
         MainTabs.Opacity = 0;
@@ -1140,6 +1489,7 @@ public partial class MainWindow : Window
         SetStatus("Подготовка", "Проверка установки Sandboxie Plus");
         AddLog("Инициализация конфигурации и проверка доступности Sandboxie.");
 
+        bool launchCompleted = false;
         try
         {
             var sandboxieService = new SandboxieService(_config.Sandboxie);
@@ -1249,6 +1599,7 @@ public partial class MainWindow : Window
                 failed == 0 ? "Готово" : "Завершено с ошибками",
                 $"Команды запуска успешно отправлены: {successful}; ошибок: {failed}"
             );
+            launchCompleted = true;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -1266,6 +1617,12 @@ public partial class MainWindow : Window
         finally
         {
             SetOperationRunning(false);
+        }
+
+        if (launchCompleted && _config.Obs.Enabled && _config.Obs.AutoStartRecording)
+        {
+            AddLog("Автоматический запуск записи включён. Запускаем запись после завершения подготовки процессов...");
+            RecordingToggle_Click(RecordingToggleButton, new RoutedEventArgs());
         }
     }
 
@@ -1428,42 +1785,56 @@ public partial class MainWindow : Window
         if (_isOperationRunning)
             return;
 
+        // Для завершения процессов не нужны путь к игре и остальные настройки запуска.
+        // Если текущие поля заполнены корректно, используем их; иначе сохраняем ранее загруженную конфигурацию.
         if (!ApplySettingsFromUi())
-        {
-            AddLog("Завершение отменено: сначала исправьте настройки.");
-            return;
-        }
+            AddLog("Некоторые поля настроек некорректны. Для завершения используются последние корректные настройки.");
 
         SetOperationRunning(true);
-        BeginProgress(_config.Game.Instances * (_config.Obs.Enabled ? 2 : 1));
         CancellationToken token = _operationCts!.Token;
+
         try
         {
-            var names = Enumerable.Range(1, _config.Game.Instances)
-                .Select(i => $"PvZ_{i}")
-                .ToArray();
             var sandboxieService = new SandboxieService(_config.Sandboxie);
 
             SetProgress(0);
             AddLog("Запрошено полное завершение работы.");
+            SetStatus("Завершение", "Поиск существующих PvZ-песочниц");
 
-            if (_config.Obs.Enabled)
+            await sandboxieService.CheckInstallationAsync(token);
+            var names = await sandboxieService.QueryPvzSandboxNamesAsync(token);
+
+            if (names.Count == 0)
+            {
+                SetProgress(100);
+                SetStatus("Готово", "Запущенные PvZ-песочницы не найдены");
+                AddLog("Sandboxie: песочницы с именами PvZ_1, PvZ_2 и т. д. не найдены. Другие песочницы не затронуты.");
+                return;
+            }
+
+            BeginProgress(names.Count * (_config.Obs.Enabled ? 2 : 1) + 1);
+            AddLog($"Найдено PvZ-песочниц: {names.Count}. Список: {string.Join(", ", names)}.");
+
+            if (_config.Obs.Enabled &&
+                !string.IsNullOrWhiteSpace(_config.Obs.Executable))
             {
                 SetStatus("Завершение", "Проверка запущенных экземпляров OBS");
                 string obsProcessName = System.IO.Path.GetFileNameWithoutExtension(_config.Obs.Executable);
-                AddLog($"Проверяем, в каких песочницах запущен {obsProcessName}.");
+                AddLog($"Проверяем, в каких PvZ-песочницах запущен {obsProcessName}.");
+
                 var runningObsSandboxes = await sandboxieService.GetSandboxesRunningProcessAsync(
                     names, obsProcessName, AddLog, token);
 
                 if (runningObsSandboxes.Count == 0)
                 {
-                    AddLog("Запущенных экземпляров OBS нет. Остановка записей пропущена.");
+                    AddLog("Запущенные экземпляры OBS не обнаружены. Остановка записей пропущена.");
                 }
                 else
                 {
                     SetStatus("Завершение", $"Остановка записей в {runningObsSandboxes.Count} экземплярах OBS");
                     var obsService = new ObsService(_config.Obs, _config.Sandboxie);
-                    AddLog($"Найдено OBS: {string.Join(", ", runningObsSandboxes)}. Останавливаем активные записи.");
+                    AddLog($"Найдено OBS: {string.Join(", ", runningObsSandboxes)}. Отправляем штатные команды остановки записи.");
+
                     var recordingResults = await obsService.StopActiveAndCollectAsync(
                         runningObsSandboxes, AddLog, token, _ => AdvanceProgressFromAnyThread());
                     var recordingErrors = recordingResults.Where(x => !x.Success).ToArray();
@@ -1472,7 +1843,7 @@ public partial class MainWindow : Window
                     {
                         string details = string.Join(Environment.NewLine,
                             recordingErrors.Select(x => $"{x.Name}: {x.Error}"));
-                        AddLog($"Не удалось остановить записи в {recordingErrors.Length} экземплярах OBS.");
+                        AddLog($"Не удалось штатно остановить запись в {recordingErrors.Length} экземплярах OBS.");
 
                         CancelOperationButton.IsEnabled = false;
                         bool forceShutdown;
@@ -1495,7 +1866,7 @@ public partial class MainWindow : Window
                             return;
                         }
 
-                        AddLog("Пользователь подтвердил принудительное завершение, несмотря на ошибки остановки записи.");
+                        AddLog("Пользователь подтвердил завершение, несмотря на ошибки остановки записи.");
                     }
                     else
                     {
@@ -1505,19 +1876,19 @@ public partial class MainWindow : Window
             }
             else
             {
-                AddLog("OBS отключён в настройках: этап проверки и остановки записей пропущен.");
+                AddLog("Штатная остановка OBS пропущена: OBS отключён или путь к нему не указан. Процессы в PvZ-песочницах всё равно будут завершены.");
             }
 
-            SetStatus("Завершение", "Остановка игры, читов и OBS");
-            await sandboxieService.CheckInstallationAsync(token);
-            await sandboxieService.StopProcessesAsync(names, AddLog, token, _ => AdvanceProgressFromAnyThread());
+            SetStatus("Завершение", $"Остановка процессов в {names.Count} PvZ-песочницах");
+            await sandboxieService.StopProcessesAsync(
+                names, AddLog, token, _ => AdvanceProgressFromAnyThread());
 
             _isRecording = false;
             UpdateRecordingButtonAppearance();
 
             SetProgress(100);
-            SetStatus("Завершено", "Программы в PvZ-песочницах остановлены");
-            AddLog("Завершение работы выполнено. Песочницы PvZ сохранены; DefaultBox и остальные песочницы не затронуты.");
+            SetStatus("Завершено", "Процессы во всех PvZ-песочницах остановлены");
+            AddLog("Завершение выполнено. Обрабатывались только найденные PvZ-песочницы; DefaultBox и остальные песочницы не затронуты.");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {

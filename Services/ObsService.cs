@@ -239,8 +239,13 @@ public sealed class ObsService
         Action<ObsInstanceResult>? onInstanceCompleted)
     {
         Validate(sandboxNames, requireExecutable: false, requireStartExe: false);
+        // Не создаём десятки одновременных WebSocket-сессий: это может перегружать OBS.
+        using var semaphore = new SemaphoreSlim(2, 2);
         var results = await Task.WhenAll(sandboxNames.Select(async (name, index) =>
         {
+            await semaphore.WaitAsync(cancellationToken);
+            try
+            {
             int instanceNumber = name.StartsWith("PvZ_", StringComparison.OrdinalIgnoreCase) &&
                 int.TryParse(name["PvZ_".Length..], out int parsedNumber) && parsedNumber > 0
                     ? parsedNumber
@@ -301,6 +306,11 @@ public sealed class ObsService
                 var result = new ObsInstanceResult(name, false, ex.Message);
                 onInstanceCompleted?.Invoke(result);
                 return result;
+            }
+            }
+            finally
+            {
+                semaphore.Release();
             }
         }));
         return results;
